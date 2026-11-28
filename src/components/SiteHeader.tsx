@@ -345,6 +345,9 @@ export function SiteHeader() {
                     <Link to="/favoritos">{t("Mis favoritos", "Meus favoritos")}</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link to="/alertas">{t("Mis alertas", "Meus alertas")}</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="cursor-pointer">
                     <Link to="/catalogos">Catálogos (PDF)</Link>
                   </DropdownMenuItem>
                   {user.role === "ADMIN" && (

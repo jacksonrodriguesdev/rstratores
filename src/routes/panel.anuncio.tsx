@@ -53,6 +53,7 @@ function Pagina() {
     descricao: anuncio?.descricao ?? "",
     departamento: anuncio?.departamento ?? "",
     cidade: anuncio?.cidade ?? "",
+    video_url: anuncio?.video_url ?? "",
   });
   const [fotos, setFotos] = useState<string[]>(anuncio?.fotos ?? []);
   const [subindo, setSubindo] = useState(false);
@@ -100,6 +101,7 @@ function Pagina() {
           descricao: f.descricao || null,
           departamento: f.departamento || null,
           cidade: f.cidade || null,
+          video_url: f.video_url || null,
           fotos,
         },
       });
@@ -367,6 +369,23 @@ function Pagina() {
                 es ? "Estado, mantenimiento, accesorios…" : "Estado, manutenção, acessórios…"
               }
             />
+          </div>
+
+          <div>
+            <label className="lbl">
+              {es ? "Video (YouTube) — opcional" : "Vídeo (YouTube) — opcional"}
+            </label>
+            <input
+              className="input"
+              value={f.video_url}
+              onChange={(e) => set("video_url", e.target.value)}
+              placeholder="https://www.youtube.com/watch?v=…"
+            />
+            <p className="mt-1 text-[11px] text-slate-400">
+              {es
+                ? "Pegá el enlace del video de la máquina funcionando."
+                : "Cole o link do vídeo da máquina funcionando."}
+            </p>
           </div>
 
           {erro && <p className="text-sm font-semibold text-red-600">{erro}</p>}

@@ -1333,12 +1333,43 @@ model mkt_empresa {
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
-  user       users          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user       users           @relation(fields: [user_id], references: [id], onDelete: Cascade)
   anuncios   mkt_anuncio[]
   seguidores mkt_seguidor[]
+  avaliacoes mkt_avaliacao[]
 
   @@index([plano])
   @@index([ativa])
+}
+
+// Avaliação (estrelas) de uma loja. 1 por usuário por loja.
+model mkt_avaliacao {
+  id         Int      @id @default(autoincrement())
+  empresa_id Int
+  user_id    Int
+  estrelas   Int // 1..5
+  comentario String?  @db.VarChar(500)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  empresa mkt_empresa @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+
+  @@unique([empresa_id, user_id])
+  @@index([empresa_id])
+}
+
+// Alerta de busca: avisa (push) quando entra uma máquina que bate com os filtros.
+model mkt_alerta {
+  id           Int      @id @default(autoincrement())
+  user_id      Int
+  tipo         String?  @db.VarChar(30)
+  marca        String?  @db.VarChar(60)
+  departamento String?  @db.VarChar(40)
+  preco_max    Int?
+  q            String?  @db.VarChar(120)
+  created_at   DateTime @default(now())
+
+  @@index([user_id])
 }
 
 // Um anúncio de máquina/equipamento.
@@ -1361,6 +1392,7 @@ model mkt_anuncio {
   descricao       String?   @db.Text
   departamento    String?   @db.VarChar(40)
   cidade          String?   @db.VarChar(120)
+  video_url       String?   @db.VarChar(300) // link de vídeo (YouTube)
   status          String    @default("PENDIENTE") @db.VarChar(12) // PENDIENTE, ACTIVO, PAUSADO, VENDIDO, RECHAZADO
   destaque_ate    DateTime?
   views           Int       @default(0)
@@ -1371,10 +1403,27 @@ model mkt_anuncio {
   empresa   mkt_empresa        @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
   fotos     mkt_anuncio_foto[]
   favoritos mkt_favorito[]
+  denuncias mkt_denuncia[]
 
   @@index([status, created_at])
   @@index([tipo])
   @@index([empresa_id])
+}
+
+// Denúncia de um anúncio (botão "Reportar"). Vai para a fila do admin.
+model mkt_denuncia {
+  id         Int      @id @default(autoincrement())
+  anuncio_id Int
+  user_id    Int?
+  motivo     String   @db.VarChar(40) // fraude, vendido, spam, ofensivo, otro
+  texto      String?  @db.VarChar(500)
+  status     String   @default("PENDIENTE") @db.VarChar(12) // PENDIENTE, REVISADO
+  created_at DateTime @default(now())
+
+  anuncio mkt_anuncio @relation(fields: [anuncio_id], references: [id], onDelete: Cascade)
+
+  @@index([status, created_at])
+  @@index([anuncio_id])
 }
 
 // "Guardar"/favoritar um anúncio (coração). 1 por usuário por anúncio.

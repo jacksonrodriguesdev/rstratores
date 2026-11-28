@@ -8,6 +8,7 @@ import {
   Tractor,
   SlidersHorizontal,
   Check,
+  Bell,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
@@ -16,9 +17,11 @@ import {
   listarAnunciosFn,
   facetasFn,
   favoritosIdsFn,
+  crearAlertaFn,
   TIPOS_MAQUINA,
   DEPARTAMENTOS_UY,
 } from "@/lib/marketplace";
+import { ativarAvisos } from "@/lib/app-pwa";
 import { listActiveBanners, type Banner } from "@/lib/banners";
 
 const urlImg = (p: string) => (p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`);
@@ -121,6 +124,37 @@ function Pagina() {
       setPagina((p) => p + 1);
     } finally {
       setCargandoMas(false);
+    }
+  };
+
+  // Alerta de busca: avisa por push quando entra uma máquina com estes filtros.
+  const [alertaMsg, setAlertaMsg] = useState("");
+  const [creandoAlerta, setCreandoAlerta] = useState(false);
+  const crearAlerta = async () => {
+    if (creandoAlerta) return;
+    setCreandoAlerta(true);
+    try {
+      await ativarAvisos(idioma === "pt" ? "pt" : "es").catch(() => {});
+      const r = await crearAlertaFn({
+        data: {
+          tipo: search.tipo ?? null,
+          marca: search.marca ?? null,
+          departamento: search.dep ?? null,
+          precoMax: search.precioMax ?? null,
+          q: search.q ?? null,
+        },
+      });
+      if ("needLogin" in r && r.needLogin) {
+        navigate({ to: "/login", search: { redirect: "/marketplace" } as any });
+        return;
+      }
+      setAlertaMsg(
+        es
+          ? "¡Alerta creada! Te avisamos cuando entre una máquina así."
+          : "Alerta criado! Avisamos quando entrar uma máquina assim.",
+      );
+    } finally {
+      setCreandoAlerta(false);
     }
   };
 
@@ -270,9 +304,31 @@ function Pagina() {
 
           {/* Resultados */}
           <section>
-            <p className="mb-3 text-sm text-slate-600">
-              <strong>{lista.total}</strong> {es ? "máquinas en venta" : "máquinas à venda"}
-            </p>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-slate-600">
+                <strong>{lista.total}</strong> {es ? "máquinas en venta" : "máquinas à venda"}
+              </p>
+              <button
+                onClick={crearAlerta}
+                disabled={creandoAlerta}
+                title={
+                  es
+                    ? "Recibí un aviso cuando entre una máquina con estos filtros"
+                    : "Receba um aviso quando entrar uma máquina com estes filtros"
+                }
+                className="flex items-center gap-1.5 rounded-full border border-emerald-600 px-3 py-1.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60"
+              >
+                <Bell className="h-3.5 w-3.5" /> {es ? "Crear alerta" : "Criar alerta"}
+              </button>
+            </div>
+            {alertaMsg && (
+              <p className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                {alertaMsg}{" "}
+                <Link to="/alertas" className="underline">
+                  {es ? "Ver mis alertas" : "Ver meus alertas"}
+                </Link>
+              </p>
+            )}
             {itens.length === 0 ? (
               <div className="rounded-xl border bg-white p-10 text-center text-slate-500">
                 {es

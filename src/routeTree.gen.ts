@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AlertasRouteImport } from './routes/alertas'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AyudaRouteImport } from './routes/ayuda'
 import { Route as BajaRouteImport } from './routes/baja'
@@ -192,6 +193,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertasRoute = AlertasRouteImport.update({
+  id: '/alertas',
+  path: '/alertas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -1071,6 +1077,7 @@ const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/alertas': typeof AlertasRoute
   '/app': typeof AppRoute
   '/ayuda': typeof AyudaRoute
   '/baja': typeof BajaRoute
@@ -1246,6 +1253,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/alertas': typeof AlertasRoute
   '/app': typeof AppRoute
   '/ayuda': typeof AyudaRoute
   '/baja': typeof BajaRoute
@@ -1422,6 +1430,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/alertas': typeof AlertasRoute
   '/app': typeof AppRoute
   '/ayuda': typeof AyudaRoute
   '/baja': typeof BajaRoute
@@ -1600,6 +1609,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/alertas'
     | '/app'
     | '/ayuda'
     | '/baja'
@@ -1775,6 +1785,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/alertas'
     | '/app'
     | '/ayuda'
     | '/baja'
@@ -1950,6 +1961,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/alertas'
     | '/app'
     | '/ayuda'
     | '/baja'
@@ -2127,6 +2139,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AlertasRoute: typeof AlertasRoute
   AppRoute: typeof AppRoute
   AyudaRoute: typeof AyudaRoute
   BajaRoute: typeof BajaRoute
@@ -2245,6 +2258,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alertas': {
+      id: '/alertas'
+      path: '/alertas'
+      fullPath: '/alertas'
+      preLoaderRoute: typeof AlertasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -3673,6 +3693,7 @@ const ApiAuthGoogleRouteWithChildren = ApiAuthGoogleRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  AlertasRoute: AlertasRoute,
   AppRoute: AppRoute,
   AyudaRoute: AyudaRoute,
   BajaRoute: BajaRoute,

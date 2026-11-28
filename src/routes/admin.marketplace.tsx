@@ -25,25 +25,31 @@ import {
   admListarEmpresasFn,
   admModerarAnuncioFn,
   admModerarEmpresaFn,
+  admDenunciasFn,
+  admResolverDenunciaFn,
   tipoLabel,
 } from "@/lib/marketplace";
+import { Flag } from "lucide-react";
 
 const urlFoto = (p: string | null) =>
   !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
 
-type Aba = "resumo" | "anuncios" | "lojas";
+type Aba = "resumo" | "anuncios" | "lojas" | "denuncias";
 
 export const Route = createFileRoute("/admin/marketplace")({
   validateSearch: (s: Record<string, unknown>): { aba?: Aba } => ({
-    aba: (["resumo", "anuncios", "lojas"].includes(String(s.aba)) ? s.aba : undefined) as Aba,
+    aba: (["resumo", "anuncios", "lojas", "denuncias"].includes(String(s.aba))
+      ? s.aba
+      : undefined) as Aba,
   }),
   loader: async () => {
-    const [stats, anuncios, empresas] = await Promise.all([
+    const [stats, anuncios, empresas, denuncias] = await Promise.all([
       admStatsMktFn(),
       admListarAnunciosFn({ data: {} }),
       admListarEmpresasFn({ data: {} }),
+      admDenunciasFn({ data: { status: "PENDIENTE" } }),
     ]);
-    return { stats, anuncios, empresas };
+    return { stats, anuncios, empresas, denuncias };
   },
   head: () => ({ meta: [{ title: "Marketplace — moderação | Admin" }] }),
   component: Pagina,
@@ -82,6 +88,10 @@ function Pagina() {
             ["resumo", "Resumo"],
             ["anuncios", "Anúncios"],
             ["lojas", "Lojas"],
+            [
+              "denuncias",
+              `Denúncias${dados.denuncias.length ? ` (${dados.denuncias.length})` : ""}`,
+            ],
           ] as Array<[Aba, string]>
         ).map(([id, label]) => (
           <button
@@ -101,6 +111,7 @@ function Pagina() {
       {aba === "resumo" && <Resumo stats={dados.stats} />}
       {aba === "anuncios" && <Anuncios inicial={dados.anuncios} />}
       {aba === "lojas" && <Lojas inicial={dados.empresas} />}
+      {aba === "denuncias" && <Denuncias inicial={dados.denuncias} />}
     </div>
   );
 }
@@ -503,6 +514,132 @@ function Lojas({ inicial }: { inicial: any[] }) {
                   )}
                   {e.ativa ? "Suspender" : "Reactivar"}
                 </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ===================== DENÚNCIAS =====================
+const MOTIVO_LABEL: Record<string, string> = {
+  fraude: "Fraude / estafa",
+  vendido: "Ya vendida",
+  spam: "Spam / duplicado",
+  ofensivo: "Ofensivo",
+  otro: "Otro",
+};
+
+function Denuncias({ inicial }: { inicial: any[] }) {
+  const [itens, setItens] = useState(inicial);
+  const [status, setStatus] = useState("PENDIENTE");
+  const [cargando, setCargando] = useState(false);
+  const [ocupado, setOcupado] = useState<number | null>(null);
+
+  const recarregar = async (st: string) => {
+    setCargando(true);
+    try {
+      setItens(await admDenunciasFn({ data: { status: st || null } }));
+    } finally {
+      setCargando(false);
+    }
+  };
+  const resolver = async (id: number) => {
+    setOcupado(id);
+    try {
+      await admResolverDenunciaFn({ data: { id } });
+      await recarregar(status);
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const chips: Array<[string, string]> = [
+    ["PENDIENTE", "Pendientes"],
+    ["REVISADO", "Revisadas"],
+    ["", "Todas"],
+  ];
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {chips.map(([v, label]) => (
+          <button
+            key={v}
+            onClick={() => {
+              setStatus(v);
+              void recarregar(v);
+            }}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              status === v
+                ? "bg-primary text-white"
+                : "border bg-card text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {cargando ? (
+        <div className="flex justify-center py-10 text-muted-foreground">
+          <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
+      ) : itens.length === 0 ? (
+        <p className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
+          Nenhuma denúncia.
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {itens.map((d) => (
+            <div
+              key={d.id}
+              className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3"
+            >
+              <Flag className="h-5 w-5 shrink-0 text-red-500" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">
+                    {MOTIVO_LABEL[d.motivo] ?? d.motivo}
+                  </span>
+                  {d.status === "REVISADO" && (
+                    <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                      REVISADO
+                    </span>
+                  )}
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(d.creado).toLocaleDateString("es-UY")}
+                  </span>
+                </div>
+                <p className="truncate text-sm font-bold text-foreground">
+                  {d.anuncio ? d.anuncio.titulo : "(anuncio borrado)"}
+                  {d.anuncio?.empresa ? ` · @${d.anuncio.empresa.handle}` : ""}
+                </p>
+                {d.texto && <p className="text-xs text-muted-foreground">“{d.texto}”</p>}
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {d.anuncio && (
+                  <Link
+                    to="/maquina/$id"
+                    params={{ id: String(d.anuncio.id) }}
+                    target="_blank"
+                    title="Ver anuncio"
+                    className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Link>
+                )}
+                {ocupado === d.id ? (
+                  <Loader2 className="mx-2 h-4 w-4 animate-spin text-muted-foreground" />
+                ) : (
+                  d.status !== "REVISADO" && (
+                    <Btn title="Marcar revisado" tono="ok" onClick={() => resolver(d.id)}>
+                      <Check className="h-4 w-4" />
+                    </Btn>
+                  )
+                )}
               </div>
             </div>
           ))}

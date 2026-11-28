@@ -16,11 +16,12 @@ import {
   Users,
   Bell,
   BellOff,
+  Star,
 } from "lucide-react";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
-import { getEmpresaFn, seguirFn, notificarFn } from "@/lib/marketplace";
+import { getEmpresaFn, seguirFn, notificarFn, avaliarEmpresaFn } from "@/lib/marketplace";
 import { ativarAvisos } from "@/lib/app-pwa";
 import { SITE_URL } from "@/lib/site";
 
@@ -79,6 +80,28 @@ function Pagina() {
   const [nSeguidores, setNSeguidores] = useState(e.seguidores);
   const [cargando, setCargando] = useState(false);
   const [cargandoSino, setCargandoSino] = useState(false);
+  const [miEstrela, setMiEstrela] = useState(e.minhaEstrela || 0);
+  const [hoverEstrela, setHoverEstrela] = useState(0);
+  const [avalMsg, setAvalMsg] = useState("");
+
+  const calificar = async (n: number) => {
+    if (e.propia) return;
+    try {
+      const r = await avaliarEmpresaFn({ data: { empresaId: e.id, estrelas: n } });
+      if ("needLogin" in r && r.needLogin) {
+        navigate({ to: "/login", search: { redirect: `/m/${e.handle}` } as any });
+        return;
+      }
+      if ("erro" in r && r.erro) {
+        setAvalMsg(r.erro);
+        return;
+      }
+      setMiEstrela(n);
+      setAvalMsg(es ? "¡Gracias por tu calificación!" : "Obrigado pela avaliação!");
+    } catch {
+      /* ignora */
+    }
+  };
 
   const onSeguir = async () => {
     if (cargando || e.propia) return;
@@ -187,6 +210,12 @@ function Pagina() {
                     <b className="text-slate-800">{nSeguidores}</b>{" "}
                     {es ? "seguidores" : "seguidores"}
                   </span>
+                  {e.avaliacaoTotal > 0 && (
+                    <span className="flex items-center gap-0.5">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      <b className="text-slate-800">{e.avaliacaoMedia}</b> ({e.avaliacaoTotal})
+                    </span>
+                  )}
                   {lugar && (
                     <span className="flex items-center gap-0.5">
                       <MapPin className="h-3.5 w-3.5" /> {lugar}
@@ -333,6 +362,62 @@ function Pagina() {
               <div className="text-xs text-slate-500">{es ? "seguidores" : "seguidores"}</div>
             </div>
           </div>
+
+          {/* Calificar a loja */}
+          {!e.propia && (
+            <div className="rounded-2xl border bg-white p-4 shadow-sm">
+              <h2 className="mb-1 text-sm font-bold text-slate-800">
+                {es ? "Calificá esta tienda" : "Avalie esta loja"}
+              </h2>
+              <div className="flex gap-1" onMouseLeave={() => setHoverEstrela(0)}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    onMouseEnter={() => setHoverEstrela(n)}
+                    onClick={() => calificar(n)}
+                    aria-label={`${n}`}
+                  >
+                    <Star
+                      className={`h-7 w-7 transition ${
+                        n <= (hoverEstrela || miEstrela)
+                          ? "fill-amber-400 text-amber-400"
+                          : "text-slate-300"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+              {avalMsg && <p className="mt-1 text-xs font-semibold text-emerald-700">{avalMsg}</p>}
+            </div>
+          )}
+
+          {/* Comentários */}
+          {e.avaliacoes.length > 0 && (
+            <div className="rounded-2xl border bg-white p-4 shadow-sm">
+              <h2 className="mb-2 text-sm font-bold text-slate-800">
+                {es ? "Opiniones" : "Avaliações"}
+              </h2>
+              <ul className="space-y-3">
+                {e.avaliacoes.map((av, idx) => (
+                  <li key={idx} className="border-b pb-2 last:border-0 last:pb-0">
+                    <div className="flex gap-0.5">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star
+                          key={n}
+                          className={`h-3.5 w-3.5 ${
+                            n <= av.estrelas ? "fill-amber-400 text-amber-400" : "text-slate-200"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    {av.comentario && (
+                      <p className="mt-1 text-xs text-slate-600">{av.comentario}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </aside>
 
         {/* Máquinas */}

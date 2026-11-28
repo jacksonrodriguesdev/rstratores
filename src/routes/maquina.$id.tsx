@@ -16,10 +16,12 @@ import {
   Globe,
   Navigation,
   Tag,
+  Flag,
+  Loader2,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
-import { getAnuncioFn, registrarLeadFn, tipoLabel } from "@/lib/marketplace";
+import { getAnuncioFn, registrarLeadFn, tipoLabel, reportarAnuncioFn } from "@/lib/marketplace";
 import { SITE_URL } from "@/lib/site";
 
 const urlFoto = (p: string | null) =>
@@ -30,6 +32,15 @@ const urlAbs = (p: string | null) => {
   const u = urlFoto(p);
   if (!u) return null;
   return u.startsWith("http") ? u : `${SITE_URL}${u}`;
+};
+
+// Extrai o id do vídeo do YouTube de várias formas de link.
+const ytId = (url: string | null | undefined) => {
+  if (!url) return null;
+  const m = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+  );
+  return m ? m[1] : null;
 };
 
 export const Route = createFileRoute("/maquina/$id")({
@@ -198,6 +209,23 @@ function Pagina() {
                 </p>
               </div>
             )}
+
+            {ytId(a.videoUrl) && (
+              <div className="rounded-2xl border bg-white p-3 shadow-sm">
+                <h2 className="mb-2 px-2 pt-1 font-bold text-slate-800">
+                  {es ? "Video" : "Vídeo"}
+                </h2>
+                <div className="aspect-video overflow-hidden rounded-xl bg-black">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${ytId(a.videoUrl)}`}
+                    title={es ? "Video de la máquina" : "Vídeo da máquina"}
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Coluna vendedor (sticky no desktop) */}
@@ -312,6 +340,8 @@ function Pagina() {
                   : "Verifique a máquina antes de pagar. Nunca transfira dinheiro sem ver o equipamento. A AGRO PARTS apenas conecta comprador e vendedor."}
               </p>
             </div>
+
+            <Reportar id={a.id} es={es} />
           </aside>
         </div>
       </main>
@@ -397,6 +427,92 @@ function Galeria({
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// Reportar anúncio: motivo + texto opcional.
+function Reportar({ id, es }: { id: number; es: boolean }) {
+  const [abierto, setAbierto] = useState(false);
+  const [motivo, setMotivo] = useState("fraude");
+  const [texto, setTexto] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [listo, setListo] = useState(false);
+
+  const motivos: Array<[string, string]> = [
+    ["fraude", es ? "Posible fraude / estafa" : "Possível fraude / golpe"],
+    ["vendido", es ? "Ya está vendida" : "Já foi vendida"],
+    ["spam", es ? "Spam o duplicado" : "Spam ou duplicado"],
+    ["ofensivo", es ? "Contenido ofensivo" : "Conteúdo ofensivo"],
+    ["otro", es ? "Otro" : "Outro"],
+  ];
+
+  const enviar = async () => {
+    setEnviando(true);
+    try {
+      await reportarAnuncioFn({ data: { anuncioId: id, motivo, texto: texto || undefined } });
+      setListo(true);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  if (listo)
+    return (
+      <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center text-xs text-emerald-700">
+        {es ? "¡Gracias! Revisaremos este anuncio." : "Obrigado! Vamos revisar este anúncio."}
+      </p>
+    );
+
+  if (!abierto)
+    return (
+      <button
+        onClick={() => setAbierto(true)}
+        className="flex w-full items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold text-slate-500 hover:bg-slate-50"
+      >
+        <Flag className="h-3.5 w-3.5" /> {es ? "Reportar anuncio" : "Reportar anúncio"}
+      </button>
+    );
+
+  return (
+    <div className="space-y-2 rounded-xl border bg-white p-3">
+      <p className="text-sm font-bold text-slate-700">
+        {es ? "Reportar anuncio" : "Reportar anúncio"}
+      </p>
+      <select
+        value={motivo}
+        onChange={(e) => setMotivo(e.target.value)}
+        className="w-full rounded-lg border px-2 py-2 text-sm"
+      >
+        {motivos.map(([v, t]) => (
+          <option key={v} value={v}>
+            {t}
+          </option>
+        ))}
+      </select>
+      <textarea
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        maxLength={500}
+        placeholder={es ? "Contanos qué pasa (opcional)" : "Conte o que houve (opcional)"}
+        className="min-h-[60px] w-full rounded-lg border px-2 py-2 text-sm"
+      />
+      <div className="flex gap-2">
+        <button
+          onClick={() => setAbierto(false)}
+          className="flex-1 rounded-lg border py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+        >
+          {es ? "Cancelar" : "Cancelar"}
+        </button>
+        <button
+          onClick={enviar}
+          disabled={enviando}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-red-600 py-2 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-60"
+        >
+          {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Flag className="h-4 w-4" />}
+          {es ? "Enviar" : "Enviar"}
+        </button>
+      </div>
     </div>
   );
 }

@@ -99,6 +99,7 @@ export async function getAnuncio(id: number) {
     descricao: a.descricao,
     status: a.status,
     views: a.views,
+    videoUrl: a.video_url,
     fotos: a.fotos.map((f) => f.image_path),
     empresaFull: a.empresa,
   };
@@ -128,10 +129,16 @@ export async function getEmpresaPorHandle(handle: string, userId?: number | null
   const seguindo = rel != null;
   const notificar = rel?.notificar ?? true;
   const propia = userId ? e.user_id === userId : false;
+  const aval = await resumoAvaliacoes(e.id, userId ?? null);
+  const avaliacoes = await listarAvaliacoes(e.id);
   return {
     seguindo,
     notificar,
     propia,
+    avaliacaoMedia: aval.media,
+    avaliacaoTotal: aval.total,
+    minhaEstrela: aval.minhaEstrela,
+    avaliacoes,
     id: e.id,
     handle: e.handle,
     nome: e.nome,
@@ -427,6 +434,7 @@ export type DadosAnuncio = {
   descricao?: string | null;
   departamento?: string | null;
   cidade?: string | null;
+  video_url?: string | null;
   fotos?: string[];
 };
 
@@ -451,6 +459,7 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
     descricao: d.descricao?.slice(0, 5000) || null,
     departamento: d.departamento?.slice(0, 40) || null,
     cidade: d.cidade?.slice(0, 120) || null,
+    video_url: d.video_url?.trim().slice(0, 300) || null,
   };
   let anuncioId: number;
   if (d.id) {
@@ -480,8 +489,11 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
       });
     }
   }
-  // Máquina nova: avisa os seguidores com o sininho ligado (em segundo plano).
-  if (!d.id) void notificarSeguidores(e.id, anuncioId, base.titulo);
+  // Máquina nova: avisa os seguidores (sininho) e quem tem alerta de busca que bate.
+  if (!d.id) {
+    void notificarSeguidores(e.id, anuncioId, base.titulo);
+    void notificarAlertas(anuncioId);
+  }
   return { ok: true, id: anuncioId };
 }
 
@@ -510,6 +522,7 @@ export async function getAnuncioParaEditar(userId: number, id: number) {
     descricao: a.descricao,
     departamento: a.departamento,
     cidade: a.cidade,
+    video_url: a.video_url,
     fotos: a.fotos.map((f) => f.image_path),
   };
 }
@@ -568,6 +581,218 @@ export async function meusFavoritos(userId: number) {
     take: 100,
   });
   return favs.map((f) => cartao(f.anuncio));
+}
+
+// ===== DENÚNCIAS (reportar anúncio) =====
+const MOTIVOS_DENUNCIA = ["fraude", "vendido", "spam", "ofensivo", "otro"];
+
+export async function criarDenuncia(
+  anuncioId: number,
+  userId: number | null,
+  motivo: string,
+  texto?: string | null,
+) {
+  const a = await prisma.mkt_anuncio.findUnique({ where: { id: anuncioId }, select: { id: true } });
+  if (!a) return { erro: "Anuncio no encontrado." };
+  await prisma.mkt_denuncia.create({
+    data: {
+      anuncio_id: anuncioId,
+      user_id: userId,
+      motivo: MOTIVOS_DENUNCIA.includes(motivo) ? motivo : "otro",
+      texto: texto?.slice(0, 500) || null,
+    },
+  });
+  return { ok: true };
+}
+
+export async function contarDenunciasPendentes() {
+  return prisma.mkt_denuncia.count({ where: { status: "PENDIENTE" } });
+}
+
+export async function listarDenuncias(status?: string | null) {
+  const ds = await prisma.mkt_denuncia.findMany({
+    where: status ? { status } : {},
+    include: {
+      anuncio: {
+        select: {
+          id: true,
+          titulo: true,
+          status: true,
+          empresa: { select: { handle: true, nome: true } },
+        },
+      },
+    },
+    orderBy: { created_at: "desc" },
+    take: 200,
+  });
+  return ds.map((d) => ({
+    id: d.id,
+    motivo: d.motivo,
+    texto: d.texto,
+    status: d.status,
+    creado: d.created_at,
+    anuncio: d.anuncio
+      ? {
+          id: d.anuncio.id,
+          titulo: d.anuncio.titulo,
+          status: d.anuncio.status,
+          empresa: d.anuncio.empresa,
+        }
+      : null,
+  }));
+}
+
+export async function resolverDenuncia(id: number) {
+  await prisma.mkt_denuncia.update({ where: { id }, data: { status: "REVISADO" } });
+  return { ok: true };
+}
+
+// ===== AVALIAÇÕES (estrelas da loja) =====
+export async function avaliarEmpresa(
+  empresaId: number,
+  userId: number,
+  estrelas: number,
+  comentario?: string | null,
+) {
+  const dona = await prisma.mkt_empresa.findFirst({
+    where: { id: empresaId, user_id: userId },
+    select: { id: true },
+  });
+  if (dona) return { erro: "No podés calificar tu propia tienda." };
+  const e = Math.max(1, Math.min(5, Math.trunc(estrelas)));
+  await prisma.mkt_avaliacao.upsert({
+    where: { empresa_id_user_id: { empresa_id: empresaId, user_id: userId } },
+    create: {
+      empresa_id: empresaId,
+      user_id: userId,
+      estrelas: e,
+      comentario: comentario?.slice(0, 500) || null,
+    },
+    update: { estrelas: e, comentario: comentario?.slice(0, 500) || null },
+  });
+  return { ok: true, estrelas: e };
+}
+
+export async function resumoAvaliacoes(empresaId: number, userId?: number | null) {
+  const [agg, mine] = await Promise.all([
+    prisma.mkt_avaliacao.aggregate({
+      where: { empresa_id: empresaId },
+      _avg: { estrelas: true },
+      _count: true,
+    }),
+    userId
+      ? prisma.mkt_avaliacao.findFirst({
+          where: { empresa_id: empresaId, user_id: userId },
+          select: { estrelas: true },
+        })
+      : null,
+  ]);
+  return {
+    media: agg._avg.estrelas ? Number(agg._avg.estrelas.toFixed(1)) : 0,
+    total: agg._count,
+    minhaEstrela: mine?.estrelas ?? 0,
+  };
+}
+
+export async function listarAvaliacoes(empresaId: number) {
+  const rows = await prisma.mkt_avaliacao.findMany({
+    where: { empresa_id: empresaId, comentario: { not: null } },
+    orderBy: { created_at: "desc" },
+    take: 20,
+  });
+  return rows.map((r) => ({ estrelas: r.estrelas, comentario: r.comentario, fecha: r.created_at }));
+}
+
+// ===== ALERTAS DE BUSCA (push quando entra máquina que bate) =====
+export async function criarAlerta(
+  userId: number,
+  f: {
+    tipo?: string | null;
+    marca?: string | null;
+    departamento?: string | null;
+    precoMax?: number | null;
+    q?: string | null;
+  },
+) {
+  await prisma.mkt_alerta.create({
+    data: {
+      user_id: userId,
+      tipo: f.tipo?.slice(0, 30) || null,
+      marca: f.marca?.slice(0, 60) || null,
+      departamento: f.departamento?.slice(0, 40) || null,
+      preco_max: f.precoMax ?? null,
+      q: f.q?.slice(0, 120) || null,
+    },
+  });
+  return { ok: true };
+}
+
+export async function meusAlertas(userId: number) {
+  const rows = await prisma.mkt_alerta.findMany({
+    where: { user_id: userId },
+    orderBy: { created_at: "desc" },
+  });
+  return rows.map((a) => ({
+    id: a.id,
+    tipo: a.tipo,
+    marca: a.marca,
+    departamento: a.departamento,
+    precoMax: a.preco_max,
+    q: a.q,
+  }));
+}
+
+export async function borrarAlerta(userId: number, id: number) {
+  const r = await prisma.mkt_alerta.deleteMany({ where: { id, user_id: userId } });
+  return { ok: r.count > 0 };
+}
+
+// Dispara push aos donos de alertas que batem com o anúncio novo. Em segundo plano.
+export async function notificarAlertas(anuncioId: number) {
+  try {
+    const a = await prisma.mkt_anuncio.findUnique({
+      where: { id: anuncioId },
+      select: {
+        id: true,
+        titulo: true,
+        tipo: true,
+        marca: true,
+        departamento: true,
+        preco: true,
+        empresa_id: true,
+      },
+    });
+    if (!a) return;
+    const alertas = await prisma.mkt_alerta.findMany({ take: 2000 });
+    const texto = `${a.titulo}`.toLowerCase();
+    const marca = (a.marca ?? "").toLowerCase();
+    const preco = a.preco ? Number(a.preco) : null;
+    const userIds = alertas
+      .filter((al) => {
+        if (al.tipo && al.tipo !== a.tipo) return false;
+        if (al.marca && !marca.includes(al.marca.toLowerCase())) return false;
+        if (al.departamento && al.departamento !== a.departamento) return false;
+        if (al.preco_max != null && (preco == null || preco > al.preco_max)) return false;
+        if (al.q && !texto.includes(al.q.toLowerCase()) && !marca.includes(al.q.toLowerCase()))
+          return false;
+        return true;
+      })
+      .map((al) => al.user_id);
+    if (!userIds.length) return;
+    const { enviarPush } = await import("./push.server");
+    await enviarPush(
+      { tipo: "usuarios", userIds },
+      {
+        titulo: "Nueva máquina que buscabas",
+        texto: a.titulo,
+        url: `/maquina/${a.id}`,
+        tag: `mkt-alerta-${a.id}`,
+      },
+      "marketplace_alerta",
+    );
+  } catch {
+    /* alerta nunca quebra a publicação */
+  }
 }
 
 // Facetas pra montar os filtros (marcas e tipos com anúncios ativos).

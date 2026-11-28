@@ -147,6 +147,94 @@ export const favoritosIdsFn = createServerFn({ method: "GET" }).handler(async ()
   return idsFavoritos(s.id);
 });
 
+// ===== Reportar anúncio (denúncia) =====
+export const MOTIVOS_REPORTE = ["fraude", "vendido", "spam", "ofensivo", "otro"] as const;
+
+export const reportarAnuncioFn = createServerFn({ method: "POST" })
+  .validator((d: { anuncioId: number; motivo: string; texto?: string }) => ({
+    anuncioId: Number(d.anuncioId),
+    motivo: String(d.motivo),
+    texto: d.texto ? String(d.texto) : undefined,
+  }))
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const s = await getSession();
+    const { criarDenuncia } = await import("./marketplace.server");
+    return criarDenuncia(data.anuncioId, s?.id ?? null, data.motivo, data.texto);
+  });
+
+// ===== Avaliações (estrelas) =====
+export const avaliarEmpresaFn = createServerFn({ method: "POST" })
+  .validator((d: { empresaId: number; estrelas: number; comentario?: string }) => ({
+    empresaId: Number(d.empresaId),
+    estrelas: Number(d.estrelas),
+    comentario: d.comentario ? String(d.comentario) : undefined,
+  }))
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const s = await getSession();
+    if (!s) return { needLogin: true as const };
+    const { avaliarEmpresa } = await import("./marketplace.server");
+    return {
+      needLogin: false as const,
+      ...(await avaliarEmpresa(data.empresaId, s.id, data.estrelas, data.comentario)),
+    };
+  });
+
+// ===== Alertas de busca =====
+export const crearAlertaFn = createServerFn({ method: "POST" })
+  .validator(
+    (d: {
+      tipo?: string | null;
+      marca?: string | null;
+      departamento?: string | null;
+      precoMax?: number | null;
+      q?: string | null;
+    }) => d,
+  )
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const s = await getSession();
+    if (!s) return { needLogin: true as const };
+    const { criarAlerta } = await import("./marketplace.server");
+    return { needLogin: false as const, ...(await criarAlerta(s.id, data)) };
+  });
+
+export const misAlertasFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getSession } = await import("./auth.server");
+  const s = await getSession();
+  if (!s) return { logado: false as const, itens: [] as any[] };
+  const { meusAlertas } = await import("./marketplace.server");
+  return { logado: true as const, itens: await meusAlertas(s.id) };
+});
+
+export const borrarAlertaFn = createServerFn({ method: "POST" })
+  .validator((d: { id: number }) => ({ id: Number(d.id) }))
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const s = await getSession();
+    if (!s) return { needLogin: true as const };
+    const { borrarAlerta } = await import("./marketplace.server");
+    return { needLogin: false as const, ...(await borrarAlerta(s.id, data.id)) };
+  });
+
+// ===== Admin: denúncias =====
+export const admDenunciasFn = createServerFn({ method: "GET" })
+  .validator((d: { status?: string | null } = {}) => ({ status: d.status ?? null }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { listarDenuncias } = await import("./marketplace.server");
+    return listarDenuncias(data.status);
+  });
+
+export const admResolverDenunciaFn = createServerFn({ method: "POST" })
+  .validator((d: { id: number }) => ({ id: Number(d.id) }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { resolverDenuncia } = await import("./marketplace.server");
+    return resolverDenuncia(data.id);
+  });
+
 // ===== PAINEL DO VENDEDOR (precisa estar logado) =====
 
 async function sessaoOuNull() {
