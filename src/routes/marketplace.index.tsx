@@ -85,8 +85,7 @@ function Pagina() {
             </p>
           </div>
           <Link
-            to="/login"
-            search={{ redirect: "/panel" } as never}
+            to="/panel"
             className="flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2.5 text-sm font-extrabold text-[#06321b] shadow transition hover:bg-amber-300"
           >
             <Megaphone className="h-4 w-4" /> {es ? "Anunciar" : "Anunciar"}
@@ -194,8 +193,7 @@ function HeroAnimado({ es }: { es: boolean }) {
               : "Renove com 1 clique. Sem custos, até vender."}
           </p>
           <Link
-            to="/login"
-            search={{ redirect: "/panel" } as never}
+            to="/panel"
             className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-emerald-800 shadow transition hover:bg-emerald-50 md:mt-4 md:px-6 md:py-3 md:text-base"
           >
             <Megaphone className="h-3.5 w-3.5 md:h-5 md:w-5" />{" "}

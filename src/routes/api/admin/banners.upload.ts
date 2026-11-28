@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/admin/banners/upload")({
           }
 
           // `kind` vira parte do caminho: só tipos conhecidos, para não gravar fora de uploads/site
-          if (!["hero", "duplo", "strip", "dac"].includes(kind)) {
+          if (!["hero", "anuncio", "duplo", "strip", "dac", "marketplace"].includes(kind)) {
             return Response.json({ error: "Tipo de banner inválido" }, { status: 400 });
           }
           const { gravarImagem } = await import("@/lib/upload-imagem.server");
