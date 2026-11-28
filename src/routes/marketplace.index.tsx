@@ -16,6 +16,8 @@ type Busca = {
   q?: string;
   orden?: string;
   pag?: number;
+  precioMax?: number;
+  anoMin?: number;
 };
 
 export const Route = createFileRoute("/marketplace/")({
@@ -26,6 +28,8 @@ export const Route = createFileRoute("/marketplace/")({
     q: s.q ? String(s.q) : undefined,
     orden: s.orden ? String(s.orden) : undefined,
     pag: s.pag ? Number(s.pag) : undefined,
+    precioMax: s.precioMax ? Number(s.precioMax) : undefined,
+    anoMin: s.anoMin ? Number(s.anoMin) : undefined,
   }),
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
@@ -37,6 +41,8 @@ export const Route = createFileRoute("/marketplace/")({
           departamento: deps.dep ?? null,
           q: deps.q ?? null,
           orden: (deps.orden as any) ?? null,
+          precoMax: deps.precioMax ?? null,
+          anoMin: deps.anoMin ?? null,
           pagina: deps.pag ?? 1,
         },
       }),
@@ -66,8 +72,41 @@ function Pagina() {
   const es = idioma !== "pt";
   const [showFiltros, setShowFiltros] = useState(false);
 
+  // Paginação "Ver más": acumula no cliente. Reinicia quando os filtros mudam (loader recarrega).
+  const [itens, setItens] = useState(lista.itens);
+  const [pagina, setPagina] = useState(1);
+  const [cargandoMas, setCargandoMas] = useState(false);
+  useEffect(() => {
+    setItens(lista.itens);
+    setPagina(1);
+  }, [lista]);
+  const hayMas = itens.length < lista.total;
+
   const setFiltro = (patch: Partial<Busca>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch, pag: undefined }) as any });
+
+  const verMas = async () => {
+    if (cargandoMas) return;
+    setCargandoMas(true);
+    try {
+      const r = await listarAnunciosFn({
+        data: {
+          tipo: search.tipo ?? null,
+          marca: search.marca ?? null,
+          departamento: search.dep ?? null,
+          q: search.q ?? null,
+          orden: (search.orden as any) ?? null,
+          precoMax: search.precioMax ?? null,
+          anoMin: search.anoMin ?? null,
+          pagina: pagina + 1,
+        },
+      });
+      setItens((xs) => [...xs, ...r.itens]);
+      setPagina((p) => p + 1);
+    } finally {
+      setCargandoMas(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -146,6 +185,53 @@ function Pagina() {
               onChange={(v) => setFiltro({ dep: v || undefined })}
               options={DEPARTAMENTOS_UY}
             />
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {es ? "Precio máximo (US$)" : "Preço máximo (US$)"}
+              </label>
+              <input
+                type="number"
+                min={0}
+                defaultValue={search.precioMax ?? ""}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    const v = Number((e.target as HTMLInputElement).value);
+                    setFiltro({ precioMax: v > 0 ? v : undefined });
+                  }
+                }}
+                onBlur={(e) => {
+                  const v = Number(e.target.value);
+                  if ((v > 0 ? v : undefined) !== search.precioMax)
+                    setFiltro({ precioMax: v > 0 ? v : undefined });
+                }}
+                placeholder="50000"
+                className="w-full rounded-lg border px-2 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {es ? "Año desde" : "Ano a partir de"}
+              </label>
+              <input
+                type="number"
+                min={1950}
+                max={2030}
+                defaultValue={search.anoMin ?? ""}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    const v = Number((e.target as HTMLInputElement).value);
+                    setFiltro({ anoMin: v > 1900 ? v : undefined });
+                  }
+                }}
+                onBlur={(e) => {
+                  const v = Number(e.target.value);
+                  if ((v > 1900 ? v : undefined) !== search.anoMin)
+                    setFiltro({ anoMin: v > 1900 ? v : undefined });
+                }}
+                placeholder="2015"
+                className="w-full rounded-lg border px-2 py-2 text-sm"
+              />
+            </div>
             <Select
               label={es ? "Ordenar" : "Ordenar"}
               value={search.orden ?? ""}
@@ -156,6 +242,14 @@ function Pagina() {
                 { v: "precio_desc", t: es ? "Mayor precio" : "Maior preço" },
               ]}
             />
+            {(search.precioMax || search.anoMin || search.marca || search.dep || search.q) && (
+              <button
+                onClick={() => navigate({ search: (prev) => ({ tipo: prev.tipo }) as any })}
+                className="w-full rounded-lg border border-slate-300 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                {es ? "Limpiar filtros" : "Limpar filtros"}
+              </button>
+            )}
           </aside>
 
           {/* Resultados */}
@@ -163,18 +257,38 @@ function Pagina() {
             <p className="mb-3 text-sm text-slate-600">
               <strong>{lista.total}</strong> {es ? "máquinas en venta" : "máquinas à venda"}
             </p>
-            {lista.itens.length === 0 ? (
+            {itens.length === 0 ? (
               <div className="rounded-xl border bg-white p-10 text-center text-slate-500">
                 {es
                   ? "No hay máquinas con esos filtros todavía."
                   : "Nenhuma máquina com esses filtros ainda."}
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                {lista.itens.map((a) => (
-                  <MaquinaCard key={a.id} a={a} es={es} />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                  {itens.map((a) => (
+                    <MaquinaCard key={a.id} a={a} es={es} />
+                  ))}
+                </div>
+                {hayMas && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      onClick={verMas}
+                      disabled={cargandoMas}
+                      className="flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow transition hover:bg-emerald-800 disabled:opacity-60"
+                    >
+                      {cargandoMas ? (
+                        <RefreshCw className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Tractor className="h-4 w-4" />
+                      )}
+                      {es
+                        ? `Ver más (${lista.total - itens.length})`
+                        : `Ver mais (${lista.total - itens.length})`}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </section>
         </div>

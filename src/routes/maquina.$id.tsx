@@ -20,9 +20,17 @@ import {
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
 import { getAnuncioFn, registrarLeadFn, tipoLabel } from "@/lib/marketplace";
+import { SITE_URL } from "@/lib/site";
 
 const urlFoto = (p: string | null) =>
   !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
+
+// URL absoluta de uma foto (para Open Graph: WhatsApp/Facebook precisam de link completo).
+const urlAbs = (p: string | null) => {
+  const u = urlFoto(p);
+  if (!u) return null;
+  return u.startsWith("http") ? u : `${SITE_URL}${u}`;
+};
 
 export const Route = createFileRoute("/maquina/$id")({
   loader: async ({ params }) => {
@@ -30,12 +38,36 @@ export const Route = createFileRoute("/maquina/$id")({
     if (!a || a.status !== "ACTIVO") throw notFound();
     return a;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: loaderData ? `${loaderData.titulo} | AGRO PARTS Marketplace` : "Máquina" },
-      { name: "description", content: loaderData?.descricao?.slice(0, 160) ?? "" },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const a = loaderData;
+    if (!a) return { meta: [{ title: "Máquina | AGRO PARTS Marketplace" }] };
+    const precio =
+      a.precoConsultar || a.preco == null
+        ? "Consultar precio"
+        : `${a.moeda === "USD" ? "US$" : "$U"} ${a.preco.toLocaleString("es-UY")}`;
+    const lugar = [a.cidade, a.departamento].filter(Boolean).join(", ");
+    const desc = [precio, a.ano, lugar, a.descricao?.slice(0, 100)].filter(Boolean).join(" · ");
+    const img = urlAbs(a.fotos?.[0] ?? null);
+    const url = `${SITE_URL}/maquina/${a.id}`;
+    const titulo = `${a.titulo} — ${precio} | AGRO PARTS Marketplace`;
+    return {
+      meta: [
+        { title: titulo },
+        { name: "description", content: desc },
+        { property: "og:type", content: "website" },
+        { property: "og:title", content: `${a.titulo} — ${precio}` },
+        { property: "og:description", content: desc },
+        { property: "og:url", content: url },
+        ...(img ? [{ property: "og:image", content: img }] : []),
+        { property: "og:site_name", content: "AGRO PARTS Marketplace" },
+        { name: "twitter:card", content: img ? "summary_large_image" : "summary" },
+        { name: "twitter:title", content: `${a.titulo} — ${precio}` },
+        { name: "twitter:description", content: desc },
+        ...(img ? [{ name: "twitter:image", content: img }] : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: Pagina,
 });
 

@@ -22,9 +22,15 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
 import { getEmpresaFn, seguirFn, notificarFn } from "@/lib/marketplace";
 import { ativarAvisos } from "@/lib/app-pwa";
+import { SITE_URL } from "@/lib/site";
 
 const urlFoto = (p: string | null) =>
   !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
+
+const urlAbs = (p: string | null) => {
+  const u = urlFoto(p);
+  return !u ? null : u.startsWith("http") ? u : `${SITE_URL}${u}`;
+};
 
 export const Route = createFileRoute("/m/$handle")({
   loader: async ({ params }) => {
@@ -32,16 +38,33 @@ export const Route = createFileRoute("/m/$handle")({
     if (!e) throw notFound();
     return e;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
-          ? `${loaderData.nome} (@${loaderData.handle}) | AGRO PARTS Marketplace`
-          : "Tienda",
-      },
-      { name: "description", content: loaderData?.bio?.slice(0, 160) ?? "" },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const e = loaderData;
+    if (!e) return { meta: [{ title: "Tienda | AGRO PARTS Marketplace" }] };
+    const titulo = `${e.nome} (@${e.handle}) | AGRO PARTS Marketplace`;
+    const desc =
+      e.bio?.slice(0, 160) ||
+      `${e.totalMaquinas} máquinas en venta en AGRO PARTS Marketplace${e.departamento ? ` · ${e.departamento}` : ""}.`;
+    const img = urlAbs(e.capaUrl) || urlAbs(e.logoUrl);
+    const url = `${SITE_URL}/m/${e.handle}`;
+    return {
+      meta: [
+        { title: titulo },
+        { name: "description", content: desc },
+        { property: "og:type", content: "profile" },
+        { property: "og:title", content: `${e.nome} (@${e.handle})` },
+        { property: "og:description", content: desc },
+        { property: "og:url", content: url },
+        ...(img ? [{ property: "og:image", content: img }] : []),
+        { property: "og:site_name", content: "AGRO PARTS Marketplace" },
+        { name: "twitter:card", content: img ? "summary_large_image" : "summary" },
+        { name: "twitter:title", content: `${e.nome} (@${e.handle})` },
+        { name: "twitter:description", content: desc },
+        ...(img ? [{ name: "twitter:image", content: img }] : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: Pagina,
 });
 
