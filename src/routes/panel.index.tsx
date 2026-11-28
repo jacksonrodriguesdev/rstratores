@@ -224,13 +224,21 @@ function Dashboard({
               </Link>
             </div>
           </div>
-          <Link
-            to="/panel/anuncio"
-            search={{ id: undefined }}
-            className="flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2.5 text-sm font-extrabold text-[#06321b] hover:bg-amber-300"
-          >
-            <Plus className="h-4 w-4" /> {es ? "Publicar máquina" : "Publicar máquina"}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/panel/perfil"
+              className="flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <Pencil className="h-4 w-4" /> {es ? "Editar vidriera" : "Editar vitrine"}
+            </Link>
+            <Link
+              to="/panel/anuncio"
+              search={{ id: undefined }}
+              className="flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2.5 text-sm font-extrabold text-[#06321b] hover:bg-amber-300"
+            >
+              <Plus className="h-4 w-4" /> {es ? "Publicar máquina" : "Publicar máquina"}
+            </Link>
+          </div>
         </div>
 
         {/* KPIs */}

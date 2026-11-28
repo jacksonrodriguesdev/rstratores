@@ -95,6 +95,7 @@ import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index
 import { Route as PagarCodigoRouteImport } from './routes/pagar.$codigo'
 import { Route as PanelIndexRouteImport } from './routes/panel.index'
 import { Route as PanelAnuncioRouteImport } from './routes/panel.anuncio'
+import { Route as PanelPerfilRouteImport } from './routes/panel.perfil'
 import { Route as PedidoCodigoRouteImport } from './routes/pedido.$codigo'
 import { Route as ProdutoSkuRouteImport } from './routes/produto.$sku'
 import { Route as RepuestosAgricolasIndexRouteImport } from './routes/repuestos-agricolas.index'
@@ -610,6 +611,11 @@ const PanelAnuncioRoute = PanelAnuncioRouteImport.update({
   path: '/panel/anuncio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PanelPerfilRoute = PanelPerfilRouteImport.update({
+  id: '/panel/perfil',
+  path: '/panel/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PedidoCodigoRoute = PedidoCodigoRouteImport.update({
   id: '/pedido/$codigo',
   path: '/pedido/$codigo',
@@ -1123,6 +1129,7 @@ export interface FileRoutesByFullPath {
   '/maquina/$id': typeof MaquinaIdRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
+  '/panel/perfil': typeof PanelPerfilRoute
   '/pedido/$codigo': typeof PedidoCodigoRoute
   '/produto/$sku': typeof ProdutoSkuRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
@@ -1293,6 +1300,7 @@ export interface FileRoutesByTo {
   '/maquina/$id': typeof MaquinaIdRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
+  '/panel/perfil': typeof PanelPerfilRoute
   '/pedido/$codigo': typeof PedidoCodigoRoute
   '/produto/$sku': typeof ProdutoSkuRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
@@ -1466,6 +1474,7 @@ export interface FileRoutesById {
   '/maquina/$id': typeof MaquinaIdRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
+  '/panel/perfil': typeof PanelPerfilRoute
   '/pedido/$codigo': typeof PedidoCodigoRoute
   '/produto/$sku': typeof ProdutoSkuRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
@@ -1640,6 +1649,7 @@ export interface FileRouteTypes {
     | '/maquina/$id'
     | '/pagar/$codigo'
     | '/panel/anuncio'
+    | '/panel/perfil'
     | '/pedido/$codigo'
     | '/produto/$sku'
     | '/repuestos-agricolas/$local'
@@ -1810,6 +1820,7 @@ export interface FileRouteTypes {
     | '/maquina/$id'
     | '/pagar/$codigo'
     | '/panel/anuncio'
+    | '/panel/perfil'
     | '/pedido/$codigo'
     | '/produto/$sku'
     | '/repuestos-agricolas/$local'
@@ -1982,6 +1993,7 @@ export interface FileRouteTypes {
     | '/maquina/$id'
     | '/pagar/$codigo'
     | '/panel/anuncio'
+    | '/panel/perfil'
     | '/pedido/$codigo'
     | '/produto/$sku'
     | '/repuestos-agricolas/$local'
@@ -2110,6 +2122,7 @@ export interface RootRouteChildren {
   MaquinaIdRoute: typeof MaquinaIdRoute
   PagarCodigoRoute: typeof PagarCodigoRoute
   PanelAnuncioRoute: typeof PanelAnuncioRoute
+  PanelPerfilRoute: typeof PanelPerfilRoute
   PedidoCodigoRoute: typeof PedidoCodigoRoute
   ProdutoSkuRoute: typeof ProdutoSkuRoute
   RepuestosAgricolasLocalRoute: typeof RepuestosAgricolasLocalRoute
@@ -2782,6 +2795,13 @@ declare module '@tanstack/react-router' {
       path: '/panel/anuncio'
       fullPath: '/panel/anuncio'
       preLoaderRoute: typeof PanelAnuncioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/panel/perfil': {
+      id: '/panel/perfil'
+      path: '/panel/perfil'
+      fullPath: '/panel/perfil'
+      preLoaderRoute: typeof PanelPerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedido/$codigo': {
@@ -3623,6 +3643,7 @@ const rootRouteChildren: RootRouteChildren = {
   MaquinaIdRoute: MaquinaIdRoute,
   PagarCodigoRoute: PagarCodigoRoute,
   PanelAnuncioRoute: PanelAnuncioRoute,
+  PanelPerfilRoute: PanelPerfilRoute,
   PedidoCodigoRoute: PedidoCodigoRoute,
   ProdutoSkuRoute: ProdutoSkuRoute,
   RepuestosAgricolasLocalRoute: RepuestosAgricolasLocalRoute,
