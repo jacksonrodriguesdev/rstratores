@@ -6,7 +6,7 @@ import {
   Home,
   LayoutGrid,
   MessageCircle,
-  ShoppingCart,
+  Store,
   User,
   Tractor,
   Truck,
@@ -15,7 +15,6 @@ import {
 import { caminhoesAtivaFn } from "@/lib/caminhoes";
 import { abrirFotoPieza } from "@/components/FotoPieza";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { useCart } from "@/components/CartContext";
 import { getSessionFn } from "@/lib/user-auth";
 import { whatsappContactUrl } from "@/lib/whatsapp";
 import { MONTADORAS } from "@/lib/navegacao";
@@ -29,9 +28,7 @@ import { SeletorIdioma } from "@/components/SeletorIdioma";
 export function MobileTabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [sheet, setSheet] = useState<"categorias" | "conta" | null>(null);
-  const { items, setIsCartOpen } = useCart();
   const { data: user } = useQuery({ queryKey: ["auth_session"], queryFn: () => getSessionFn() });
-  const cartItemCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const categorias = useCategoriasLoja();
   const { data: cam } = useQuery({ queryKey: ["cam-ativa"], queryFn: () => caminhoesAtivaFn() });
   const { t, href } = useT();
@@ -93,17 +90,11 @@ export function MobileTabBar() {
             {t("Cotizar", "Orçamento")}
           </a>
 
-          <button onClick={() => setIsCartOpen(true)} className={tab}>
-            <span className="relative">
-              <ShoppingCart className="h-[22px] w-[22px]" strokeWidth={1.75} />
-              {cartItemCount > 0 && (
-                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-zinc-900">
-                  {cartItemCount}
-                </span>
-              )}
-            </span>
-            {t("Carrito", "Carrinho")}
-          </button>
+          <Link to="/marketplace" className={cn(tab, pathname.startsWith("/marketplace") && ativo)}>
+            {pathname.startsWith("/marketplace") && <span className={traco} />}
+            <Store className="h-[22px] w-[22px]" strokeWidth={1.75} />
+            Marketplace
+          </Link>
           {user ? (
             <button onClick={() => setSheet("conta")} className={cn(tab, contaAtivo && ativo)}>
               {contaAtivo && <span className={traco} />}

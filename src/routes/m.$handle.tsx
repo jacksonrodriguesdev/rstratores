@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate, Link } from "@tanstack/react-router";
 import {
   BadgeCheck,
   MessageCircle,
@@ -9,6 +9,11 @@ import {
   Tractor,
   UserPlus,
   Check,
+  MapPin,
+  CalendarDays,
+  Pencil,
+  Store,
+  Users,
 } from "lucide-react";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -48,7 +53,7 @@ function Pagina() {
   const [cargando, setCargando] = useState(false);
 
   const onSeguir = async () => {
-    if (cargando) return;
+    if (cargando || e.propia) return;
     setCargando(true);
     try {
       const r = await seguirFn({ data: { empresaId: e.id } });
@@ -56,6 +61,7 @@ function Pagina() {
         navigate({ to: "/login", search: { redirect: `/m/${e.handle}` } as any });
         return;
       }
+      if ("propia" in r && r.propia) return;
       setSeguindo(r.seguindo);
       setNSeguidores(r.seguidores);
     } catch {
@@ -74,140 +80,205 @@ function Pagina() {
       )}`
     : null;
   const desde = new Date(e.desde).getFullYear();
+  const lugar = [e.ubicacion, e.departamento].filter(Boolean).join(", ");
+  const webHref = e.web ? (e.web.startsWith("http") ? e.web : `https://${e.web}`) : null;
+
+  const compartir = () => {
+    if (typeof navigator !== "undefined" && navigator.share)
+      navigator.share({ title: e.nome, url: location.href });
+    else navigator.clipboard?.writeText(location.href);
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-100">
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-4 py-6">
-        <div className="overflow-hidden rounded-2xl border bg-white">
+
+      {/* Cabeçalho estilo rede social */}
+      <div className="bg-white shadow-sm">
+        <div className="mx-auto max-w-5xl">
           {/* Capa */}
           <div
-            className="h-32 w-full md:h-44"
+            className="relative h-40 w-full overflow-hidden sm:h-56 md:h-72 md:rounded-b-2xl"
             style={{
-              background: e.capaUrl ? undefined : `linear-gradient(135deg, ${cor}, #082f49)`,
+              background: e.capaUrl ? undefined : `linear-gradient(120deg, ${cor}, #082f49)`,
             }}
           >
             {e.capaUrl && (
               <img src={urlFoto(e.capaUrl)!} alt="" className="h-full w-full object-cover" />
             )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
           </div>
 
-          <div className="px-4 pb-4 md:px-6">
-            {/* Avatar + nome */}
-            <div className="-mt-10 flex items-end gap-3">
-              <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-emerald-100 text-emerald-700 shadow">
+          {/* Linha avatar + ações */}
+          <div className="px-4 md:px-6">
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-end sm:gap-5">
+              <div className="-mt-14 h-28 w-28 shrink-0 overflow-hidden rounded-full border-4 border-white bg-emerald-100 text-emerald-700 shadow-lg md:-mt-16 md:h-36 md:w-36">
                 {e.logoUrl ? (
                   <img src={urlFoto(e.logoUrl)!} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <Tractor className="h-8 w-8" />
+                  <div className="flex h-full w-full items-center justify-center">
+                    <Store className="h-12 w-12" />
+                  </div>
                 )}
               </div>
-              <div className="pb-1">
-                <div className="flex items-center gap-1.5">
-                  <h1 className="text-xl font-extrabold text-slate-800">{e.nome}</h1>
-                  {e.verificada && <BadgeCheck className="h-5 w-5 text-sky-500" />}
-                </div>
-                <p className="text-sm text-slate-500">
-                  @{e.handle}
-                  {e.ubicacion ? ` · 📍 ${e.ubicacion}` : ""} ·{" "}
-                  {es ? `Miembro desde ${desde}` : `Membro desde ${desde}`}
+
+              <div className="flex-1 pb-1 text-center sm:pb-2 sm:text-left">
+                <h1 className="flex items-center justify-center gap-1.5 text-2xl font-extrabold text-slate-900 sm:justify-start">
+                  {e.nome}
+                  {e.verificada && <BadgeCheck className="h-6 w-6 text-sky-500" />}
+                </h1>
+                <p className="text-sm text-slate-500">@{e.handle}</p>
+                <p className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs text-slate-500 sm:justify-start">
+                  <span>
+                    <b className="text-slate-800">{e.totalMaquinas}</b>{" "}
+                    {es ? "máquinas" : "máquinas"}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Users className="h-3.5 w-3.5" />
+                    <b className="text-slate-800">{nSeguidores}</b>{" "}
+                    {es ? "seguidores" : "seguidores"}
+                  </span>
+                  {lugar && (
+                    <span className="flex items-center gap-0.5">
+                      <MapPin className="h-3.5 w-3.5" /> {lugar}
+                    </span>
+                  )}
                 </p>
               </div>
-            </div>
 
-            {/* Stats */}
-            <div className="mt-3 flex gap-6 border-y py-3 text-sm">
-              <div>
-                <b className="text-base">{e.totalMaquinas}</b>{" "}
-                <span className="text-slate-500">{es ? "máquinas" : "máquinas"}</span>
-              </div>
-              <div>
-                <b className="text-base">{nSeguidores}</b>{" "}
-                <span className="text-slate-500">{es ? "seguidores" : "seguidores"}</span>
-              </div>
-            </div>
-
-            {e.bio && <p className="mt-3 text-sm text-slate-700">{e.bio}</p>}
-
-            {/* Ações */}
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                onClick={onSeguir}
-                disabled={cargando}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition disabled:opacity-60 ${
-                  seguindo
-                    ? "border border-slate-300 bg-white text-slate-700"
-                    : "bg-emerald-700 text-white hover:bg-emerald-800"
-                }`}
-              >
-                {seguindo ? (
-                  <>
-                    <Check className="h-4 w-4" /> {es ? "Siguiendo" : "Seguindo"}
-                  </>
+              {/* Ações */}
+              <div className="flex flex-wrap items-center justify-center gap-2 pb-2">
+                {e.propia ? (
+                  <Link
+                    to="/panel/perfil"
+                    className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-200"
+                  >
+                    <Pencil className="h-4 w-4" /> {es ? "Editar vidriera" : "Editar vitrine"}
+                  </Link>
                 ) : (
-                  <>
-                    <UserPlus className="h-4 w-4" /> {es ? "Seguir" : "Seguir"}
-                  </>
+                  <button
+                    onClick={onSeguir}
+                    disabled={cargando}
+                    title={es ? "Recibí novedades de esta tienda" : "Receba novidades desta loja"}
+                    className={`flex items-center gap-1.5 rounded-lg px-5 py-2 text-sm font-bold shadow-sm transition disabled:opacity-60 ${
+                      seguindo
+                        ? "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        : "bg-emerald-600 text-white hover:bg-emerald-700"
+                    }`}
+                  >
+                    {seguindo ? (
+                      <>
+                        <Check className="h-4 w-4" /> {es ? "Siguiendo" : "Seguindo"}
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="h-4 w-4" /> {es ? "Seguir" : "Seguir"}
+                      </>
+                    )}
+                  </button>
                 )}
-              </button>
-              {waUrl && (
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold text-white"
+                {waUrl && (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="flex items-center gap-1.5 rounded-lg bg-[#25D366] px-4 py-2 text-sm font-bold text-white hover:brightness-95"
+                  >
+                    <MessageCircle className="h-4 w-4" /> WhatsApp
+                  </a>
+                )}
+                <button
+                  onClick={compartir}
+                  className="flex items-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
                 >
-                  <MessageCircle className="h-4 w-4" /> WhatsApp
-                </a>
-              )}
-              {e.web && (
-                <a
-                  href={e.web.startsWith("http") ? e.web : `https://${e.web}`}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold text-slate-600"
-                >
-                  <Globe className="h-4 w-4" /> Web
-                </a>
-              )}
-              {e.mapsUrl && (
-                <a
-                  href={e.mapsUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold text-slate-600"
-                >
-                  <Navigation className="h-4 w-4" /> {es ? "Cómo llegar" : "Como chegar"}
-                </a>
-              )}
-              <button
-                onClick={() => {
-                  if (navigator.share) navigator.share({ title: e.nome, url: location.href });
-                  else navigator.clipboard?.writeText(location.href);
-                }}
-                className="flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold text-slate-600"
-              >
-                <Share2 className="h-4 w-4" /> {es ? "Compartir" : "Compartilhar"}
-              </button>
+                  <Share2 className="h-4 w-4" /> {es ? "Compartir" : "Compartilhar"}
+                </button>
+              </div>
             </div>
+            <div className="h-4" />
           </div>
         </div>
+      </div>
+
+      {/* Corpo: coluna de info + grade de máquinas */}
+      <main className="mx-auto max-w-5xl gap-5 px-4 py-5 md:grid md:grid-cols-[300px_1fr] md:px-6">
+        {/* Intro */}
+        <aside className="mb-5 space-y-4 md:mb-0">
+          <div className="rounded-2xl border bg-white p-4 shadow-sm">
+            <h2 className="mb-2 text-base font-bold text-slate-800">
+              {es ? "Información" : "Informações"}
+            </h2>
+            {e.bio && <p className="mb-3 text-sm text-slate-700">{e.bio}</p>}
+            <ul className="space-y-2 text-sm text-slate-600">
+              {lugar && (
+                <li className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-slate-400" /> {lugar}
+                </li>
+              )}
+              {webHref && (
+                <li className="flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-slate-400" />
+                  <a
+                    href={webHref}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="truncate text-emerald-700 hover:underline"
+                  >
+                    {e.web}
+                  </a>
+                </li>
+              )}
+              {e.mapsUrl && (
+                <li className="flex items-center gap-2">
+                  <Navigation className="h-4 w-4 text-slate-400" />
+                  <a
+                    href={e.mapsUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="text-emerald-700 hover:underline"
+                  >
+                    {es ? "Cómo llegar" : "Como chegar"}
+                  </a>
+                </li>
+              )}
+              <li className="flex items-center gap-2">
+                <CalendarDays className="h-4 w-4 text-slate-400" />
+                {es ? `En AGRO PARTS desde ${desde}` : `No AGRO PARTS desde ${desde}`}
+              </li>
+            </ul>
+          </div>
+
+          {/* Mini stats */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border bg-white p-4 text-center shadow-sm">
+              <div className="text-2xl font-extrabold text-emerald-700">{e.totalMaquinas}</div>
+              <div className="text-xs text-slate-500">{es ? "máquinas" : "máquinas"}</div>
+            </div>
+            <div className="rounded-2xl border bg-white p-4 text-center shadow-sm">
+              <div className="text-2xl font-extrabold text-emerald-700">{nSeguidores}</div>
+              <div className="text-xs text-slate-500">{es ? "seguidores" : "seguidores"}</div>
+            </div>
+          </div>
+        </aside>
 
         {/* Máquinas */}
-        <h2 className="mb-3 mt-6 text-lg font-bold text-slate-800">
-          {es ? "Máquinas en venta" : "Máquinas à venda"} ({e.totalMaquinas})
-        </h2>
-        {e.anuncios.length === 0 ? (
-          <p className="rounded-xl border bg-white p-8 text-center text-slate-500">
-            {es ? "Todavía no hay máquinas publicadas." : "Ainda não há máquinas publicadas."}
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {e.anuncios.map((a) => (
-              <MaquinaCard key={a.id} a={a} es={es} />
-            ))}
-          </div>
-        )}
+        <section>
+          <h2 className="mb-3 text-lg font-bold text-slate-800">
+            {es ? "Máquinas en venta" : "Máquinas à venda"} ({e.totalMaquinas})
+          </h2>
+          {e.anuncios.length === 0 ? (
+            <div className="rounded-2xl border bg-white p-10 text-center text-slate-500 shadow-sm">
+              <Tractor className="mx-auto mb-2 h-10 w-10 text-slate-300" />
+              {es ? "Todavía no hay máquinas publicadas." : "Ainda não há máquinas publicadas."}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              {e.anuncios.map((a) => (
+                <MaquinaCard key={a.id} a={a} es={es} />
+              ))}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );
