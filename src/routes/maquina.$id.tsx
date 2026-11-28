@@ -62,7 +62,7 @@ function Pagina() {
       a.condicao === "NUEVO" ? (es ? "Nuevo" : "Novo") : es ? "Usado" : "Usado",
     ],
     [es ? "Tipo" : "Tipo", tipoLabel(a.tipo, es ? "es" : "pt")],
-    [es ? "Ubicación" : "Local", a.departamento],
+    [es ? "Ubicación" : "Local", [a.cidade, a.departamento].filter(Boolean).join(", ") || null],
   ];
 
   return (

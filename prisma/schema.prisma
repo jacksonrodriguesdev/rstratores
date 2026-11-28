@@ -1360,6 +1360,7 @@ model mkt_anuncio {
   preco_consultar Boolean   @default(false)
   descricao       String?   @db.Text
   departamento    String?   @db.VarChar(40)
+  cidade          String?   @db.VarChar(120)
   status          String    @default("PENDIENTE") @db.VarChar(12) // PENDIENTE, ACTIVO, PAUSADO, VENDIDO, RECHAZADO
   destaque_ate    DateTime?
   views           Int       @default(0)

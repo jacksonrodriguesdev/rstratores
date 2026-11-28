@@ -68,6 +68,7 @@ function cartao(a: any) {
     horasKm: a.horas_km,
     unidadeUso: a.unidade_uso,
     departamento: a.departamento,
+    cidade: a.cidade,
     preco: a.preco ? Number(a.preco) : null,
     moeda: a.moeda,
     precoConsultar: a.preco_consultar,
@@ -124,8 +125,10 @@ export async function getEmpresaPorHandle(handle: string, userId?: number | null
         select: { id: true },
       })) != null
     : false;
+  const propia = userId ? e.user_id === userId : false;
   return {
     seguindo,
+    propia,
     id: e.id,
     handle: e.handle,
     nome: e.nome,
@@ -149,6 +152,15 @@ export async function getEmpresaPorHandle(handle: string, userId?: number | null
 
 // Seguir/deixar de seguir uma empresa. Retorna o estado novo e a contagem.
 export async function seguirEmpresa(empresaId: number, userId: number) {
+  // Ninguém pode seguir a própria loja.
+  const dona = await prisma.mkt_empresa.findFirst({
+    where: { id: empresaId, user_id: userId },
+    select: { id: true },
+  });
+  if (dona) {
+    const seguidores = await prisma.mkt_seguidor.count({ where: { empresa_id: empresaId } });
+    return { seguindo: false, seguidores, propia: true as const };
+  }
   const existe = await prisma.mkt_seguidor.findFirst({
     where: { empresa_id: empresaId, user_id: userId },
     select: { id: true },
@@ -349,6 +361,7 @@ export type DadosAnuncio = {
   preco_consultar?: boolean;
   descricao?: string | null;
   departamento?: string | null;
+  cidade?: string | null;
   fotos?: string[];
 };
 
@@ -372,6 +385,7 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
     preco_consultar: !!d.preco_consultar,
     descricao: d.descricao?.slice(0, 5000) || null,
     departamento: d.departamento?.slice(0, 40) || null,
+    cidade: d.cidade?.slice(0, 120) || null,
   };
   let anuncioId: number;
   if (d.id) {
@@ -428,6 +442,7 @@ export async function getAnuncioParaEditar(userId: number, id: number) {
     preco_consultar: a.preco_consultar,
     descricao: a.descricao,
     departamento: a.departamento,
+    cidade: a.cidade,
     fotos: a.fotos.map((f) => f.image_path),
   };
 }

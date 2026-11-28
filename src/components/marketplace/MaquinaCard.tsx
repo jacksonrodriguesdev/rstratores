@@ -136,9 +136,12 @@ export function MaquinaCard({ a, es }: { a: AnuncioCard; es: boolean }) {
           ) : (
             <span />
           )}
-          {a.departamento && (
-            <span className="flex items-center gap-0.5">
-              <MapPin className="h-3 w-3" /> {a.departamento}
+          {(a.cidade || a.departamento) && (
+            <span className="flex min-w-0 items-center gap-0.5">
+              <MapPin className="h-3 w-3 shrink-0" />{" "}
+              <span className="truncate">
+                {[a.cidade, a.departamento].filter(Boolean).join(", ")}
+              </span>
             </span>
           )}
         </div>

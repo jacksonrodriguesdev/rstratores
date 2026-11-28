@@ -50,6 +50,7 @@ export type AnuncioCard = {
   horasKm: number | null;
   unidadeUso: string | null;
   departamento: string | null;
+  cidade: string | null;
   preco: number | null;
   moeda: string;
   precoConsultar: boolean;

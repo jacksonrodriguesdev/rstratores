@@ -11,6 +11,7 @@ import {
   TIPOS_MAQUINA,
   DEPARTAMENTOS_UY,
 } from "@/lib/marketplace";
+import { MARCAS_MAQUINARIO, ciudadesDeDepto } from "@/lib/marketplace-datos";
 
 const urlFoto = (p: string) => (p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`);
 
@@ -51,6 +52,7 @@ function Pagina() {
     preco_consultar: anuncio?.preco_consultar ?? false,
     descricao: anuncio?.descricao ?? "",
     departamento: anuncio?.departamento ?? "",
+    cidade: anuncio?.cidade ?? "",
   });
   const [fotos, setFotos] = useState<string[]>(anuncio?.fotos ?? []);
   const [subindo, setSubindo] = useState(false);
@@ -97,6 +99,7 @@ function Pagina() {
           preco_consultar: f.preco_consultar,
           descricao: f.descricao || null,
           departamento: f.departamento || null,
+          cidade: f.cidade || null,
           fotos,
         },
       });
@@ -226,9 +229,16 @@ function Pagina() {
               <label className="lbl">{es ? "Marca" : "Marca"}</label>
               <input
                 className="input"
+                list="marcas-maq"
                 value={f.marca}
                 onChange={(e) => set("marca", e.target.value)}
+                placeholder={es ? "Elegí o escribí…" : "Escolha ou digite…"}
               />
+              <datalist id="marcas-maq">
+                {MARCAS_MAQUINARIO.map((m) => (
+                  <option key={m} value={m} />
+                ))}
+              </datalist>
             </div>
             <div>
               <label className="lbl">{es ? "Modelo" : "Modelo"}</label>
@@ -311,20 +321,40 @@ function Pagina() {
             </div>
           </div>
 
-          <div>
-            <label className="lbl">Departamento</label>
-            <select
-              className="input"
-              value={f.departamento}
-              onChange={(e) => set("departamento", e.target.value)}
-            >
-              <option value="">—</option>
-              {DEPARTAMENTOS_UY.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="lbl">Departamento</label>
+              <select
+                className="input"
+                value={f.departamento}
+                onChange={(e) => setF((p) => ({ ...p, departamento: e.target.value, cidade: "" }))}
+              >
+                <option value="">—</option>
+                {DEPARTAMENTOS_UY.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="lbl">{es ? "Ciudad" : "Cidade"}</label>
+              <input
+                className="input"
+                list="ciudades-maq"
+                value={f.cidade}
+                onChange={(e) => set("cidade", e.target.value)}
+                disabled={!f.departamento}
+                placeholder={
+                  f.departamento ? (es ? "Elegí o escribí…" : "Escolha ou digite…") : "—"
+                }
+              />
+              <datalist id="ciudades-maq">
+                {ciudadesDeDepto(f.departamento).map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </div>
           </div>
 
           <div>

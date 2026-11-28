@@ -18,6 +18,7 @@ import {
   uploadFotoMaquina,
   DEPARTAMENTOS_UY,
 } from "@/lib/marketplace";
+import { ciudadesDeDepto } from "@/lib/marketplace-datos";
 
 const urlFoto = (p: string | null) =>
   !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
@@ -247,18 +248,14 @@ function Pagina() {
             </Campo>
 
             <div className="grid grid-cols-2 gap-3">
-              <Campo label={es ? "Ciudad" : "Cidade"}>
-                <input
-                  className="input"
-                  value={ciudad}
-                  onChange={(e) => setCiudad(e.target.value)}
-                />
-              </Campo>
               <Campo label="Departamento">
                 <select
                   className="input"
                   value={departamento}
-                  onChange={(e) => setDepartamento(e.target.value)}
+                  onChange={(e) => {
+                    setDepartamento(e.target.value);
+                    setCiudad("");
+                  }}
                 >
                   <option value="">—</option>
                   {DEPARTAMENTOS_UY.map((d) => (
@@ -267,6 +264,23 @@ function Pagina() {
                     </option>
                   ))}
                 </select>
+              </Campo>
+              <Campo label={es ? "Ciudad" : "Cidade"}>
+                <input
+                  className="input"
+                  list="ciudades-perfil"
+                  value={ciudad}
+                  disabled={!departamento}
+                  onChange={(e) => setCiudad(e.target.value)}
+                  placeholder={
+                    departamento ? (es ? "Elegí o escribí…" : "Escolha ou digite…") : "—"
+                  }
+                />
+                <datalist id="ciudades-perfil">
+                  {ciudadesDeDepto(departamento).map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
               </Campo>
             </div>
 
