@@ -1,11 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { BadgeCheck, MapPin, MessageCircle, Store, Share2, ShieldCheck } from "lucide-react";
+import {
+  BadgeCheck,
+  MapPin,
+  MessageCircle,
+  Store,
+  Share2,
+  ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
+  Tractor,
+  CalendarDays,
+  Gauge,
+  Zap,
+  Globe,
+  Navigation,
+  Tag,
+} from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
 import { getAnuncioFn, registrarLeadFn, tipoLabel } from "@/lib/marketplace";
 
-const urlFoto = (p: string) => (p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`);
+const urlFoto = (p: string | null) =>
+  !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
 
 export const Route = createFileRoute("/maquina/$id")({
   loader: async ({ params }) => {
@@ -26,13 +43,13 @@ function Pagina() {
   const a = Route.useLoaderData();
   const { idioma } = useT();
   const es = idioma !== "pt";
-  const [foto, setFoto] = useState(0);
 
   useEffect(() => {
     registrarLeadFn({ data: { id: a.id, tipo: "view" } }).catch(() => {});
   }, [a.id]);
 
   const emp = a.empresaFull;
+  const cor = emp?.cor_tema || "#0b7a3b";
   const precoTxt =
     a.precoConsultar || a.preco == null
       ? es
@@ -47,162 +64,307 @@ function Pagina() {
       : `Olá! Tenho interesse em "${a.titulo}" (${precoTxt}) que vi no AGRO PARTS Marketplace.`,
   );
   const waUrl = waNum ? `https://wa.me/${waNum}?text=${waMsg}` : null;
+  const lugar = [a.cidade, a.departamento].filter(Boolean).join(", ");
+  const empLugar = [emp?.ubicacion, emp?.departamento].filter(Boolean).join(", ");
+  const webHref = emp?.web ? (emp.web.startsWith("http") ? emp.web : `https://${emp.web}`) : null;
+
+  // Destaques rápidos (chips) com ícone
+  const chips = [
+    a.ano ? { icon: CalendarDays, txt: String(a.ano) } : null,
+    a.horasKm
+      ? {
+          icon: Gauge,
+          txt: `${a.horasKm.toLocaleString("es-UY")} ${a.unidadeUso === "km" ? "km" : "h"}`,
+        }
+      : null,
+    a.potencia ? { icon: Zap, txt: a.potencia } : null,
+    { icon: Tag, txt: a.condicao === "NUEVO" ? (es ? "Nuevo" : "Novo") : es ? "Usado" : "Usado" },
+  ].filter(Boolean) as Array<{ icon: typeof Tag; txt: string }>;
 
   const ficha: Array<[string, string | number | null]> = [
     [es ? "Marca" : "Marca", a.marca],
     [es ? "Modelo" : "Modelo", a.modelo],
     [es ? "Año" : "Ano", a.ano],
-    [
-      a.unidadeUso === "km" ? "Km" : es ? "Horas" : "Horas",
-      a.horasKm ? a.horasKm.toLocaleString("es-UY") : null,
-    ],
+    [a.unidadeUso === "km" ? "Km" : "Horas", a.horasKm ? a.horasKm.toLocaleString("es-UY") : null],
     [es ? "Potencia" : "Potência", a.potencia],
-    [
-      es ? "Estado" : "Estado",
-      a.condicao === "NUEVO" ? (es ? "Nuevo" : "Novo") : es ? "Usado" : "Usado",
-    ],
+    [es ? "Estado" : "Estado", a.condicao === "NUEVO" ? (es ? "Nuevo" : "Novo") : "Usado"],
     [es ? "Tipo" : "Tipo", tipoLabel(a.tipo, es ? "es" : "pt")],
-    [es ? "Ubicación" : "Local", [a.cidade, a.departamento].filter(Boolean).join(", ") || null],
+    [es ? "Ubicación" : "Local", lugar || null],
   ];
 
+  const compartir = () => {
+    if (typeof navigator !== "undefined" && navigator.share)
+      navigator.share({ title: a.titulo, url: location.href });
+    else navigator.clipboard?.writeText(location.href);
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-100">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <Link to="/marketplace" className="text-sm text-emerald-700 hover:underline">
-          ← {es ? "Volver al marketplace" : "Voltar ao marketplace"}
+      <main className="mx-auto max-w-6xl px-4 py-5">
+        <Link
+          to="/marketplace"
+          className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline"
+        >
+          <ChevronLeft className="h-4 w-4" />{" "}
+          {es ? "Volver al marketplace" : "Voltar ao marketplace"}
         </Link>
 
-        <div className="mt-3 grid gap-6 md:grid-cols-[1.4fr_1fr]">
-          {/* Galeria + ficha */}
-          <div>
-            <div className="aspect-[4/3] overflow-hidden rounded-xl border bg-slate-100">
-              {a.fotos.length > 0 ? (
-                <img
-                  src={urlFoto(a.fotos[foto])}
-                  alt={a.titulo}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-slate-300">
-                  {es ? "Sin foto" : "Sem foto"}
-                </div>
+        <div className="mt-3 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+          {/* Coluna principal */}
+          <div className="space-y-4">
+            <Galeria fotos={a.fotos} titulo={a.titulo} destaque={a.destaque} es={es} />
+
+            <div className="rounded-2xl border bg-white p-5 shadow-sm">
+              <h1 className="text-2xl font-extrabold text-slate-900">{a.titulo}</h1>
+              <p className="mt-1 text-3xl font-black text-emerald-700">{precoTxt}</p>
+              {lugar && (
+                <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
+                  <MapPin className="h-4 w-4" /> {lugar}
+                </p>
               )}
-            </div>
-            {a.fotos.length > 1 && (
-              <div className="mt-2 flex gap-2 overflow-x-auto">
-                {a.fotos.map((f, i) => (
-                  <button
+              {/* chips */}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {chips.map((c, i) => (
+                  <span
                     key={i}
-                    onClick={() => setFoto(i)}
-                    className={`h-16 w-20 flex-shrink-0 overflow-hidden rounded-lg border-2 ${
-                      i === foto ? "border-emerald-600" : "border-transparent"
-                    }`}
+                    className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700"
                   >
-                    <img src={urlFoto(f)} alt="" className="h-full w-full object-cover" />
-                  </button>
+                    <c.icon className="h-4 w-4 text-emerald-600" /> {c.txt}
+                  </span>
                 ))}
               </div>
-            )}
+            </div>
 
-            <h1 className="mt-4 text-2xl font-extrabold text-slate-800">{a.titulo}</h1>
-            <p className="mt-1 text-3xl font-extrabold text-emerald-700">{precoTxt}</p>
-
-            <div className="mt-4 overflow-hidden rounded-xl border bg-white">
-              <table className="w-full text-sm">
-                <tbody>
-                  {ficha
-                    .filter(([, v]) => v != null && v !== "")
-                    .map(([k, v]) => (
-                      <tr key={k} className="border-b last:border-0">
-                        <td className="w-1/3 bg-slate-50 px-3 py-2 font-semibold text-slate-600">
-                          {k}
-                        </td>
-                        <td className="px-3 py-2 text-slate-800">{v}</td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
+            {/* Ficha técnica */}
+            <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+              <h2 className="border-b bg-slate-50 px-5 py-3 text-sm font-bold uppercase tracking-wide text-slate-600">
+                {es ? "Ficha técnica" : "Ficha técnica"}
+              </h2>
+              <dl className="grid grid-cols-1 sm:grid-cols-2">
+                {ficha
+                  .filter(([, v]) => v != null && v !== "")
+                  .map(([k, v]) => (
+                    <div
+                      key={k}
+                      className="flex justify-between gap-3 border-b px-5 py-2.5 text-sm"
+                    >
+                      <dt className="text-slate-500">{k}</dt>
+                      <dd className="font-semibold text-slate-800">{v}</dd>
+                    </div>
+                  ))}
+              </dl>
             </div>
 
             {a.descricao && (
-              <div className="mt-4">
-                <h2 className="mb-1 font-bold text-slate-700">
+              <div className="rounded-2xl border bg-white p-5 shadow-sm">
+                <h2 className="mb-2 font-bold text-slate-800">
                   {es ? "Descripción" : "Descrição"}
                 </h2>
-                <p className="whitespace-pre-line text-sm text-slate-700">{a.descricao}</p>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
+                  {a.descricao}
+                </p>
               </div>
             )}
           </div>
 
-          {/* Vendedor */}
-          <aside className="space-y-3">
-            <div className="rounded-xl border bg-white p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                  <Store className="h-6 w-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1 font-bold text-slate-800">
-                    {emp?.nome}
-                    {emp?.verificada && <BadgeCheck className="h-4 w-4 text-sky-500" />}
-                  </div>
-                  {emp && <div className="text-xs text-slate-500">@{emp.handle}</div>}
-                </div>
-              </div>
-              {emp?.ubicacion && (
-                <p className="mt-2 flex items-center gap-1 text-xs text-slate-500">
-                  <MapPin className="h-3.5 w-3.5" /> {emp.ubicacion}
-                </p>
-              )}
-              {waUrl && (
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  onClick={() =>
-                    registrarLeadFn({ data: { id: a.id, tipo: "whatsapp" } }).catch(() => {})
-                  }
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white"
-                >
-                  <MessageCircle className="h-4 w-4" />{" "}
-                  {es ? "Contactar por WhatsApp" : "Contato por WhatsApp"}
-                </a>
-              )}
-              {emp && (
-                <Link
-                  to="/m/$handle"
-                  params={{ handle: emp.handle }}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-emerald-600 px-4 py-2.5 text-sm font-bold text-emerald-700"
-                >
-                  <Store className="h-4 w-4" />{" "}
-                  {es ? "Ver tienda del vendedor" : "Ver loja do vendedor"}
-                </Link>
-              )}
-              <button
-                onClick={() => {
-                  if (navigator.share) navigator.share({ title: a.titulo, url: location.href });
-                  else navigator.clipboard?.writeText(location.href);
+          {/* Coluna vendedor (sticky no desktop) */}
+          <aside className="space-y-3 lg:sticky lg:top-4 lg:self-start">
+            <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+              {/* mini capa do anunciante */}
+              <div
+                className="relative h-20"
+                style={{
+                  background: emp?.capa_url
+                    ? undefined
+                    : `linear-gradient(120deg, ${cor}, #082f49)`,
                 }}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold text-slate-600"
               >
-                <Share2 className="h-4 w-4" /> {es ? "Compartir" : "Compartilhar"}
-              </button>
+                {emp?.capa_url && (
+                  <img src={urlFoto(emp.capa_url)!} alt="" className="h-full w-full object-cover" />
+                )}
+              </div>
+              <div className="px-4 pb-4">
+                <div className="-mt-9 flex items-end gap-3">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-4 border-white bg-emerald-100 text-emerald-700 shadow">
+                    {emp?.logo_url ? (
+                      <img
+                        src={urlFoto(emp.logo_url)!}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <Store className="h-7 w-7" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center gap-1 text-lg font-bold text-slate-900">
+                  {emp?.nome}
+                  {emp?.verificada && <BadgeCheck className="h-5 w-5 text-sky-500" />}
+                </div>
+                {emp && <div className="text-xs text-slate-500">@{emp.handle}</div>}
+                {empLugar && (
+                  <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                    <MapPin className="h-3.5 w-3.5" /> {empLugar}
+                  </p>
+                )}
+                {emp?.bio && <p className="mt-2 line-clamp-3 text-xs text-slate-600">{emp.bio}</p>}
+
+                {waUrl && (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    onClick={() =>
+                      registrarLeadFn({ data: { id: a.id, tipo: "whatsapp" } }).catch(() => {})
+                    }
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white transition hover:brightness-95"
+                  >
+                    <MessageCircle className="h-5 w-5" />{" "}
+                    {es ? "Contactar por WhatsApp" : "Contato por WhatsApp"}
+                  </a>
+                )}
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {emp && (
+                    <Link
+                      to="/m/$handle"
+                      params={{ handle: emp.handle }}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-600 px-3 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50"
+                    >
+                      <Store className="h-4 w-4" /> {es ? "Ver tienda" : "Ver loja"}
+                    </Link>
+                  )}
+                  <button
+                    onClick={compartir}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    <Share2 className="h-4 w-4" /> {es ? "Compartir" : "Compartilhar"}
+                  </button>
+                </div>
+                {(webHref || emp?.maps_url) && (
+                  <div className="mt-2 flex flex-wrap gap-3 border-t pt-3 text-xs">
+                    {webHref && (
+                      <a
+                        href={webHref}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="flex items-center gap-1 text-emerald-700 hover:underline"
+                      >
+                        <Globe className="h-3.5 w-3.5" /> Web
+                      </a>
+                    )}
+                    {emp?.maps_url && (
+                      <a
+                        href={emp.maps_url}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="flex items-center gap-1 text-emerald-700 hover:underline"
+                      >
+                        <Navigation className="h-3.5 w-3.5" /> {es ? "Cómo llegar" : "Como chegar"}
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="rounded-xl border bg-amber-50 p-3 text-xs text-amber-800">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
               <p className="flex items-center gap-1 font-bold">
                 <ShieldCheck className="h-4 w-4" /> {es ? "Comprá seguro" : "Compre com segurança"}
               </p>
-              <p className="mt-1">
+              <p className="mt-1 leading-relaxed">
                 {es
-                  ? "Revisá la máquina antes de pagar. Nunca transfieras dinero sin ver el equipo."
-                  : "Verifique a máquina antes de pagar. Nunca transfira dinheiro sem ver o equipamento."}
+                  ? "Revisá la máquina antes de pagar. Nunca transfieras dinero sin ver el equipo. AGRO PARTS solo conecta comprador y vendedor."
+                  : "Verifique a máquina antes de pagar. Nunca transfira dinheiro sem ver o equipamento. A AGRO PARTS apenas conecta comprador e vendedor."}
               </p>
             </div>
           </aside>
         </div>
       </main>
+    </div>
+  );
+}
+
+// Galeria com seta/arrasto/contador + miniaturas.
+function Galeria({
+  fotos,
+  titulo,
+  destaque,
+  es,
+}: {
+  fotos: string[];
+  titulo: string;
+  destaque: boolean;
+  es: boolean;
+}) {
+  const [i, setI] = useState(0);
+  const toqueX = useRef<number | null>(null);
+  const n = fotos.length;
+  const ir = (d: number) => setI((v) => (n ? (v + d + n) % n : 0));
+
+  return (
+    <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+      <div
+        className="relative aspect-[4/3] select-none bg-slate-100"
+        onTouchStart={(e) => (toqueX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (toqueX.current == null || n < 2) return;
+          const dx = e.changedTouches[0].clientX - toqueX.current;
+          if (Math.abs(dx) > 40) ir(dx < 0 ? 1 : -1);
+          toqueX.current = null;
+        }}
+      >
+        {n > 0 ? (
+          <img src={urlFoto(fotos[i])!} alt={titulo} className="h-full w-full object-contain" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-slate-300">
+            <Tractor className="h-16 w-16" />
+          </div>
+        )}
+        {destaque && (
+          <span className="absolute left-3 top-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-amber-900 shadow">
+            {es ? "DESTACADO" : "DESTAQUE"}
+          </span>
+        )}
+        {n > 1 && (
+          <>
+            <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2 py-0.5 text-xs font-semibold text-white">
+              {i + 1}/{n}
+            </span>
+            <button
+              aria-label="anterior"
+              onClick={() => ir(-1)}
+              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-700 shadow hover:bg-white"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              aria-label="siguiente"
+              onClick={() => ir(1)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-700 shadow hover:bg-white"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </>
+        )}
+      </div>
+      {n > 1 && (
+        <div className="flex gap-2 overflow-x-auto p-2">
+          {fotos.map((f, k) => (
+            <button
+              key={k}
+              onClick={() => setI(k)}
+              className={`h-16 w-20 flex-shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                k === i ? "border-emerald-600" : "border-transparent opacity-70 hover:opacity-100"
+              }`}
+            >
+              <img src={urlFoto(f)!} alt="" className="h-full w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
