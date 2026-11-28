@@ -120,6 +120,33 @@ export const facetasFn = createServerFn({ method: "GET" }).handler(async () => {
   return facetasAnuncios();
 });
 
+// ===== Favoritos (coração) =====
+export const alternarFavoritoFn = createServerFn({ method: "POST" })
+  .validator((d: { anuncioId: number }) => ({ anuncioId: Number(d.anuncioId) }))
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const s = await getSession();
+    if (!s) return { needLogin: true as const };
+    const { alternarFavorito } = await import("./marketplace.server");
+    return { needLogin: false as const, ...(await alternarFavorito(s.id, data.anuncioId)) };
+  });
+
+export const meusFavoritosFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getSession } = await import("./auth.server");
+  const s = await getSession();
+  if (!s) return { logado: false as const, itens: [] as AnuncioCard[] };
+  const { meusFavoritos } = await import("./marketplace.server");
+  return { logado: true as const, itens: (await meusFavoritos(s.id)) as AnuncioCard[] };
+});
+
+export const favoritosIdsFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getSession } = await import("./auth.server");
+  const s = await getSession();
+  if (!s) return [] as number[];
+  const { idsFavoritos } = await import("./marketplace.server");
+  return idsFavoritos(s.id);
+});
+
 // ===== PAINEL DO VENDEDOR (precisa estar logado) =====
 
 async function sessaoOuNull() {

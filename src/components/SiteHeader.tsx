@@ -332,6 +332,19 @@ export function SiteHeader() {
                     <Link to="/cuenta">{t("Mi cuenta", "Minha conta")}</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link to="/marketplace">Marketplace</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link to="/panel">
+                      {user.role === "EMPRESA"
+                        ? t("Mi tienda (marketplace)", "Minha loja (marketplace)")
+                        : t("Vender máquinas", "Vender máquinas")}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link to="/favoritos">{t("Mis favoritos", "Meus favoritos")}</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="cursor-pointer">
                     <Link to="/catalogos">Catálogos (PDF)</Link>
                   </DropdownMenuItem>
                   {user.role === "ADMIN" && (

@@ -242,10 +242,12 @@ function Dashboard({
         </div>
 
         {/* KPIs */}
-        <div className="mb-4 grid grid-cols-3 gap-3">
+        <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
           <Kpi n={anuncios.length} label={es ? "anuncios" : "anúncios"} />
           <Kpi n={ativos} label={es ? "activos" : "ativos"} />
           <Kpi n={totalViews} label={es ? "visitas" : "visitas"} />
+          <Kpi n={empresa.contatos ?? 0} label={es ? "contactos" : "contatos"} />
+          <Kpi n={empresa.seguidores ?? 0} label={es ? "seguidores" : "seguidores"} />
         </div>
 
         {/* Lista */}
@@ -300,7 +302,7 @@ function Dashboard({
                           ? "Consultar"
                           : "Consultar"}{" "}
                       · <span className={estadoCor[a.status]}>{a.status}</span> · {a.views} 👁 ·{" "}
-                      {a.nFotos} 📷
+                      {a.contatos} 💬 · {a.favoritos} ❤️ · {a.nFotos} 📷
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">

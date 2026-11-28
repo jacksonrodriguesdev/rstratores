@@ -4,7 +4,13 @@ import { Search, Megaphone, RefreshCw, BadgeCheck, Tractor, SlidersHorizontal } 
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
 import { useT } from "@/lib/idioma";
-import { listarAnunciosFn, facetasFn, TIPOS_MAQUINA, DEPARTAMENTOS_UY } from "@/lib/marketplace";
+import {
+  listarAnunciosFn,
+  facetasFn,
+  favoritosIdsFn,
+  TIPOS_MAQUINA,
+  DEPARTAMENTOS_UY,
+} from "@/lib/marketplace";
 import { listActiveBanners, type Banner } from "@/lib/banners";
 
 const urlImg = (p: string) => (p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`);
@@ -49,7 +55,8 @@ export const Route = createFileRoute("/marketplace/")({
       facetasFn(),
       listActiveBanners("marketplace").catch(() => [] as Banner[]),
     ]);
-    return { lista, facetas, banners };
+    const favoritos = await favoritosIdsFn().catch(() => [] as number[]);
+    return { lista, facetas, banners, favoritos };
   },
   head: () => ({
     meta: [
@@ -65,7 +72,8 @@ export const Route = createFileRoute("/marketplace/")({
 });
 
 function Pagina() {
-  const { lista, facetas, banners } = Route.useLoaderData();
+  const { lista, facetas, banners, favoritos } = Route.useLoaderData();
+  const favSet = new Set(favoritos);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { idioma } = useT();
@@ -267,7 +275,7 @@ function Pagina() {
               <>
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
                   {itens.map((a) => (
-                    <MaquinaCard key={a.id} a={a} es={es} />
+                    <MaquinaCard key={a.id} a={a} es={es} favInicial={favSet.has(a.id)} />
                   ))}
                 </div>
                 {hayMas && (

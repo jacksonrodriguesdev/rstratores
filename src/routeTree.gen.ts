@@ -21,6 +21,7 @@ import { Route as CotizarRouteImport } from './routes/cotizar'
 import { Route as CuentaRouteImport } from './routes/cuenta'
 import { Route as CuponesRouteImport } from './routes/cupones'
 import { Route as DespachanteRouteImport } from './routes/despachante'
+import { Route as FavoritosRouteImport } from './routes/favoritos'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LojaRouteImport } from './routes/loja'
 import { Route as PedidoRapidoRouteImport } from './routes/pedido-rapido'
@@ -241,6 +242,11 @@ const CuponesRoute = CuponesRouteImport.update({
 const DespachanteRoute = DespachanteRouteImport.update({
   id: '/despachante',
   path: '/despachante',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavoritosRoute = FavoritosRouteImport.update({
+  id: '/favoritos',
+  path: '/favoritos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -1075,6 +1081,7 @@ export interface FileRoutesByFullPath {
   '/cuenta': typeof CuentaRoute
   '/cupones': typeof CuponesRoute
   '/despachante': typeof DespachanteRouteWithChildren
+  '/favoritos': typeof FavoritosRoute
   '/login': typeof LoginRoute
   '/loja': typeof LojaRoute
   '/pedido-rapido': typeof PedidoRapidoRoute
@@ -1248,6 +1255,7 @@ export interface FileRoutesByTo {
   '/cotizar': typeof CotizarRoute
   '/cuenta': typeof CuentaRoute
   '/cupones': typeof CuponesRoute
+  '/favoritos': typeof FavoritosRoute
   '/login': typeof LoginRoute
   '/loja': typeof LojaRoute
   '/pedido-rapido': typeof PedidoRapidoRoute
@@ -1424,6 +1432,7 @@ export interface FileRoutesById {
   '/cuenta': typeof CuentaRoute
   '/cupones': typeof CuponesRoute
   '/despachante': typeof DespachanteRouteWithChildren
+  '/favoritos': typeof FavoritosRoute
   '/login': typeof LoginRoute
   '/loja': typeof LojaRoute
   '/pedido-rapido': typeof PedidoRapidoRoute
@@ -1601,6 +1610,7 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/cupones'
     | '/despachante'
+    | '/favoritos'
     | '/login'
     | '/loja'
     | '/pedido-rapido'
@@ -1774,6 +1784,7 @@ export interface FileRouteTypes {
     | '/cotizar'
     | '/cuenta'
     | '/cupones'
+    | '/favoritos'
     | '/login'
     | '/loja'
     | '/pedido-rapido'
@@ -1949,6 +1960,7 @@ export interface FileRouteTypes {
     | '/cuenta'
     | '/cupones'
     | '/despachante'
+    | '/favoritos'
     | '/login'
     | '/loja'
     | '/pedido-rapido'
@@ -2125,6 +2137,7 @@ export interface RootRouteChildren {
   CuentaRoute: typeof CuentaRoute
   CuponesRoute: typeof CuponesRoute
   DespachanteRoute: typeof DespachanteRouteWithChildren
+  FavoritosRoute: typeof FavoritosRoute
   LoginRoute: typeof LoginRoute
   LojaRoute: typeof LojaRoute
   PedidoRapidoRoute: typeof PedidoRapidoRoute
@@ -2302,6 +2315,13 @@ declare module '@tanstack/react-router' {
       path: '/despachante'
       fullPath: '/despachante'
       preLoaderRoute: typeof DespachanteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoritos': {
+      id: '/favoritos'
+      path: '/favoritos'
+      fullPath: '/favoritos'
+      preLoaderRoute: typeof FavoritosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -3663,6 +3683,7 @@ const rootRouteChildren: RootRouteChildren = {
   CuentaRoute: CuentaRoute,
   CuponesRoute: CuponesRoute,
   DespachanteRoute: DespachanteRouteWithChildren,
+  FavoritosRoute: FavoritosRoute,
   LoginRoute: LoginRoute,
   LojaRoute: LojaRoute,
   PedidoRapidoRoute: PedidoRapidoRoute,

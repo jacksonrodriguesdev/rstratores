@@ -1,17 +1,50 @@
 import { useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { BadgeCheck, ChevronLeft, ChevronRight, MapPin, Tractor } from "lucide-react";
-import type { AnuncioCard } from "@/lib/marketplace";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { BadgeCheck, ChevronLeft, ChevronRight, Heart, MapPin, Tractor } from "lucide-react";
+import { alternarFavoritoFn, type AnuncioCard } from "@/lib/marketplace";
 
 const urlFoto = (p: string) => (p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`);
 
 // Card de máquina com slider de fotos: dá pra trocar a imagem (setas/bolinhas/arrastar)
 // sem entrar no anúncio. Clicar na foto (ou no corpo) abre o anúncio.
-export function MaquinaCard({ a, es }: { a: AnuncioCard; es: boolean }) {
+export function MaquinaCard({
+  a,
+  es,
+  favInicial,
+}: {
+  a: AnuncioCard;
+  es: boolean;
+  favInicial?: boolean;
+}) {
   const fotos = a.fotos && a.fotos.length ? a.fotos : a.foto ? [a.foto] : [];
   const [i, setI] = useState(0);
   const toqueX = useRef<number | null>(null);
   const n = fotos.length;
+  const navigate = useNavigate();
+  const [fav, setFav] = useState(!!favInicial);
+  const [favBusy, setFavBusy] = useState(false);
+
+  const toggleFav = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (favBusy) return;
+    setFavBusy(true);
+    const otimista = !fav;
+    setFav(otimista);
+    try {
+      const r = await alternarFavoritoFn({ data: { anuncioId: a.id } });
+      if ("needLogin" in r && r.needLogin) {
+        setFav(false);
+        navigate({ to: "/login", search: { redirect: "/marketplace" } as never });
+        return;
+      }
+      setFav(r.favorito);
+    } catch {
+      setFav(!otimista);
+    } finally {
+      setFavBusy(false);
+    }
+  };
 
   const ir = (d: number, e?: React.MouseEvent) => {
     if (e) {
@@ -73,8 +106,26 @@ export function MaquinaCard({ a, es }: { a: AnuncioCard; es: boolean }) {
             </span>
           )}
         </div>
+        {/* Coração (guardar) */}
+        <button
+          type="button"
+          onClick={toggleFav}
+          disabled={favBusy}
+          aria-label={
+            fav
+              ? es
+                ? "Quitar de favoritos"
+                : "Remover dos favoritos"
+              : es
+                ? "Guardar"
+                : "Guardar"
+          }
+          className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow transition hover:bg-white"
+        >
+          <Heart className={`h-4 w-4 ${fav ? "fill-red-500 text-red-500" : ""}`} />
+        </button>
         {n > 1 && (
-          <span className="absolute right-2 top-2 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+          <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white">
             {i + 1}/{n}
           </span>
         )}

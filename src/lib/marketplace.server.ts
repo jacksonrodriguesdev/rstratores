@@ -359,11 +359,29 @@ export async function atualizarEmpresa(
 export async function meusAnuncios(userId: number) {
   const e = await empresaDoUsuario(userId);
   if (!e) return { empresa: null, anuncios: [] as any[] };
-  const anuncios = await prisma.mkt_anuncio.findMany({
-    where: { empresa_id: e.id },
-    include: { fotos: { orderBy: { ordem: "asc" }, take: 1 }, _count: { select: { fotos: true } } },
-    orderBy: { updated_at: "desc" },
-  });
+  const [anuncios, nSeguidores] = await Promise.all([
+    prisma.mkt_anuncio.findMany({
+      where: { empresa_id: e.id },
+      include: {
+        fotos: { orderBy: { ordem: "asc" }, take: 1 },
+        _count: { select: { fotos: true, favoritos: true } },
+      },
+      orderBy: { updated_at: "desc" },
+    }),
+    prisma.mkt_seguidor.count({ where: { empresa_id: e.id } }),
+  ]);
+  const ids = anuncios.map((a) => a.id);
+  // Contatos no WhatsApp por anúncio (lead tipo "whatsapp").
+  const leads = ids.length
+    ? await prisma.mkt_lead.groupBy({
+        by: ["anuncio_id"],
+        where: { anuncio_id: { in: ids }, tipo: "whatsapp" },
+        _count: true,
+      })
+    : [];
+  const mapaLeads: Record<number, number> = {};
+  for (const l of leads) mapaLeads[l.anuncio_id] = l._count;
+  const totalContatos = Object.values(mapaLeads).reduce((a, b) => a + b, 0);
   return {
     empresa: {
       id: e.id,
@@ -373,6 +391,8 @@ export async function meusAnuncios(userId: number) {
       plano: e.plano,
       limite: e.limite_anuncios,
       logo_url: e.logo_url,
+      seguidores: nSeguidores,
+      contatos: totalContatos,
     },
     anuncios: anuncios.map((a) => ({
       id: a.id,
@@ -382,6 +402,8 @@ export async function meusAnuncios(userId: number) {
       preco: a.preco ? Number(a.preco) : null,
       moeda: a.moeda,
       views: a.views,
+      contatos: mapaLeads[a.id] ?? 0,
+      favoritos: a._count.favoritos,
       nFotos: a._count.fotos,
       foto: a.fotos[0]?.image_path ?? null,
     })),
@@ -509,6 +531,43 @@ export async function deletarAnuncio(userId: number, id: number) {
   if (!e) return { erro: "Sin tienda." };
   const r = await prisma.mkt_anuncio.deleteMany({ where: { id, empresa_id: e.id } });
   return { ok: r.count > 0 };
+}
+
+// ===== FAVORITOS (coração) =====
+export async function alternarFavorito(userId: number, anuncioId: number) {
+  const existe = await prisma.mkt_favorito.findUnique({
+    where: { user_id_anuncio_id: { user_id: userId, anuncio_id: anuncioId } },
+    select: { id: true },
+  });
+  if (existe) {
+    await prisma.mkt_favorito.delete({ where: { id: existe.id } });
+    return { favorito: false };
+  }
+  await prisma.mkt_favorito
+    .create({ data: { user_id: userId, anuncio_id: anuncioId } })
+    .catch(() => {});
+  return { favorito: true };
+}
+
+export async function idsFavoritos(userId: number): Promise<number[]> {
+  const rows = await prisma.mkt_favorito.findMany({
+    where: { user_id: userId },
+    select: { anuncio_id: true },
+  });
+  return rows.map((r) => r.anuncio_id);
+}
+
+export async function meusFavoritos(userId: number) {
+  const favs = await prisma.mkt_favorito.findMany({
+    where: {
+      user_id: userId,
+      anuncio: { is: { status: "ACTIVO", empresa: { is: { ativa: true } } } },
+    },
+    include: { anuncio: { include: INCLUIR_CARD } },
+    orderBy: { created_at: "desc" },
+    take: 100,
+  });
+  return favs.map((f) => cartao(f.anuncio));
 }
 
 // Facetas pra montar os filtros (marcas e tipos com anúncios ativos).

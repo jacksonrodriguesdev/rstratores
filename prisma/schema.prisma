@@ -1368,12 +1368,26 @@ model mkt_anuncio {
   created_at      DateTime  @default(now())
   updated_at      DateTime  @updatedAt
 
-  empresa mkt_empresa        @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
-  fotos   mkt_anuncio_foto[]
+  empresa   mkt_empresa        @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+  fotos     mkt_anuncio_foto[]
+  favoritos mkt_favorito[]
 
   @@index([status, created_at])
   @@index([tipo])
   @@index([empresa_id])
+}
+
+// "Guardar"/favoritar um anúncio (coração). 1 por usuário por anúncio.
+model mkt_favorito {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  anuncio_id Int
+  created_at DateTime @default(now())
+
+  anuncio mkt_anuncio @relation(fields: [anuncio_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, anuncio_id])
+  @@index([user_id])
 }
 
 // Galeria de fotos do anúncio (arquivos em <uploads>/marketplace).
