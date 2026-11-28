@@ -14,11 +14,14 @@ import {
   Pencil,
   Store,
   Users,
+  Bell,
+  BellOff,
 } from "lucide-react";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
-import { getEmpresaFn, seguirFn } from "@/lib/marketplace";
+import { getEmpresaFn, seguirFn, notificarFn } from "@/lib/marketplace";
+import { ativarAvisos } from "@/lib/app-pwa";
 
 const urlFoto = (p: string | null) =>
   !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
@@ -49,8 +52,10 @@ function Pagina() {
   const cor = e.corTema || "#0b7a3b";
   const navigate = useNavigate();
   const [seguindo, setSeguindo] = useState(!!e.seguindo);
+  const [notificar, setNotificar] = useState(e.notificar !== false);
   const [nSeguidores, setNSeguidores] = useState(e.seguidores);
   const [cargando, setCargando] = useState(false);
+  const [cargandoSino, setCargandoSino] = useState(false);
 
   const onSeguir = async () => {
     if (cargando || e.propia) return;
@@ -63,11 +68,32 @@ function Pagina() {
       }
       if ("propia" in r && r.propia) return;
       setSeguindo(r.seguindo);
+      if ("notificar" in r) setNotificar(r.notificar);
       setNSeguidores(r.seguidores);
     } catch {
       /* ignora */
     } finally {
       setCargando(false);
+    }
+  };
+
+  // Sininho: liga/desliga o aviso quando a loja publica. Ao ligar, pede permissão de push.
+  const onSino = async () => {
+    if (cargandoSino) return;
+    const novo = !notificar;
+    setCargandoSino(true);
+    try {
+      if (novo) await ativarAvisos(idioma === "pt" ? "pt" : "es").catch(() => {});
+      const r = await notificarFn({ data: { empresaId: e.id, on: novo } });
+      if ("needLogin" in r && r.needLogin) {
+        navigate({ to: "/login", search: { redirect: `/m/${e.handle}` } as any });
+        return;
+      }
+      setNotificar(novo);
+    } catch {
+      /* ignora */
+    } finally {
+      setCargandoSino(false);
     }
   };
 
@@ -175,6 +201,31 @@ function Pagina() {
                         <UserPlus className="h-4 w-4" /> {es ? "Seguir" : "Seguir"}
                       </>
                     )}
+                  </button>
+                )}
+                {!e.propia && seguindo && (
+                  <button
+                    onClick={onSino}
+                    disabled={cargandoSino}
+                    title={
+                      notificar
+                        ? es
+                          ? "Avisos activados: te notificamos cuando publique"
+                          : "Avisos ligados: avisamos quando publicar"
+                        : es
+                          ? "Activar avisos de nuevas máquinas"
+                          : "Ativar avisos de novas máquinas"
+                    }
+                    className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold transition disabled:opacity-60 ${
+                      notificar
+                        ? "bg-amber-400 text-amber-950 hover:bg-amber-300"
+                        : "border bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {notificar ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
+                    <span className="hidden sm:inline">
+                      {notificar ? (es ? "Avisos" : "Avisos") : es ? "Avisar" : "Avisar"}
+                    </span>
                   </button>
                 )}
                 {waUrl && (

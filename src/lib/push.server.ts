@@ -143,7 +143,8 @@ export async function registrarClique(envioId: number) {
 // ---------- Envio ----------
 export type Alvo =
   | { tipo: "todos"; idioma?: "es" | "pt" }
-  | { tipo: "pessoa"; userId?: number | null; visitorId?: string | null };
+  | { tipo: "pessoa"; userId?: number | null; visitorId?: string | null }
+  | { tipo: "usuarios"; userIds: number[] };
 
 export type Mensagem = {
   titulo: string;
@@ -157,6 +158,15 @@ type Linha = { id: number; endpoint: string; p256dh: string; auth: string };
 
 async function destinatarios(alvo: Alvo): Promise<Linha[]> {
   await garantirTabelasPush();
+  if (alvo.tipo === "usuarios") {
+    const ids = [...new Set(alvo.userIds)].filter((n) => Number.isInteger(n));
+    if (!ids.length) return [];
+    const marcas = ids.map(() => "?").join(",");
+    return prisma.$queryRawUnsafe<Linha[]>(
+      `SELECT id, endpoint, p256dh, auth FROM push_inscricoes WHERE ativo = true AND user_id IN (${marcas})`,
+      ...ids,
+    );
+  }
   if (alvo.tipo === "todos")
     return alvo.idioma
       ? prisma.$queryRawUnsafe<Linha[]>(

@@ -98,6 +98,23 @@ export const seguirFn = createServerFn({ method: "POST" })
     return { needLogin: false as const, ...r };
   });
 
+// Liga/desliga o sininho (push quando a loja publica). Precisa estar logado e seguindo.
+export const notificarFn = createServerFn({ method: "POST" })
+  .validator((d: { empresaId: number; on: boolean }) => ({
+    empresaId: Number(d.empresaId),
+    on: !!d.on,
+  }))
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const s = await getSession();
+    if (!s) return { needLogin: true as const };
+    const { definirNotificar } = await import("./marketplace.server");
+    return {
+      needLogin: false as const,
+      ...(await definirNotificar(data.empresaId, s.id, data.on)),
+    };
+  });
+
 export const facetasFn = createServerFn({ method: "GET" }).handler(async () => {
   const { facetasAnuncios } = await import("./marketplace.server");
   return facetasAnuncios();

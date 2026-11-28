@@ -119,15 +119,18 @@ export async function getEmpresaPorHandle(handle: string, userId?: number | null
     },
   });
   if (!e || !e.ativa) return null;
-  const seguindo = userId
-    ? (await prisma.mkt_seguidor.findFirst({
+  const rel = userId
+    ? await prisma.mkt_seguidor.findFirst({
         where: { empresa_id: e.id, user_id: userId },
-        select: { id: true },
-      })) != null
-    : false;
+        select: { id: true, notificar: true },
+      })
+    : null;
+  const seguindo = rel != null;
+  const notificar = rel?.notificar ?? true;
   const propia = userId ? e.user_id === userId : false;
   return {
     seguindo,
+    notificar,
     propia,
     id: e.id,
     handle: e.handle,
@@ -171,7 +174,47 @@ export async function seguirEmpresa(empresaId: number, userId: number) {
     await prisma.mkt_seguidor.create({ data: { empresa_id: empresaId, user_id: userId } });
   }
   const seguidores = await prisma.mkt_seguidor.count({ where: { empresa_id: empresaId } });
-  return { seguindo: !existe, seguidores };
+  return { seguindo: !existe, notificar: !existe, seguidores };
+}
+
+// Liga/desliga o sininho (push ao publicar) de quem já segue a empresa.
+export async function definirNotificar(empresaId: number, userId: number, on: boolean) {
+  const r = await prisma.mkt_seguidor.updateMany({
+    where: { empresa_id: empresaId, user_id: userId },
+    data: { notificar: on },
+  });
+  return { ok: r.count > 0, notificar: on };
+}
+
+// Avisa (push) os seguidores com o sininho ligado quando a loja publica uma máquina nova.
+// Nunca derruba a publicação: roda em segundo plano e engole erros.
+export async function notificarSeguidores(empresaId: number, anuncioId: number, titulo: string) {
+  try {
+    const empresa = await prisma.mkt_empresa.findUnique({
+      where: { id: empresaId },
+      select: { nome: true, handle: true },
+    });
+    if (!empresa) return;
+    const segs = await prisma.mkt_seguidor.findMany({
+      where: { empresa_id: empresaId, notificar: true },
+      select: { user_id: true },
+    });
+    const userIds = segs.map((s) => s.user_id);
+    if (!userIds.length) return;
+    const { enviarPush } = await import("./push.server");
+    await enviarPush(
+      { tipo: "usuarios", userIds },
+      {
+        titulo: `${empresa.nome} publicó una máquina`,
+        texto: titulo,
+        url: `/maquina/${anuncioId}`,
+        tag: `mkt-empresa-${empresaId}`,
+      },
+      "marketplace_seguir",
+    );
+  } catch {
+    /* notificação nunca quebra a publicação */
+  }
 }
 
 // Métrica: registra clique no WhatsApp ou view (não bloqueia a navegação).
@@ -415,6 +458,8 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
       });
     }
   }
+  // Máquina nova: avisa os seguidores com o sininho ligado (em segundo plano).
+  if (!d.id) void notificarSeguidores(e.id, anuncioId, base.titulo);
   return { ok: true, id: anuncioId };
 }
 
