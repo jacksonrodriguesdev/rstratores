@@ -122,7 +122,9 @@ export function MaquinaCard({
           }
           className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow transition hover:bg-white"
         >
-          <Heart className={`h-4 w-4 ${fav ? "fill-red-500 text-red-500" : ""}`} />
+          <Heart
+            className={`h-4 w-4 transition-colors ${fav ? "fill-red-500 text-red-500" : "text-slate-700"}`}
+          />
         </button>
         {n > 1 && (
           <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white">

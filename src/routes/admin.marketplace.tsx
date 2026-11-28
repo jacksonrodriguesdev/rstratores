@@ -246,13 +246,13 @@ function Anuncios({ inicial }: { inicial: any[] }) {
                   </span>
                   {a.destaque && <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />}
                 </div>
-                <p className="truncate text-xs text-muted-foreground">
+                <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
                   {tipoLabel(a.tipo, "es")}
                   {a.marca ? ` · ${a.marca}` : ""} ·{" "}
                   {a.precoConsultar || a.preco == null
                     ? "Consultar"
                     : `${a.moeda === "USD" ? "US$" : "$U"} ${a.preco.toLocaleString("es-UY")}`}{" "}
-                  · {a.views} 👁
+                  · <Eye className="h-3.5 w-3.5" /> {a.views}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
                   {a.empresa ? (

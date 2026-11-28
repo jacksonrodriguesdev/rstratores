@@ -1,6 +1,14 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search, Megaphone, RefreshCw, BadgeCheck, Tractor, SlidersHorizontal } from "lucide-react";
+import {
+  Search,
+  Megaphone,
+  RefreshCw,
+  BadgeCheck,
+  Tractor,
+  SlidersHorizontal,
+  Check,
+} from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
 import { useT } from "@/lib/idioma";
@@ -346,18 +354,15 @@ function HeroAnimado({ es }: { es: boolean }) {
         </div>
 
         <div className="relative hidden shrink-0 sm:block">
-          <div
-            style={{ animation: "mkt-float 3s ease-in-out infinite" }}
-            className="text-7xl leading-none md:text-[150px]"
-          >
-            🚜
+          <div style={{ animation: "mkt-float 3s ease-in-out infinite" }}>
+            <Tractor className="h-20 w-20 text-white md:h-36 md:w-36" strokeWidth={1.5} />
           </div>
           <div className="absolute -left-4 top-1 rounded-xl bg-white/95 px-2.5 py-1.5 text-emerald-800 shadow-lg md:px-3 md:py-2">
             <div className="flex items-center gap-1 text-[9px] font-bold md:text-xs">
               <Tractor className="h-3 w-3 md:h-4 md:w-4" /> {es ? "Tu máquina" : "Sua máquina"}
             </div>
-            <div className="text-[8px] text-emerald-600 md:text-[11px]">
-              {es ? "publicada ✓" : "publicada ✓"}
+            <div className="flex items-center gap-0.5 text-[8px] text-emerald-600 md:text-[11px]">
+              {es ? "publicada" : "publicada"} <Check className="h-2.5 w-2.5 md:h-3 md:w-3" />
             </div>
           </div>
         </div>

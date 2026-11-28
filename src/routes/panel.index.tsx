@@ -11,6 +11,10 @@ import {
   Tractor,
   CheckCircle2,
   PauseCircle,
+  MessageCircle,
+  Heart,
+  Camera,
+  BadgeDollarSign,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
@@ -295,15 +299,40 @@ function Dashboard({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-slate-800">{a.titulo}</p>
-                    <p className="text-xs text-slate-500">
-                      {a.preco != null
-                        ? `${a.moeda === "USD" ? "US$" : "$U"} ${a.preco.toLocaleString("es-UY")}`
-                        : es
-                          ? "Consultar"
-                          : "Consultar"}{" "}
-                      · <span className={estadoCor[a.status]}>{a.status}</span> · {a.views} 👁 ·{" "}
-                      {a.contatos} 💬 · {a.favoritos} ❤️ · {a.nFotos} 📷
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-slate-500">
+                      <span className="font-semibold text-slate-700">
+                        {a.preco != null
+                          ? `${a.moeda === "USD" ? "US$" : "$U"} ${a.preco.toLocaleString("es-UY")}`
+                          : es
+                            ? "Consultar"
+                            : "Consultar"}
+                      </span>
+                      <span className={`font-semibold ${estadoCor[a.status]}`}>{a.status}</span>
+                      <span
+                        className="flex items-center gap-1 text-slate-600"
+                        title={es ? "Visitas" : "Visitas"}
+                      >
+                        <Eye className="h-3.5 w-3.5" /> {a.views}
+                      </span>
+                      <span
+                        className="flex items-center gap-1 text-slate-600"
+                        title={es ? "Contactos por WhatsApp" : "Contatos por WhatsApp"}
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" /> {a.contatos}
+                      </span>
+                      <span
+                        className="flex items-center gap-1 text-slate-600"
+                        title={es ? "Favoritos" : "Favoritos"}
+                      >
+                        <Heart className="h-3.5 w-3.5" /> {a.favoritos}
+                      </span>
+                      <span
+                        className="flex items-center gap-1 text-slate-600"
+                        title={es ? "Fotos" : "Fotos"}
+                      >
+                        <Camera className="h-3.5 w-3.5" /> {a.nFotos}
+                      </span>
+                    </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {a.status === "ACTIVO" ? (
@@ -326,7 +355,7 @@ function Dashboard({
                         title={es ? "Marcar vendido" : "Marcar vendido"}
                         onClick={() => trocarStatus(a.id, "VENDIDO")}
                       >
-                        💰
+                        <BadgeDollarSign className="h-4 w-4" />
                       </IconBtn>
                     )}
                     <Link
