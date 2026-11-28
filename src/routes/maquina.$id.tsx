@@ -184,7 +184,7 @@ function Pagina() {
                   <img src={urlFoto(emp.capa_url)!} alt="" className="h-full w-full object-cover" />
                 )}
               </div>
-              <div className="px-4 pb-4">
+              <div className="relative z-10 px-4 pb-4">
                 <div className="-mt-9 flex items-end gap-3">
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-4 border-white bg-emerald-100 text-emerald-700 shadow">
                     {emp?.logo_url ? (

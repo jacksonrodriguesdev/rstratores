@@ -136,7 +136,7 @@ function Pagina() {
           </div>
 
           {/* Linha avatar + ações */}
-          <div className="px-4 md:px-6">
+          <div className="relative z-10 px-4 md:px-6">
             <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-end sm:gap-5">
               <div className="-mt-14 h-28 w-28 shrink-0 overflow-hidden rounded-full border-4 border-white bg-emerald-100 text-emerald-700 shadow-lg md:-mt-16 md:h-36 md:w-36">
                 {e.logoUrl ? (
