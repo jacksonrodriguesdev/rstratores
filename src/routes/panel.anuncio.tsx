@@ -385,6 +385,13 @@ function Pagina() {
                   ? "Publicar"
                   : "Publicar"}
           </button>
+          <p className="text-center text-[11px] text-slate-400">
+            {es ? "Al publicar aceptás los " : "Ao publicar você aceita os "}
+            <Link to="/marketplace/terminos" className="text-emerald-700 hover:underline">
+              {es ? "Términos del Marketplace" : "Termos do Marketplace"}
+            </Link>
+            .
+          </p>
         </div>
       </main>
       <style>{`.input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}.lbl{display:block;margin-bottom:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#64748b}`}</style>

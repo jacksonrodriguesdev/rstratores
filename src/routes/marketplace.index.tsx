@@ -178,6 +178,15 @@ function Pagina() {
             )}
           </section>
         </div>
+
+        <footer className="mt-8 border-t pt-4 text-center text-xs text-slate-400">
+          {es
+            ? "AGRO PARTS es una plataforma que conecta compradores y vendedores. "
+            : "A AGRO PARTS é uma plataforma que conecta compradores e vendedores. "}
+          <Link to="/marketplace/terminos" className="text-emerald-700 hover:underline">
+            {es ? "Términos del Marketplace" : "Termos do Marketplace"}
+          </Link>
+        </footer>
       </main>
     </div>
   );

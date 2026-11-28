@@ -93,6 +93,7 @@ import { Route as IgSplatRouteImport } from './routes/ig.$'
 import { Route as MHandleRouteImport } from './routes/m.$handle'
 import { Route as MaquinaIdRouteImport } from './routes/maquina.$id'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
+import { Route as MarketplaceTerminosRouteImport } from './routes/marketplace.terminos'
 import { Route as PagarCodigoRouteImport } from './routes/pagar.$codigo'
 import { Route as PanelIndexRouteImport } from './routes/panel.index'
 import { Route as PanelAnuncioRouteImport } from './routes/panel.anuncio'
@@ -600,6 +601,11 @@ const MaquinaIdRoute = MaquinaIdRouteImport.update({
 const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
   id: '/marketplace/',
   path: '/marketplace/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceTerminosRoute = MarketplaceTerminosRouteImport.update({
+  id: '/marketplace/terminos',
+  path: '/marketplace/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PagarCodigoRoute = PagarCodigoRouteImport.update({
@@ -1134,6 +1140,7 @@ export interface FileRoutesByFullPath {
   '/ig/$': typeof IgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
+  '/marketplace/terminos': typeof MarketplaceTerminosRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
   '/panel/perfil': typeof PanelPerfilRoute
@@ -1306,6 +1313,7 @@ export interface FileRoutesByTo {
   '/ig/$': typeof IgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
+  '/marketplace/terminos': typeof MarketplaceTerminosRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
   '/panel/perfil': typeof PanelPerfilRoute
@@ -1481,6 +1489,7 @@ export interface FileRoutesById {
   '/ig/$': typeof IgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
+  '/marketplace/terminos': typeof MarketplaceTerminosRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
   '/panel/perfil': typeof PanelPerfilRoute
@@ -1657,6 +1666,7 @@ export interface FileRouteTypes {
     | '/ig/$'
     | '/m/$handle'
     | '/maquina/$id'
+    | '/marketplace/terminos'
     | '/pagar/$codigo'
     | '/panel/anuncio'
     | '/panel/perfil'
@@ -1829,6 +1839,7 @@ export interface FileRouteTypes {
     | '/ig/$'
     | '/m/$handle'
     | '/maquina/$id'
+    | '/marketplace/terminos'
     | '/pagar/$codigo'
     | '/panel/anuncio'
     | '/panel/perfil'
@@ -2003,6 +2014,7 @@ export interface FileRouteTypes {
     | '/ig/$'
     | '/m/$handle'
     | '/maquina/$id'
+    | '/marketplace/terminos'
     | '/pagar/$codigo'
     | '/panel/anuncio'
     | '/panel/perfil'
@@ -2132,6 +2144,7 @@ export interface RootRouteChildren {
   IgSplatRoute: typeof IgSplatRoute
   MHandleRoute: typeof MHandleRoute
   MaquinaIdRoute: typeof MaquinaIdRoute
+  MarketplaceTerminosRoute: typeof MarketplaceTerminosRoute
   PagarCodigoRoute: typeof PagarCodigoRoute
   PanelAnuncioRoute: typeof PanelAnuncioRoute
   PanelPerfilRoute: typeof PanelPerfilRoute
@@ -2793,6 +2806,13 @@ declare module '@tanstack/react-router' {
       path: '/marketplace'
       fullPath: '/marketplace/'
       preLoaderRoute: typeof MarketplaceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace/terminos': {
+      id: '/marketplace/terminos'
+      path: '/marketplace/terminos'
+      fullPath: '/marketplace/terminos'
+      preLoaderRoute: typeof MarketplaceTerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pagar/$codigo': {
@@ -3662,6 +3682,7 @@ const rootRouteChildren: RootRouteChildren = {
   IgSplatRoute: IgSplatRoute,
   MHandleRoute: MHandleRoute,
   MaquinaIdRoute: MaquinaIdRoute,
+  MarketplaceTerminosRoute: MarketplaceTerminosRoute,
   PagarCodigoRoute: PagarCodigoRoute,
   PanelAnuncioRoute: PanelAnuncioRoute,
   PanelPerfilRoute: PanelPerfilRoute,
