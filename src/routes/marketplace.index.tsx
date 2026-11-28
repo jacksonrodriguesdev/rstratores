@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Search, Megaphone, RefreshCw, BadgeCheck, Tractor } from "lucide-react";
+import { Search, Megaphone, RefreshCw, BadgeCheck, Tractor, SlidersHorizontal } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
 import { useT } from "@/lib/idioma";
@@ -64,6 +64,7 @@ function Pagina() {
   const navigate = Route.useNavigate();
   const { idioma } = useT();
   const es = idioma !== "pt";
+  const [showFiltros, setShowFiltros] = useState(false);
 
   const setFiltro = (patch: Partial<Busca>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch, pag: undefined }) as any });
@@ -95,8 +96,8 @@ function Pagina() {
         {/* Hero (banners do admin, tipo "marketplace") */}
         <MarketplaceHero banners={banners} es={es} />
 
-        {/* Chips de tipo */}
-        <div className="mb-4 flex flex-wrap gap-2">
+        {/* Chips de tipo (rolagem horizontal) */}
+        <div className="scrollbar-none -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
           <Chip ativo={!search.tipo} onClick={() => setFiltro({ tipo: undefined })}>
             {es ? "Todos" : "Todos"}
           </Chip>
@@ -107,9 +108,21 @@ function Pagina() {
           ))}
         </div>
 
+        {/* Botão de filtros (só no celular) */}
+        <button
+          onClick={() => setShowFiltros((v) => !v)}
+          className="mb-3 flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm md:hidden"
+        >
+          <SlidersHorizontal className="h-4 w-4" /> {es ? "Filtros" : "Filtros"}
+        </button>
+
         <div className="grid gap-5 md:grid-cols-[220px_1fr]">
           {/* Filtros */}
-          <aside className="space-y-3 rounded-xl border bg-white p-4 h-fit">
+          <aside
+            className={`h-fit space-y-3 rounded-xl border bg-white p-4 ${
+              showFiltros ? "" : "hidden"
+            } md:block`}
+          >
             <div className="relative">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-slate-400" />
               <input
@@ -287,8 +300,10 @@ function Chip({
   return (
     <button
       onClick={onClick}
-      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-        ativo ? "bg-emerald-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100 border"
+      className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition ${
+        ativo
+          ? "bg-emerald-700 text-white shadow"
+          : "bg-white text-slate-600 hover:bg-slate-100 border"
       }`}
     >
       {children}
