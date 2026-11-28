@@ -44,6 +44,7 @@ import {
   ReceiptText,
   Boxes,
   Target,
+  Store,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSessionFn } from "@/lib/user-auth";
@@ -91,6 +92,20 @@ const GRUPOS: Grupo[] = [
       { to: "/admin/fiscal", label: "Fiscal (MEI e notas)", icon: Landmark },
       { to: "/admin/extratos", label: "Extrato do banco", icon: ReceiptText },
       { to: "/admin/avaliacoes", label: "Avaliações", icon: Star },
+    ],
+  },
+  {
+    titulo: "Marketplace",
+    itens: [
+      {
+        label: "Máquinas (marketplace)",
+        icon: Store,
+        sub: [
+          { to: "/admin/marketplace", search: { aba: "resumo" }, label: "Resumo" },
+          { to: "/admin/marketplace", search: { aba: "anuncios" }, label: "Anúncios" },
+          { to: "/admin/marketplace", search: { aba: "lojas" }, label: "Lojas" },
+        ],
+      },
     ],
   },
   {

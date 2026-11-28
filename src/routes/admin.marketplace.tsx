@@ -1,0 +1,537 @@
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  BadgeCheck,
+  Check,
+  X,
+  PauseCircle,
+  Star,
+  StarOff,
+  Trash2,
+  Eye,
+  Search,
+  Store,
+  ShieldCheck,
+  ShieldOff,
+  ExternalLink,
+  Users,
+  Tractor,
+  Megaphone,
+  Loader2,
+} from "lucide-react";
+import {
+  admStatsMktFn,
+  admListarAnunciosFn,
+  admListarEmpresasFn,
+  admModerarAnuncioFn,
+  admModerarEmpresaFn,
+  tipoLabel,
+} from "@/lib/marketplace";
+
+const urlFoto = (p: string | null) =>
+  !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
+
+type Aba = "resumo" | "anuncios" | "lojas";
+
+export const Route = createFileRoute("/admin/marketplace")({
+  validateSearch: (s: Record<string, unknown>): { aba?: Aba } => ({
+    aba: (["resumo", "anuncios", "lojas"].includes(String(s.aba)) ? s.aba : undefined) as Aba,
+  }),
+  loader: async () => {
+    const [stats, anuncios, empresas] = await Promise.all([
+      admStatsMktFn(),
+      admListarAnunciosFn({ data: {} }),
+      admListarEmpresasFn({ data: {} }),
+    ]);
+    return { stats, anuncios, empresas };
+  },
+  head: () => ({ meta: [{ title: "Marketplace — moderação | Admin" }] }),
+  component: Pagina,
+});
+
+const BADGE: Record<string, string> = {
+  ACTIVO: "bg-emerald-100 text-emerald-700",
+  PAUSADO: "bg-amber-100 text-amber-700",
+  VENDIDO: "bg-slate-200 text-slate-600",
+  RECHAZADO: "bg-red-100 text-red-700",
+  PENDIENTE: "bg-sky-100 text-sky-700",
+};
+
+function Pagina() {
+  const dados = Route.useLoaderData();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const aba: Aba = search.aba ?? "resumo";
+
+  const irAba = (a: Aba) => navigate({ search: { aba: a } as never });
+
+  return (
+    <div>
+      <div className="mb-5">
+        <h1 className="flex items-center gap-2 text-2xl font-black text-foreground">
+          <Store className="h-6 w-6 text-primary" /> Marketplace
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Moderação de anúncios e lojas de máquinas (agropartsuy.com/marketplace).
+        </p>
+      </div>
+
+      <div className="mb-5 flex gap-1 border-b">
+        {(
+          [
+            ["resumo", "Resumo"],
+            ["anuncios", "Anúncios"],
+            ["lojas", "Lojas"],
+          ] as Array<[Aba, string]>
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => irAba(id)}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition ${
+              aba === id
+                ? "border-primary text-primary"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {aba === "resumo" && <Resumo stats={dados.stats} />}
+      {aba === "anuncios" && <Anuncios inicial={dados.anuncios} />}
+      {aba === "lojas" && <Lojas inicial={dados.empresas} />}
+    </div>
+  );
+}
+
+// ===================== RESUMO =====================
+function Resumo({ stats }: { stats: any }) {
+  const s = stats.status ?? {};
+  const cards: Array<[string, number, string]> = [
+    ["Lojas", stats.empresas, "text-slate-700"],
+    ["Verificadas", stats.verificadas, "text-sky-600"],
+    ["Suspensas", stats.suspensas, "text-red-600"],
+    ["Anúncios ativos", s.ACTIVO ?? 0, "text-emerald-600"],
+    ["Pausados", s.PAUSADO ?? 0, "text-amber-600"],
+    ["Rejeitados", s.RECHAZADO ?? 0, "text-red-600"],
+    ["Vendidos", s.VENDIDO ?? 0, "text-slate-500"],
+    ["Cliques WhatsApp", stats.leads?.whatsapp ?? 0, "text-emerald-700"],
+    ["Visitas (anúncios)", stats.leads?.view ?? 0, "text-slate-700"],
+    ["Seguidores", stats.seguidores, "text-slate-700"],
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      {cards.map(([label, n, cor]) => (
+        <div key={label} className="rounded-xl border bg-card p-4">
+          <div className={`text-2xl font-black ${cor}`}>{(n ?? 0).toLocaleString("es-UY")}</div>
+          <div className="text-xs text-muted-foreground">{label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ===================== ANÚNCIOS =====================
+function Anuncios({ inicial }: { inicial: any[] }) {
+  const [itens, setItens] = useState(inicial);
+  const [status, setStatus] = useState("");
+  const [q, setQ] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const [ocupado, setOcupado] = useState<number | null>(null);
+
+  const recarregar = async (st = status, busca = q) => {
+    setCargando(true);
+    try {
+      const r = await admListarAnunciosFn({ data: { status: st || null, q: busca || null } });
+      setItens(r);
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const acao = async (id: number, acao: string, motivo?: string) => {
+    setOcupado(id);
+    try {
+      await admModerarAnuncioFn({ data: { id, acao, motivo } });
+      await recarregar();
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const rechazar = (id: number) => {
+    const motivo = window.prompt(
+      "Motivo del rechazo (lo verá el vendedor):",
+      "La foto no corresponde a la máquina.",
+    );
+    if (motivo === null) return;
+    void acao(id, "rechazar", motivo);
+  };
+  const borrar = (id: number) => {
+    if (confirm("¿Borrar este anuncio definitivamente? No se puede deshacer."))
+      void acao(id, "borrar");
+  };
+
+  const chips: Array<[string, string]> = [
+    ["", "Todos"],
+    ["ACTIVO", "Activos"],
+    ["PAUSADO", "Pausados"],
+    ["RECHAZADO", "Rechazados"],
+    ["VENDIDO", "Vendidos"],
+  ];
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {chips.map(([v, label]) => (
+          <button
+            key={v}
+            onClick={() => {
+              setStatus(v);
+              void recarregar(v);
+            }}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              status === v
+                ? "bg-primary text-white"
+                : "border bg-card text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <div className="relative ml-auto">
+          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && recarregar()}
+            placeholder="Buscar título, marca o tienda…"
+            className="rounded-lg border py-2 pl-8 pr-3 text-sm"
+          />
+        </div>
+      </div>
+
+      {cargando ? (
+        <div className="flex justify-center py-10 text-muted-foreground">
+          <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
+      ) : itens.length === 0 ? (
+        <p className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
+          Nenhum anúncio com esse filtro.
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {itens.map((a) => (
+            <div
+              key={a.id}
+              className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3"
+            >
+              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+                {urlFoto(a.foto) ? (
+                  <img src={urlFoto(a.foto)!} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                    <Tractor className="h-5 w-5" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <p className="truncate font-bold text-foreground">{a.titulo}</p>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${BADGE[a.status] ?? ""}`}
+                  >
+                    {a.status}
+                  </span>
+                  {a.destaque && <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />}
+                </div>
+                <p className="truncate text-xs text-muted-foreground">
+                  {tipoLabel(a.tipo, "es")}
+                  {a.marca ? ` · ${a.marca}` : ""} ·{" "}
+                  {a.precoConsultar || a.preco == null
+                    ? "Consultar"
+                    : `${a.moeda === "USD" ? "US$" : "$U"} ${a.preco.toLocaleString("es-UY")}`}{" "}
+                  · {a.views} 👁
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {a.empresa ? (
+                    <Link
+                      to="/m/$handle"
+                      params={{ handle: a.empresa.handle }}
+                      className="hover:underline"
+                    >
+                      @{a.empresa.handle}
+                      {a.empresa.verificada && " ✔"}
+                      {!a.empresa.ativa && " · (loja suspensa)"}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}
+                  {a.status === "RECHAZADO" && a.motivoRechazo
+                    ? ` · motivo: ${a.motivoRechazo}`
+                    : ""}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-1">
+                {ocupado === a.id ? (
+                  <Loader2 className="mx-2 h-4 w-4 animate-spin text-muted-foreground" />
+                ) : (
+                  <>
+                    {a.status !== "ACTIVO" && (
+                      <Btn
+                        title="Aprobar / Activar"
+                        tono="ok"
+                        onClick={() => acao(a.id, "aprobar")}
+                      >
+                        <Check className="h-4 w-4" />
+                      </Btn>
+                    )}
+                    {a.status !== "RECHAZADO" && (
+                      <Btn title="Rechazar" tono="bad" onClick={() => rechazar(a.id)}>
+                        <X className="h-4 w-4" />
+                      </Btn>
+                    )}
+                    {a.status === "ACTIVO" && (
+                      <Btn title="Pausar" onClick={() => acao(a.id, "pausar")}>
+                        <PauseCircle className="h-4 w-4" />
+                      </Btn>
+                    )}
+                    {a.destaque ? (
+                      <Btn title="Quitar destacado" onClick={() => acao(a.id, "quitar_destaque")}>
+                        <StarOff className="h-4 w-4" />
+                      </Btn>
+                    ) : (
+                      <Btn title="Destacar (30 días)" onClick={() => acao(a.id, "destacar")}>
+                        <Star className="h-4 w-4" />
+                      </Btn>
+                    )}
+                    <Link
+                      to="/maquina/$id"
+                      params={{ id: String(a.id) }}
+                      target="_blank"
+                      title="Ver"
+                      className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Link>
+                    <Btn title="Borrar" tono="bad" onClick={() => borrar(a.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Btn>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ===================== LOJAS =====================
+function Lojas({ inicial }: { inicial: any[] }) {
+  const [itens, setItens] = useState(inicial);
+  const [estado, setEstado] = useState("");
+  const [q, setQ] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const [ocupado, setOcupado] = useState<number | null>(null);
+
+  const recarregar = async (est = estado, busca = q) => {
+    setCargando(true);
+    try {
+      const r = await admListarEmpresasFn({ data: { estado: est || null, q: busca || null } });
+      setItens(r);
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const moderar = async (id: number, patch: any) => {
+    setOcupado(id);
+    try {
+      await admModerarEmpresaFn({ data: { id, ...patch } });
+      await recarregar();
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const chips: Array<[string, string]> = [
+    ["", "Todas"],
+    ["activas", "Activas"],
+    ["verificadas", "Verificadas"],
+    ["suspensas", "Suspensas"],
+  ];
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {chips.map(([v, label]) => (
+          <button
+            key={v}
+            onClick={() => {
+              setEstado(v);
+              void recarregar(v);
+            }}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              estado === v
+                ? "bg-primary text-white"
+                : "border bg-card text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <div className="relative ml-auto">
+          <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && recarregar()}
+            placeholder="Buscar nombre, @usuario o teléfono…"
+            className="rounded-lg border py-2 pl-8 pr-3 text-sm"
+          />
+        </div>
+      </div>
+
+      {cargando ? (
+        <div className="flex justify-center py-10 text-muted-foreground">
+          <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
+      ) : itens.length === 0 ? (
+        <p className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
+          Nenhuma loja com esse filtro.
+        </p>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {itens.map((e) => (
+            <div
+              key={e.id}
+              className={`rounded-xl border bg-card p-4 ${!e.ativa ? "opacity-70" : ""}`}
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-emerald-700">
+                  {urlFoto(e.logoUrl) ? (
+                    <img src={urlFoto(e.logoUrl)!} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <Store className="h-6 w-6" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate font-bold text-foreground">{e.nome}</p>
+                    {e.verificada && <BadgeCheck className="h-4 w-4 shrink-0 text-sky-500" />}
+                    {!e.ativa && (
+                      <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">
+                        SUSPENSA
+                      </span>
+                    )}
+                  </div>
+                  <Link
+                    to="/m/$handle"
+                    params={{ handle: e.handle }}
+                    target="_blank"
+                    className="flex items-center gap-1 text-xs text-primary hover:underline"
+                  >
+                    @{e.handle} <ExternalLink className="h-3 w-3" />
+                  </Link>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    <Tractor className="mr-0.5 inline h-3 w-3" /> {e.anunciosActivos} activos ·{" "}
+                    <Users className="mr-0.5 inline h-3 w-3" /> {e.seguidores} ·{" "}
+                    {e.ubicacion || e.departamento || "—"}
+                    {e.telefoneWa ? ` · 📱 ${e.telefoneWa}` : ""}
+                  </p>
+                </div>
+              </div>
+
+              {/* Plano + limite */}
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+                <select
+                  defaultValue={e.plano}
+                  onChange={(ev) => moderar(e.id, { plano: ev.target.value })}
+                  className="rounded-lg border bg-card px-2 py-1.5 text-xs"
+                  title="Plan"
+                >
+                  <option value="GRATIS">GRATIS</option>
+                  <option value="PRO">PRO</option>
+                  <option value="VERIFICADO">VERIFICADO</option>
+                </select>
+                <label className="flex items-center gap-1 text-xs text-muted-foreground">
+                  Límite:
+                  <input
+                    type="number"
+                    defaultValue={e.limite}
+                    min={0}
+                    onBlur={(ev) => {
+                      const n = Number(ev.target.value);
+                      if (n !== e.limite) moderar(e.id, { limite_anuncios: n });
+                    }}
+                    className="w-16 rounded-lg border px-2 py-1 text-xs"
+                  />
+                </label>
+                {ocupado === e.id && (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                )}
+              </div>
+
+              {/* Ações */}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  onClick={() => moderar(e.id, { verificada: !e.verificada })}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                    e.verificada
+                      ? "border bg-card text-muted-foreground hover:bg-muted"
+                      : "bg-sky-500 text-white hover:bg-sky-600"
+                  }`}
+                >
+                  <BadgeCheck className="h-4 w-4" />
+                  {e.verificada ? "Quitar verificado" : "Verificar"}
+                </button>
+                <button
+                  onClick={() => moderar(e.id, { ativa: !e.ativa })}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                    e.ativa
+                      ? "bg-red-50 text-red-700 hover:bg-red-100"
+                      : "bg-emerald-600 text-white hover:bg-emerald-700"
+                  }`}
+                >
+                  {e.ativa ? (
+                    <ShieldOff className="h-4 w-4" />
+                  ) : (
+                    <ShieldCheck className="h-4 w-4" />
+                  )}
+                  {e.ativa ? "Suspender" : "Reactivar"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Btn({
+  title,
+  tono,
+  onClick,
+  children,
+}: {
+  title: string;
+  tono?: "ok" | "bad";
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  const cor =
+    tono === "ok"
+      ? "text-emerald-700 hover:bg-emerald-50"
+      : tono === "bad"
+        ? "text-red-600 hover:bg-red-50"
+        : "text-muted-foreground hover:bg-muted";
+  return (
+    <button title={title} onClick={onClick} className={`rounded-lg p-2 transition ${cor}`}>
+      {children}
+    </button>
+  );
+}

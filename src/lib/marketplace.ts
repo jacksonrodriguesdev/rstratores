@@ -211,3 +211,73 @@ export const registrarLeadFn = createServerFn({ method: "POST" })
     await registrarLead(data.id, data.tipo);
     return { ok: true };
   });
+
+// ===== ADMIN (moderação) — todas exigem sessão ADMIN =====
+
+async function exigirAdmin() {
+  const { assertAdmin } = await import("./auth.server");
+  return assertAdmin();
+}
+
+export const admStatsMktFn = createServerFn({ method: "GET" }).handler(async () => {
+  await exigirAdmin();
+  const { statsMarketplace } = await import("./marketplace-admin.server");
+  return statsMarketplace();
+});
+
+export const admListarAnunciosFn = createServerFn({ method: "GET" })
+  .validator((d: { status?: string | null; q?: string | null } = {}) => ({
+    status: d.status ?? null,
+    q: d.q ?? null,
+  }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { listarAnunciosAdmin } = await import("./marketplace-admin.server");
+    return listarAnunciosAdmin(data);
+  });
+
+export const admModerarAnuncioFn = createServerFn({ method: "POST" })
+  .validator((d: { id: number; acao: string; motivo?: string }) => ({
+    id: Number(d.id),
+    acao: String(d.acao),
+    motivo: d.motivo ? String(d.motivo) : undefined,
+  }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { moderarAnuncio } = await import("./marketplace-admin.server");
+    return moderarAnuncio(data.id, data.acao, data.motivo);
+  });
+
+export const admListarEmpresasFn = createServerFn({ method: "GET" })
+  .validator((d: { q?: string | null; estado?: string | null } = {}) => ({
+    q: d.q ?? null,
+    estado: d.estado ?? null,
+  }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { listarEmpresasAdmin } = await import("./marketplace-admin.server");
+    return listarEmpresasAdmin(data);
+  });
+
+export const admModerarEmpresaFn = createServerFn({ method: "POST" })
+  .validator(
+    (d: {
+      id: number;
+      verificada?: boolean;
+      ativa?: boolean;
+      plano?: string;
+      limite_anuncios?: number;
+    }) => ({
+      id: Number(d.id),
+      verificada: d.verificada,
+      ativa: d.ativa,
+      plano: d.plano,
+      limite_anuncios: d.limite_anuncios != null ? Number(d.limite_anuncios) : undefined,
+    }),
+  )
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { id, ...patch } = data;
+    const { moderarEmpresa } = await import("./marketplace-admin.server");
+    return moderarEmpresa(id, patch);
+  });

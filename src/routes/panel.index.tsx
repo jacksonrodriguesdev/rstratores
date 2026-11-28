@@ -271,71 +271,82 @@ function Dashboard({
         ) : (
           <div className="space-y-2">
             {anuncios.map((a) => (
-              <div key={a.id} className="flex items-center gap-3 rounded-xl border bg-white p-3">
-                <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                  {urlFoto(a.foto) ? (
-                    <img src={urlFoto(a.foto)!} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-slate-300">
-                      <Tractor className="h-5 w-5" />
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-slate-800">{a.titulo}</p>
-                  <p className="text-xs text-slate-500">
-                    {a.preco != null
-                      ? `${a.moeda === "USD" ? "US$" : "$U"} ${a.preco.toLocaleString("es-UY")}`
-                      : es
-                        ? "Consultar"
-                        : "Consultar"}{" "}
-                    · <span className={estadoCor[a.status]}>{a.status}</span> · {a.views} 👁 ·{" "}
-                    {a.nFotos} 📷
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  {a.status === "ACTIVO" ? (
-                    <IconBtn
-                      title={es ? "Pausar" : "Pausar"}
-                      onClick={() => trocarStatus(a.id, "PAUSADO")}
+              <div key={a.id} className="overflow-hidden rounded-xl border bg-white">
+                {a.status === "RECHAZADO" && (
+                  <div className="border-b border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                    <b>{es ? "Anuncio rechazado" : "Anúncio rejeitado"}</b>
+                    {a.motivoRechazo ? `: ${a.motivoRechazo}` : "."}{" "}
+                    {es
+                      ? "Editá y guardá para volver a publicarlo."
+                      : "Edite e salve para publicar de novo."}
+                  </div>
+                )}
+                <div className="flex items-center gap-3 p-3">
+                  <div className="h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                    {urlFoto(a.foto) ? (
+                      <img src={urlFoto(a.foto)!} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-slate-300">
+                        <Tractor className="h-5 w-5" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-slate-800">{a.titulo}</p>
+                    <p className="text-xs text-slate-500">
+                      {a.preco != null
+                        ? `${a.moeda === "USD" ? "US$" : "$U"} ${a.preco.toLocaleString("es-UY")}`
+                        : es
+                          ? "Consultar"
+                          : "Consultar"}{" "}
+                      · <span className={estadoCor[a.status]}>{a.status}</span> · {a.views} 👁 ·{" "}
+                      {a.nFotos} 📷
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {a.status === "ACTIVO" ? (
+                      <IconBtn
+                        title={es ? "Pausar" : "Pausar"}
+                        onClick={() => trocarStatus(a.id, "PAUSADO")}
+                      >
+                        <PauseCircle className="h-4 w-4" />
+                      </IconBtn>
+                    ) : (
+                      <IconBtn
+                        title={es ? "Activar" : "Ativar"}
+                        onClick={() => trocarStatus(a.id, "ACTIVO")}
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                      </IconBtn>
+                    )}
+                    {a.status !== "VENDIDO" && (
+                      <IconBtn
+                        title={es ? "Marcar vendido" : "Marcar vendido"}
+                        onClick={() => trocarStatus(a.id, "VENDIDO")}
+                      >
+                        💰
+                      </IconBtn>
+                    )}
+                    <Link
+                      to="/panel/anuncio"
+                      search={{ id: a.id } as never}
+                      title={es ? "Editar" : "Editar"}
+                      className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
                     >
-                      <PauseCircle className="h-4 w-4" />
-                    </IconBtn>
-                  ) : (
-                    <IconBtn
-                      title={es ? "Activar" : "Ativar"}
-                      onClick={() => trocarStatus(a.id, "ACTIVO")}
+                      <Pencil className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      to="/maquina/$id"
+                      params={{ id: String(a.id) }}
+                      title={es ? "Ver" : "Ver"}
+                      className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
                     >
-                      <CheckCircle2 className="h-4 w-4" />
+                      <Eye className="h-4 w-4" />
+                    </Link>
+                    <IconBtn title={es ? "Borrar" : "Apagar"} onClick={() => borrar(a.id)}>
+                      <Trash2 className="h-4 w-4 text-red-500" />
                     </IconBtn>
-                  )}
-                  {a.status !== "VENDIDO" && (
-                    <IconBtn
-                      title={es ? "Marcar vendido" : "Marcar vendido"}
-                      onClick={() => trocarStatus(a.id, "VENDIDO")}
-                    >
-                      💰
-                    </IconBtn>
-                  )}
-                  <Link
-                    to="/panel/anuncio"
-                    search={{ id: a.id } as never}
-                    title={es ? "Editar" : "Editar"}
-                    className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    to="/maquina/$id"
-                    params={{ id: String(a.id) }}
-                    title={es ? "Ver" : "Ver"}
-                    className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-                  >
-                    <Eye className="h-4 w-4" />
-                  </Link>
-                  <IconBtn title={es ? "Borrar" : "Apagar"} onClick={() => borrar(a.id)}>
-                    <Trash2 className="h-4 w-4 text-red-500" />
-                  </IconBtn>
+                  </div>
                 </div>
               </div>
             ))}

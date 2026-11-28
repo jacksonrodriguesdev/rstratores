@@ -188,6 +188,31 @@ export function normalizaHandle(s: string) {
     .slice(0, 40);
 }
 
+// @handles que não podem ser registrados por lojas (evita se passar pelo site/admin).
+const HANDLES_RESERVADOS = new Set([
+  "admin",
+  "administrador",
+  "soporte",
+  "suporte",
+  "ayuda",
+  "contacto",
+  "marketplace",
+  "agroparts",
+  "agropartsuy",
+  "login",
+  "panel",
+  "oficial",
+  "staff",
+  "moderador",
+  "root",
+  "sistema",
+  "api",
+  "www",
+]);
+export function handleReservado(handle: string) {
+  return HANDLES_RESERVADOS.has(normalizaHandle(handle));
+}
+
 export async function empresaDoUsuario(userId: number) {
   return prisma.mkt_empresa.findUnique({ where: { user_id: userId } });
 }
@@ -216,6 +241,7 @@ export async function criarEmpresa(
   const handle = normalizaHandle(data.handle);
   if (handle.length < 3) return { erro: "El usuario debe tener al menos 3 caracteres." };
   if (!data.nome?.trim()) return { erro: "El nombre es obligatorio." };
+  if (handleReservado(handle)) return { erro: "Ese @usuario está reservado. Elegí otro." };
   if (!(await handleDisponivel(handle, userId))) return { erro: "Ese @usuario ya está en uso." };
   const existe = await prisma.mkt_empresa.findUnique({
     where: { user_id: userId },
@@ -297,6 +323,7 @@ export async function meusAnuncios(userId: number) {
       id: a.id,
       titulo: a.titulo,
       status: a.status,
+      motivoRechazo: a.motivo_rechazo,
       preco: a.preco ? Number(a.preco) : null,
       moeda: a.moeda,
       views: a.views,
@@ -350,10 +377,12 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
   if (d.id) {
     const dono = await prisma.mkt_anuncio.findFirst({
       where: { id: d.id, empresa_id: e.id },
-      select: { id: true },
+      select: { id: true, status: true },
     });
     if (!dono) return { erro: "Anuncio no encontrado." };
-    await prisma.mkt_anuncio.update({ where: { id: d.id }, data: base });
+    // Modelo reativo: editar um anúncio rejeitado volta a publicá-lo (limpa o motivo).
+    const extra = dono.status === "RECHAZADO" ? { status: "ACTIVO", motivo_rechazo: null } : {};
+    await prisma.mkt_anuncio.update({ where: { id: d.id }, data: { ...base, ...extra } });
     anuncioId = d.id;
   } else {
     const criado = await prisma.mkt_anuncio.create({

@@ -53,6 +53,7 @@ import { Route as AdminInstagramRouteImport } from './routes/admin.instagram'
 import { Route as AdminInteresseRouteImport } from './routes/admin.interesse'
 import { Route as AdminJornadasRouteImport } from './routes/admin.jornadas'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
+import { Route as AdminMarketplaceRouteImport } from './routes/admin.marketplace'
 import { Route as AdminMetaAdsRouteImport } from './routes/admin.meta-ads'
 import { Route as AdminMetaPainelRouteImport } from './routes/admin.meta-painel'
 import { Route as AdminPagamentosRouteImport } from './routes/admin.pagamentos'
@@ -399,6 +400,11 @@ const AdminJornadasRoute = AdminJornadasRouteImport.update({
 const AdminMarketingRoute = AdminMarketingRouteImport.update({
   id: '/marketing',
   path: '/marketing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMarketplaceRoute = AdminMarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMetaAdsRoute = AdminMetaAdsRouteImport.update({
@@ -1094,6 +1100,7 @@ export interface FileRoutesByFullPath {
   '/admin/interesse': typeof AdminInteresseRoute
   '/admin/jornadas': typeof AdminJornadasRoute
   '/admin/marketing': typeof AdminMarketingRoute
+  '/admin/marketplace': typeof AdminMarketplaceRoute
   '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/meta-painel': typeof AdminMetaPainelRoute
   '/admin/pagamentos': typeof AdminPagamentosRoute
@@ -1265,6 +1272,7 @@ export interface FileRoutesByTo {
   '/admin/interesse': typeof AdminInteresseRoute
   '/admin/jornadas': typeof AdminJornadasRoute
   '/admin/marketing': typeof AdminMarketingRoute
+  '/admin/marketplace': typeof AdminMarketplaceRoute
   '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/meta-painel': typeof AdminMetaPainelRoute
   '/admin/pagamentos': typeof AdminPagamentosRoute
@@ -1439,6 +1447,7 @@ export interface FileRoutesById {
   '/admin/interesse': typeof AdminInteresseRoute
   '/admin/jornadas': typeof AdminJornadasRoute
   '/admin/marketing': typeof AdminMarketingRoute
+  '/admin/marketplace': typeof AdminMarketplaceRoute
   '/admin/meta-ads': typeof AdminMetaAdsRoute
   '/admin/meta-painel': typeof AdminMetaPainelRoute
   '/admin/pagamentos': typeof AdminPagamentosRoute
@@ -1614,6 +1623,7 @@ export interface FileRouteTypes {
     | '/admin/interesse'
     | '/admin/jornadas'
     | '/admin/marketing'
+    | '/admin/marketplace'
     | '/admin/meta-ads'
     | '/admin/meta-painel'
     | '/admin/pagamentos'
@@ -1785,6 +1795,7 @@ export interface FileRouteTypes {
     | '/admin/interesse'
     | '/admin/jornadas'
     | '/admin/marketing'
+    | '/admin/marketplace'
     | '/admin/meta-ads'
     | '/admin/meta-painel'
     | '/admin/pagamentos'
@@ -1958,6 +1969,7 @@ export interface FileRouteTypes {
     | '/admin/interesse'
     | '/admin/jornadas'
     | '/admin/marketing'
+    | '/admin/marketplace'
     | '/admin/meta-ads'
     | '/admin/meta-painel'
     | '/admin/pagamentos'
@@ -2501,6 +2513,13 @@ declare module '@tanstack/react-router' {
       path: '/marketing'
       fullPath: '/admin/marketing'
       preLoaderRoute: typeof AdminMarketingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/marketplace': {
+      id: '/admin/marketplace'
+      path: '/marketplace'
+      fullPath: '/admin/marketplace'
+      preLoaderRoute: typeof AdminMarketplaceRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/meta-ads': {
@@ -3422,6 +3441,7 @@ interface AdminRouteChildren {
   AdminInteresseRoute: typeof AdminInteresseRoute
   AdminJornadasRoute: typeof AdminJornadasRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
+  AdminMarketplaceRoute: typeof AdminMarketplaceRoute
   AdminMetaAdsRoute: typeof AdminMetaAdsRoute
   AdminMetaPainelRoute: typeof AdminMetaPainelRoute
   AdminPagamentosRoute: typeof AdminPagamentosRoute
@@ -3477,6 +3497,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminInteresseRoute: AdminInteresseRoute,
   AdminJornadasRoute: AdminJornadasRoute,
   AdminMarketingRoute: AdminMarketingRoute,
+  AdminMarketplaceRoute: AdminMarketplaceRoute,
   AdminMetaAdsRoute: AdminMetaAdsRoute,
   AdminMetaPainelRoute: AdminMetaPainelRoute,
   AdminPagamentosRoute: AdminPagamentosRoute,
