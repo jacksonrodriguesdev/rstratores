@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, MapPin, Megaphone } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
+import { CompararBar } from "@/components/marketplace/CompararBar";
 import { useT } from "@/lib/idioma";
 import type { AnuncioCard } from "@/lib/marketplace";
 import { TIPOS_SEO, DEPTOS_SEO, type TipoSeo, type DeptoSeo } from "@/lib/seo-maquinas";
@@ -134,6 +135,7 @@ export function PaginaMaquinasSeo({
           </div>
         </section>
       </main>
+      <CompararBar es={es} />
     </div>
   );
 }

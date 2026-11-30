@@ -1,7 +1,16 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BadgeCheck, ChevronLeft, ChevronRight, Heart, MapPin, Tractor } from "lucide-react";
+import {
+  BadgeCheck,
+  ChevronLeft,
+  ChevronRight,
+  GitCompare,
+  Heart,
+  MapPin,
+  Tractor,
+} from "lucide-react";
 import { alternarFavoritoFn, type AnuncioCard } from "@/lib/marketplace";
+import { enComparar, toggleComparar, EVENTO_COMPARAR } from "@/lib/comparar";
 
 const urlFoto = (p: string) => (p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`);
 
@@ -23,6 +32,21 @@ export function MaquinaCard({
   const navigate = useNavigate();
   const [fav, setFav] = useState(!!favInicial);
   const [favBusy, setFavBusy] = useState(false);
+  const [cmp, setCmp] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setCmp(enComparar(a.id));
+    sync();
+    window.addEventListener(EVENTO_COMPARAR, sync);
+    return () => window.removeEventListener(EVENTO_COMPARAR, sync);
+  }, [a.id]);
+
+  const onCompare = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleComparar(a.id);
+    setCmp(enComparar(a.id));
+  };
 
   const toggleFav = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -125,6 +149,18 @@ export function MaquinaCard({
           <Heart
             className={`h-4 w-4 transition-colors ${fav ? "fill-red-500 text-red-500" : "text-slate-700"}`}
           />
+        </button>
+        {/* Comparar */}
+        <button
+          type="button"
+          onClick={onCompare}
+          aria-label={es ? "Comparar" : "Comparar"}
+          title={es ? "Comparar" : "Comparar"}
+          className={`absolute right-2 top-11 z-10 flex h-8 w-8 items-center justify-center rounded-full shadow transition ${
+            cmp ? "bg-emerald-600 text-white" : "bg-white/90 text-slate-700 hover:bg-white"
+          }`}
+        >
+          <GitCompare className="h-4 w-4" />
         </button>
         {n > 1 && (
           <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white">

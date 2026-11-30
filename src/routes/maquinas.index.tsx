@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Tractor, Truck, ChevronRight, Megaphone, Store } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
+import { CompararBar } from "@/components/marketplace/CompararBar";
 import { VistoReciente } from "@/components/marketplace/VistoReciente";
+import { Recomendadas } from "@/components/marketplace/Recomendadas";
 import { useT } from "@/lib/idioma";
 import { SITE_URL } from "@/lib/site";
 import { listarAnunciosFn, conteoTiposFn } from "@/lib/marketplace";
@@ -125,6 +127,8 @@ function Pagina() {
           </section>
         )}
 
+        <Recomendadas es={es} />
+
         <VistoReciente es={es} />
 
         <div className="mt-10 flex items-center justify-center gap-2 rounded-2xl border bg-white p-6 text-center text-sm text-slate-600">
@@ -137,6 +141,7 @@ function Pagina() {
           </Link>
         </div>
       </main>
+      <CompararBar es={es} />
     </div>
   );
 }

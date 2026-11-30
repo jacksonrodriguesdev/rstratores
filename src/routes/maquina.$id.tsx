@@ -28,8 +28,10 @@ import {
   tipoLabel,
   reportarAnuncioFn,
   similaresFn,
+  precioRefFn,
 } from "@/lib/marketplace";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
+import { CompararBar } from "@/components/marketplace/CompararBar";
 import { VistoReciente, registrarVisto } from "@/components/marketplace/VistoReciente";
 import { SITE_URL } from "@/lib/site";
 import { TIPOS_SEO, slugify } from "@/lib/seo-maquinas";
@@ -58,7 +60,13 @@ export const Route = createFileRoute("/maquina/$id")({
     const a = await getAnuncioFn({ data: { id: Number(params.id) } });
     if (!a || a.status !== "ACTIVO") throw notFound();
     const similares = await similaresFn({ data: { id: a.id, tipo: a.tipo } }).catch(() => []);
-    return { ...a, similares };
+    const precioRef =
+      a.preco != null && !a.precoConsultar
+        ? await precioRefFn({
+            data: { tipo: a.tipo, marca: a.marca, moeda: a.moeda, id: a.id },
+          }).catch(() => null)
+        : null;
+    return { ...a, similares, precioRef };
   },
   head: ({ loaderData }) => {
     const a = loaderData;
@@ -197,6 +205,32 @@ function Pagina() {
             <div className="rounded-2xl border bg-white p-5 shadow-sm">
               <h1 className="text-2xl font-extrabold text-slate-900">{a.titulo}</h1>
               <p className="mt-1 text-3xl font-black text-emerald-700">{precoTxt}</p>
+              {a.precioRef &&
+                a.preco != null &&
+                (() => {
+                  const ref = a.precioRef;
+                  const sym = a.moeda === "USD" ? "US$" : "$U";
+                  const bueno = a.preco <= ref.mediana * 0.97;
+                  const alto = a.preco >= ref.mediana * 1.15;
+                  return (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      {bueno && (
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                          {es ? "✓ Buen precio" : "✓ Bom preço"}
+                        </span>
+                      )}
+                      {alto && (
+                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-700">
+                          {es ? "Por encima del promedio" : "Acima da média"}
+                        </span>
+                      )}
+                      <span className="text-xs text-slate-500">
+                        {es ? "Promedio de" : "Média de"} {ref.n} {es ? "similares" : "similares"}:{" "}
+                        {sym} {ref.promedio.toLocaleString("es-UY")}
+                      </span>
+                    </div>
+                  );
+                })()}
               {lugar && (
                 <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
                   <MapPin className="h-4 w-4" /> {lugar}
@@ -400,6 +434,7 @@ function Pagina() {
 
         <VistoReciente es={es} exceptoId={a.id} />
       </main>
+      <CompararBar es={es} />
     </div>
   );
 }

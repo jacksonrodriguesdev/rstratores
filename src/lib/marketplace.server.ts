@@ -480,7 +480,7 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
   if (d.id) {
     const dono = await prisma.mkt_anuncio.findFirst({
       where: { id: d.id, empresa_id: e.id },
-      select: { id: true, status: true },
+      select: { id: true, status: true, preco: true, moeda: true },
     });
     if (!dono) return { erro: "Anuncio no encontrado." };
     // Editar um rejeitado, ou publicar um rascunho, volta ao ar (limpa o motivo).
@@ -490,6 +490,16 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
         : {};
     await prisma.mkt_anuncio.update({ where: { id: d.id }, data: { ...base, ...extra } });
     anuncioId = d.id;
+    // Baixa de preço (mesma moeda): avisa quem favoritou.
+    const antigo = dono.preco != null ? Number(dono.preco) : null;
+    if (
+      antigo != null &&
+      base.preco != null &&
+      base.moeda === dono.moeda &&
+      base.preco < antigo &&
+      dono.status === "ACTIVO"
+    )
+      void notificarBajaPrecio(d.id, base.titulo, antigo, base.preco, base.moeda);
   } else {
     const criado = await prisma.mkt_anuncio.create({
       data: { ...base, empresa_id: e.id, status: d.rascunho ? "BORRADOR" : "ACTIVO" },
@@ -913,6 +923,132 @@ export async function notificarAlertas(anuncioId: number) {
     );
   } catch {
     /* alerta nunca quebra a publicação */
+  }
+}
+
+// Dados ricos de até 4 máquinas para o comparador (lado a lado).
+export async function anunciosParaComparar(ids: number[]) {
+  const limpos = [...new Set(ids)].filter((n) => Number.isInteger(n)).slice(0, 4);
+  if (!limpos.length) return [];
+  const itens = await prisma.mkt_anuncio.findMany({
+    where: { id: { in: limpos }, status: "ACTIVO", empresa: { is: { ativa: true } } },
+    include: {
+      fotos: { orderBy: { ordem: "asc" }, take: 1 },
+      empresa: { select: { handle: true, nome: true, telefone_wa: true, verificada: true } },
+    },
+  });
+  const mapa = new Map(
+    itens.map((a) => [
+      a.id,
+      {
+        id: a.id,
+        titulo: a.titulo,
+        tipo: a.tipo,
+        marca: a.marca,
+        modelo: a.modelo,
+        ano: a.ano,
+        horasKm: a.horas_km,
+        unidadeUso: a.unidade_uso,
+        condicao: a.condicao,
+        potencia: a.potencia,
+        preco: a.preco ? Number(a.preco) : null,
+        moeda: a.moeda,
+        precoConsultar: a.preco_consultar,
+        departamento: a.departamento,
+        cidade: a.cidade,
+        foto: a.fotos[0]?.image_path ?? null,
+        empresa: a.empresa,
+      },
+    ]),
+  );
+  return limpos.map((id) => mapa.get(id)).filter(Boolean) as any[];
+}
+
+// Preço de referência: mediana/média de máquinas similares ativas (mesmo tipo/marca/moeda).
+export async function precioReferencia(
+  tipo: string,
+  marca: string | null,
+  moeda: string,
+  excluirId: number,
+) {
+  const where: any = {
+    status: "ACTIVO",
+    empresa: { is: { ativa: true } },
+    tipo,
+    preco_consultar: false,
+    preco: { not: null },
+    moeda,
+    id: { not: excluirId },
+  };
+  if (marca) where.marca = marca;
+  const rows = await prisma.mkt_anuncio.findMany({ where, select: { preco: true } });
+  if (rows.length < 3) return null; // poucos dados para uma referência confiável
+  const precos = rows.map((r) => Number(r.preco)).sort((a, b) => a - b);
+  const mediana = precos[Math.floor(precos.length / 2)];
+  const promedio = Math.round(precos.reduce((s, x) => s + x, 0) / precos.length);
+  return { promedio, mediana, n: precos.length };
+}
+
+// Recomendações: baseadas nos tipos/marcas que o usuário favoritou (ou recentes se não houver).
+export async function recomendaciones(userId: number | null) {
+  let tipos: string[] = [];
+  let marcas: string[] = [];
+  let excluir: number[] = [];
+  if (userId) {
+    const favs = await prisma.mkt_favorito.findMany({
+      where: { user_id: userId },
+      include: { anuncio: { select: { id: true, tipo: true, marca: true } } },
+      take: 40,
+    });
+    excluir = favs.map((f) => f.anuncio_id);
+    tipos = [...new Set(favs.map((f) => f.anuncio.tipo).filter(Boolean))];
+    marcas = [...new Set(favs.map((f) => f.anuncio.marca).filter(Boolean))] as string[];
+  }
+  const where: any = { status: "ACTIVO", empresa: { is: { ativa: true } } };
+  if (excluir.length) where.id = { notIn: excluir };
+  if (tipos.length || marcas.length) {
+    where.OR = [];
+    if (tipos.length) where.OR.push({ tipo: { in: tipos } });
+    if (marcas.length) where.OR.push({ marca: { in: marcas } });
+  }
+  const itens = await prisma.mkt_anuncio.findMany({
+    where,
+    include: INCLUIR_CARD,
+    orderBy: [{ destaque_ate: { sort: "desc", nulls: "last" } }, { updated_at: "desc" }],
+    take: 8,
+  });
+  return { personalizado: tipos.length > 0 || marcas.length > 0, itens: itens.map(cartao) };
+}
+
+// Avisa (push) quem favoritou o anúncio que o preço baixou.
+export async function notificarBajaPrecio(
+  anuncioId: number,
+  titulo: string,
+  antigo: number,
+  novo: number,
+  moeda: string,
+) {
+  try {
+    const favs = await prisma.mkt_favorito.findMany({
+      where: { anuncio_id: anuncioId },
+      select: { user_id: true },
+    });
+    const userIds = favs.map((f) => f.user_id);
+    if (!userIds.length) return;
+    const sym = moeda === "USD" ? "US$" : "$U";
+    const { enviarPush } = await import("./push.server");
+    await enviarPush(
+      { tipo: "usuarios", userIds },
+      {
+        titulo: "¡Bajó de precio!",
+        texto: `${titulo}: ${sym} ${antigo.toLocaleString("es-UY")} → ${sym} ${novo.toLocaleString("es-UY")}`,
+        url: `/maquina/${anuncioId}`,
+        tag: `mkt-baja-${anuncioId}`,
+      },
+      "marketplace_baja_precio",
+    );
+  } catch {
+    /* nunca quebra a edição */
   }
 }
 

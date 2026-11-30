@@ -2,6 +2,7 @@ import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { Heart, ChevronLeft } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
+import { CompararBar } from "@/components/marketplace/CompararBar";
 import { useT } from "@/lib/idioma";
 import { meusFavoritosFn } from "@/lib/marketplace";
 
@@ -65,6 +66,7 @@ function Pagina() {
           </div>
         )}
       </main>
+      <CompararBar es={es} />
     </div>
   );
 }

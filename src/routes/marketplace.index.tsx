@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
+import { CompararBar } from "@/components/marketplace/CompararBar";
 import { useT } from "@/lib/idioma";
 import {
   listarAnunciosFn,
@@ -374,6 +375,7 @@ function Pagina() {
           </Link>
         </footer>
       </main>
+      <CompararBar es={es} />
     </div>
   );
 }

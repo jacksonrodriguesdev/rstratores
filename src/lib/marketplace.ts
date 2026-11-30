@@ -90,6 +90,32 @@ export const porIdsFn = createServerFn({ method: "GET" })
     return anunciosPorIds(data.ids);
   });
 
+export const compararFn = createServerFn({ method: "GET" })
+  .validator((d: { ids: number[] }) => ({ ids: (d.ids ?? []).map(Number) }))
+  .handler(async ({ data }) => {
+    const { anunciosParaComparar } = await import("./marketplace.server");
+    return anunciosParaComparar(data.ids);
+  });
+
+export const precioRefFn = createServerFn({ method: "GET" })
+  .validator((d: { tipo: string; marca?: string | null; moeda: string; id: number }) => ({
+    tipo: String(d.tipo),
+    marca: d.marca ?? null,
+    moeda: String(d.moeda),
+    id: Number(d.id),
+  }))
+  .handler(async ({ data }) => {
+    const { precioReferencia } = await import("./marketplace.server");
+    return precioReferencia(data.tipo, data.marca, data.moeda, data.id);
+  });
+
+export const recomendacionesFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getSession } = await import("./auth.server");
+  const s = await getSession();
+  const { recomendaciones } = await import("./marketplace.server");
+  return recomendaciones(s?.id ?? null);
+});
+
 export const getEmpresaFn = createServerFn({ method: "GET" })
   .validator((d: { handle: string }) => ({ handle: String(d.handle) }))
   .handler(async ({ data }) => {
