@@ -78,7 +78,7 @@ function Pagina() {
     }
   };
 
-  const salvar = async () => {
+  const salvar = async (rascunho = false) => {
     setErro("");
     if (!f.titulo.trim()) return setErro(es ? "Poné un título." : "Coloque um título.");
     setSalvando(true);
@@ -102,6 +102,7 @@ function Pagina() {
           departamento: f.departamento || null,
           cidade: f.cidade || null,
           video_url: f.video_url || null,
+          rascunho,
           fotos,
         },
       });
@@ -389,21 +390,32 @@ function Pagina() {
           </div>
 
           {erro && <p className="text-sm font-semibold text-red-600">{erro}</p>}
-          <button
-            onClick={salvar}
-            disabled={salvando || subindo}
-            className="w-full rounded-full bg-emerald-700 py-3 font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
-          >
-            {salvando
-              ? "..."
-              : anuncio
-                ? es
-                  ? "Guardar cambios"
-                  : "Salvar alterações"
-                : es
-                  ? "Publicar"
-                  : "Publicar"}
-          </button>
+          <div className="flex gap-2">
+            {!anuncio && (
+              <button
+                onClick={() => salvar(true)}
+                disabled={salvando || subindo}
+                className="rounded-full border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-60"
+              >
+                {es ? "Guardar borrador" : "Salvar rascunho"}
+              </button>
+            )}
+            <button
+              onClick={() => salvar(false)}
+              disabled={salvando || subindo}
+              className="flex-1 rounded-full bg-emerald-700 py-3 font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
+            >
+              {salvando
+                ? "..."
+                : anuncio
+                  ? es
+                    ? "Guardar cambios"
+                    : "Salvar alterações"
+                  : es
+                    ? "Publicar"
+                    : "Publicar"}
+            </button>
+          </div>
           <p className="text-center text-[11px] text-slate-400">
             {es ? "Al publicar aceptás los " : "Ao publicar você aceita os "}
             <Link to="/marketplace/terminos" className="text-emerald-700 hover:underline">

@@ -15,14 +15,17 @@ import {
   Heart,
   Camera,
   BadgeDollarSign,
+  RefreshCw,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { GraficoActividad } from "@/components/marketplace/GraficoActividad";
 import { useT } from "@/lib/idioma";
 import {
   meusAnunciosFn,
   criarEmpresaFn,
   mudarStatusFn,
   deletarAnuncioFn,
+  renovarFn,
   DEPARTAMENTOS_UY,
 } from "@/lib/marketplace";
 
@@ -187,6 +190,14 @@ function Dashboard({
     const r = await deletarAnuncioFn({ data: { id } });
     if (!("needLogin" in r) || !r.needLogin) setAnuncios((xs) => xs.filter((a) => a.id !== id));
   };
+  const [renovado, setRenovado] = useState<number | null>(null);
+  const renovar = async (id: number) => {
+    const r = await renovarFn({ data: { id } });
+    if (!("needLogin" in r) || !r.needLogin) {
+      setRenovado(id);
+      setTimeout(() => setRenovado((x) => (x === id ? null : x)), 2500);
+    }
+  };
 
   const estadoCor: Record<string, string> = {
     ACTIVO: "text-emerald-700",
@@ -194,6 +205,7 @@ function Dashboard({
     VENDIDO: "text-slate-500",
     PENDIENTE: "text-sky-600",
     RECHAZADO: "text-red-600",
+    BORRADOR: "text-slate-400",
   };
 
   return (
@@ -252,6 +264,10 @@ function Dashboard({
           <Kpi n={totalViews} label={es ? "visitas" : "visitas"} />
           <Kpi n={empresa.contatos ?? 0} label={es ? "contactos" : "contatos"} />
           <Kpi n={empresa.seguidores ?? 0} label={es ? "seguidores" : "seguidores"} />
+        </div>
+
+        <div className="mb-4">
+          <GraficoActividad es={es} />
         </div>
 
         {/* Lista */}
@@ -335,6 +351,24 @@ function Dashboard({
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
+                    {a.status === "ACTIVO" && (
+                      <IconBtn
+                        title={
+                          renovado === a.id
+                            ? es
+                              ? "¡Renovado!"
+                              : "Renovado!"
+                            : es
+                              ? "Renovar (subir al tope)"
+                              : "Renovar (subir ao topo)"
+                        }
+                        onClick={() => renovar(a.id)}
+                      >
+                        <RefreshCw
+                          className={`h-4 w-4 ${renovado === a.id ? "text-emerald-600" : ""}`}
+                        />
+                      </IconBtn>
+                    )}
                     {a.status === "ACTIVO" ? (
                       <IconBtn
                         title={es ? "Pausar" : "Pausar"}

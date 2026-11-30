@@ -350,6 +350,22 @@ export const deletarAnuncioFn = createServerFn({ method: "POST" })
     return { needLogin: false as const, ...(await deletarAnuncio(s.id, data.id)) };
   });
 
+export const renovarFn = createServerFn({ method: "POST" })
+  .validator((d: { id: number }) => ({ id: Number(d.id) }))
+  .handler(async ({ data }) => {
+    const s = await sessaoOuNull();
+    if (!s) return { needLogin: true as const };
+    const { renovarAnuncio } = await import("./marketplace.server");
+    return { needLogin: false as const, ...(await renovarAnuncio(s.id, data.id)) };
+  });
+
+export const estatisticasFn = createServerFn({ method: "GET" }).handler(async () => {
+  const s = await sessaoOuNull();
+  if (!s) return { dias: [] as Array<{ dia: string; views: number; whatsapp: number }> };
+  const { estatisticasVendedor } = await import("./marketplace.server");
+  return estatisticasVendedor(s.id);
+});
+
 // Envia uma foto de máquina (precisa estar logado). Retorna o path salvo.
 export async function uploadFotoMaquina(file: File): Promise<string> {
   const { prepararImagem } = await import("./imagem-cliente");

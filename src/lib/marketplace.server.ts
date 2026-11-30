@@ -43,7 +43,7 @@ export async function listarAnuncios(f: FiltroAnuncios) {
   const orderBy: any[] = [{ destaque_ate: { sort: "desc", nulls: "last" } }];
   if (f.orden === "precio_asc") orderBy.push({ preco: "asc" });
   else if (f.orden === "precio_desc") orderBy.push({ preco: "desc" });
-  else orderBy.push({ created_at: "desc" });
+  else orderBy.push({ updated_at: "desc" }); // "recientes" = recém-publicados ou renovados
 
   const [total, itens] = await Promise.all([
     prisma.mkt_anuncio.count({ where }),
@@ -435,6 +435,7 @@ export type DadosAnuncio = {
   departamento?: string | null;
   cidade?: string | null;
   video_url?: string | null;
+  rascunho?: boolean;
   fotos?: string[];
 };
 
@@ -468,13 +469,16 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
       select: { id: true, status: true },
     });
     if (!dono) return { erro: "Anuncio no encontrado." };
-    // Modelo reativo: editar um anúncio rejeitado volta a publicá-lo (limpa o motivo).
-    const extra = dono.status === "RECHAZADO" ? { status: "ACTIVO", motivo_rechazo: null } : {};
+    // Editar um rejeitado, ou publicar um rascunho, volta ao ar (limpa o motivo).
+    const extra =
+      dono.status === "RECHAZADO" || (dono.status === "BORRADOR" && !d.rascunho)
+        ? { status: "ACTIVO", motivo_rechazo: null }
+        : {};
     await prisma.mkt_anuncio.update({ where: { id: d.id }, data: { ...base, ...extra } });
     anuncioId = d.id;
   } else {
     const criado = await prisma.mkt_anuncio.create({
-      data: { ...base, empresa_id: e.id, status: "ACTIVO" },
+      data: { ...base, empresa_id: e.id, status: d.rascunho ? "BORRADOR" : "ACTIVO" },
     });
     anuncioId = criado.id;
   }
@@ -489,8 +493,8 @@ export async function salvarAnuncio(userId: number, d: DadosAnuncio) {
       });
     }
   }
-  // Máquina nova: avisa os seguidores (sininho) e quem tem alerta de busca que bate.
-  if (!d.id) {
+  // Máquina nova (não rascunho): avisa seguidores (sininho) e alertas de busca que batem.
+  if (!d.id && !d.rascunho) {
     void notificarSeguidores(e.id, anuncioId, base.titulo);
     void notificarAlertas(anuncioId);
   }
@@ -537,6 +541,54 @@ export async function mudarStatusAnuncio(userId: number, id: number, status: str
     data: { status },
   });
   return { ok: r.count > 0 };
+}
+
+// Atividade dos últimos 14 dias (visitas e contatos no WhatsApp) para o gráfico do painel.
+export async function estatisticasVendedor(userId: number) {
+  const e = await empresaDoUsuario(userId);
+  if (!e) return { dias: [] as Array<{ dia: string; views: number; whatsapp: number }> };
+  const ids = (
+    await prisma.mkt_anuncio.findMany({ where: { empresa_id: e.id }, select: { id: true } })
+  ).map((a) => a.id);
+  const DIAS = 14;
+  const base: Array<{ dia: string; views: number; whatsapp: number }> = [];
+  const hoje = new Date();
+  for (let i = DIAS - 1; i >= 0; i--) {
+    const d = new Date(hoje);
+    d.setDate(hoje.getDate() - i);
+    base.push({ dia: d.toISOString().slice(0, 10), views: 0, whatsapp: 0 });
+  }
+  if (!ids.length) return { dias: base };
+  const marcas = ids.map(() => "?").join(",");
+  const rows = await prisma.$queryRawUnsafe<Array<{ dia: Date; tipo: string; n: bigint }>>(
+    `SELECT DATE(created_at) AS dia, tipo, COUNT(*) AS n
+     FROM mkt_lead
+     WHERE anuncio_id IN (${marcas}) AND created_at >= DATE_SUB(CURDATE(), INTERVAL ${DIAS - 1} DAY)
+     GROUP BY DATE(created_at), tipo`,
+    ...ids,
+  );
+  const mapa = new Map(base.map((b) => [b.dia, b]));
+  for (const r of rows) {
+    const chave = new Date(r.dia).toISOString().slice(0, 10);
+    const b = mapa.get(chave);
+    if (b) {
+      if (r.tipo === "whatsapp") b.whatsapp = Number(r.n);
+      else b.views += Number(r.n);
+    }
+  }
+  return { dias: base };
+}
+
+// Renovar: sobe o anúncio para o topo de "recientes" (atualiza updated_at).
+export async function renovarAnuncio(userId: number, id: number) {
+  const e = await empresaDoUsuario(userId);
+  if (!e) return { erro: "Sin tienda." };
+  const r = await prisma.$executeRawUnsafe(
+    "UPDATE mkt_anuncio SET updated_at = NOW(3) WHERE id = ? AND empresa_id = ?",
+    id,
+    e.id,
+  );
+  return { ok: r > 0 };
 }
 
 export async function deletarAnuncio(userId: number, id: number) {
