@@ -1337,6 +1337,7 @@ model mkt_empresa {
   anuncios   mkt_anuncio[]
   seguidores mkt_seguidor[]
   avaliacoes mkt_avaliacao[]
+  verificacao mkt_verificacao?
 
   @@index([plano])
   @@index([ativa])
@@ -1349,6 +1350,7 @@ model mkt_avaliacao {
   user_id    Int
   estrelas   Int // 1..5
   comentario String?  @db.VarChar(500)
+  resposta   String?  @db.VarChar(500) // resposta do dono da loja
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
@@ -1356,6 +1358,29 @@ model mkt_avaliacao {
 
   @@unique([empresa_id, user_id])
   @@index([empresa_id])
+}
+
+// Usuário bloqueado do marketplace (abuso). Não pode criar loja, avaliar, denunciar etc.
+model mkt_bloqueio {
+  id         Int      @id @default(autoincrement())
+  user_id    Int      @unique
+  motivo     String?  @db.VarChar(200)
+  created_at DateTime @default(now())
+}
+
+// Pedido de verificação do selo (RUT/documento). Admin aprova → empresa.verificada.
+model mkt_verificacao {
+  id         Int      @id @default(autoincrement())
+  empresa_id Int      @unique
+  documento  String?  @db.VarChar(120)
+  nombre     String?  @db.VarChar(160)
+  status     String   @default("PENDIENTE") @db.VarChar(12) // PENDIENTE, APROBADO, RECHAZADO
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  empresa mkt_empresa @relation(fields: [empresa_id], references: [id], onDelete: Cascade)
+
+  @@index([status])
 }
 
 // Alerta de busca: avisa (push) quando entra uma máquina que bate com os filtros.

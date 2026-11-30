@@ -21,7 +21,13 @@ import {
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
-import { getEmpresaFn, seguirFn, notificarFn, avaliarEmpresaFn } from "@/lib/marketplace";
+import {
+  getEmpresaFn,
+  seguirFn,
+  notificarFn,
+  avaliarEmpresaFn,
+  responderAvaliacaoFn,
+} from "@/lib/marketplace";
 import { ativarAvisos } from "@/lib/app-pwa";
 import { SITE_URL } from "@/lib/site";
 
@@ -398,22 +404,8 @@ function Pagina() {
                 {es ? "Opiniones" : "Avaliações"}
               </h2>
               <ul className="space-y-3">
-                {e.avaliacoes.map((av, idx) => (
-                  <li key={idx} className="border-b pb-2 last:border-0 last:pb-0">
-                    <div className="flex gap-0.5">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star
-                          key={n}
-                          className={`h-3.5 w-3.5 ${
-                            n <= av.estrelas ? "fill-amber-400 text-amber-400" : "text-slate-200"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    {av.comentario && (
-                      <p className="mt-1 text-xs text-slate-600">{av.comentario}</p>
-                    )}
-                  </li>
+                {e.avaliacoes.map((av) => (
+                  <ReviewItem key={av.id} av={av} propia={e.propia} es={es} />
                 ))}
               </ul>
             </div>
@@ -440,5 +432,74 @@ function Pagina() {
         </section>
       </main>
     </div>
+  );
+}
+
+// Uma avaliação: estrelas + comentário + resposta da loja (dono pode responder).
+function ReviewItem({
+  av,
+  propia,
+  es,
+}: {
+  av: { id: number; estrelas: number; comentario: string | null; resposta: string | null };
+  propia: boolean;
+  es: boolean;
+}) {
+  const [resposta, setResposta] = useState(av.resposta || "");
+  const [editando, setEditando] = useState(false);
+  const [texto, setTexto] = useState("");
+  const responder = async () => {
+    if (!texto.trim()) return;
+    const r = await responderAvaliacaoFn({ data: { id: av.id, texto } });
+    if (!("needLogin" in r) || !r.needLogin) {
+      setResposta(texto);
+      setEditando(false);
+    }
+  };
+  return (
+    <li className="border-b pb-2 last:border-0 last:pb-0">
+      <div className="flex gap-0.5">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Star
+            key={n}
+            className={`h-3.5 w-3.5 ${
+              n <= av.estrelas ? "fill-amber-400 text-amber-400" : "text-slate-200"
+            }`}
+          />
+        ))}
+      </div>
+      {av.comentario && <p className="mt-1 text-xs text-slate-600">{av.comentario}</p>}
+      {resposta && (
+        <div className="mt-1.5 rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
+          <b className="text-slate-700">{es ? "Respuesta de la tienda" : "Resposta da loja"}:</b>{" "}
+          {resposta}
+        </div>
+      )}
+      {propia && !resposta && !editando && (
+        <button
+          onClick={() => setEditando(true)}
+          className="mt-1 text-xs font-semibold text-emerald-700 hover:underline"
+        >
+          {es ? "Responder" : "Responder"}
+        </button>
+      )}
+      {propia && editando && (
+        <div className="mt-1.5 flex gap-1">
+          <input
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            maxLength={500}
+            placeholder={es ? "Tu respuesta…" : "Sua resposta…"}
+            className="flex-1 rounded-lg border px-2 py-1 text-xs"
+          />
+          <button
+            onClick={responder}
+            className="rounded-lg bg-emerald-700 px-3 py-1 text-xs font-bold text-white"
+          >
+            {es ? "Enviar" : "Enviar"}
+          </button>
+        </div>
+      )}
+    </li>
   );
 }

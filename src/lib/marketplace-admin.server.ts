@@ -141,8 +141,18 @@ export async function listarEmpresasAdmin(filtro: { q?: string | null; estado?: 
     orderBy: { created_at: "desc" },
     take: 300,
   });
+  const userIds = empresas.map((e) => e.user_id);
+  const bloqueados = new Set(
+    (
+      await prisma.mkt_bloqueio.findMany({
+        where: { user_id: { in: userIds } },
+        select: { user_id: true },
+      })
+    ).map((b) => b.user_id),
+  );
   return empresas.map((e) => ({
     id: e.id,
+    userId: e.user_id,
     handle: e.handle,
     nome: e.nome,
     logoUrl: e.logo_url,
@@ -155,8 +165,60 @@ export async function listarEmpresasAdmin(filtro: { q?: string | null; estado?: 
     limite: e.limite_anuncios,
     anunciosActivos: e._count.anuncios,
     seguidores: e._count.seguidores,
+    bloqueado: bloqueados.has(e.user_id),
     creado: e.created_at,
   }));
+}
+
+// Bloquear/desbloquear um usuário do marketplace.
+export async function bloquearUsuario(userId: number, motivo?: string) {
+  await prisma.mkt_bloqueio.upsert({
+    where: { user_id: userId },
+    create: { user_id: userId, motivo: motivo?.slice(0, 200) || null },
+    update: { motivo: motivo?.slice(0, 200) || null },
+  });
+  return { ok: true };
+}
+export async function desbloquearUsuario(userId: number) {
+  await prisma.mkt_bloqueio.deleteMany({ where: { user_id: userId } });
+  return { ok: true };
+}
+
+// ---- Verificações do selo ----
+export async function listarVerificaciones(status?: string | null) {
+  const vs = await prisma.mkt_verificacao.findMany({
+    where: status ? { status } : {},
+    include: { empresa: { select: { id: true, handle: true, nome: true, verificada: true } } },
+    orderBy: { created_at: "desc" },
+    take: 200,
+  });
+  return vs.map((v) => ({
+    id: v.id,
+    documento: v.documento,
+    nombre: v.nombre,
+    status: v.status,
+    creado: v.created_at,
+    empresa: v.empresa,
+  }));
+}
+
+export async function resolverVerificacion(id: number, aprobar: boolean) {
+  const v = await prisma.mkt_verificacao.findUnique({
+    where: { id },
+    select: { empresa_id: true },
+  });
+  if (!v) return { erro: "No encontrada." };
+  await prisma.mkt_verificacao.update({
+    where: { id },
+    data: { status: aprobar ? "APROBADO" : "RECHAZADO" },
+  });
+  if (aprobar)
+    await prisma.mkt_empresa.update({ where: { id: v.empresa_id }, data: { verificada: true } });
+  return { ok: true };
+}
+
+export async function contarVerificacionesPendentes() {
+  return prisma.mkt_verificacao.count({ where: { status: "PENDIENTE" } });
 }
 
 export async function moderarEmpresa(

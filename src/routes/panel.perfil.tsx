@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, redirect, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -16,6 +16,8 @@ import {
   minhaEmpresaFn,
   atualizarEmpresaFn,
   uploadFotoMaquina,
+  solicitarVerificacaoFn,
+  estadoVerificacionFn,
   DEPARTAMENTOS_UY,
 } from "@/lib/marketplace";
 import { ciudadesDeDepto } from "@/lib/marketplace-datos";
@@ -332,6 +334,8 @@ function Pagina() {
             </button>
           </div>
         </div>
+
+        <Verificacion es={es} verificada={!!e.verificada} />
       </main>
       <style>{`.input{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}`}</style>
     </div>
@@ -357,5 +361,90 @@ function Campo({
       </div>
       {children}
     </div>
+  );
+}
+
+// Verificação do selo: status + pedido (RUT/documento).
+function Verificacion({ es, verificada }: { es: boolean; verificada: boolean }) {
+  const [status, setStatus] = useState<string | null>(verificada ? "APROBADO" : null);
+  const [documento, setDocumento] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    if (verificada) return;
+    estadoVerificacionFn()
+      .then((r) => setStatus(r?.status ?? null))
+      .catch(() => {});
+  }, [verificada]);
+
+  const solicitar = async () => {
+    setEnviando(true);
+    try {
+      const r = await solicitarVerificacaoFn({ data: { documento, nombre } });
+      if (!("erro" in r) || !r.erro) setStatus("PENDIENTE");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const Card = ({ children }: { children: React.ReactNode }) => (
+    <div className="mt-4 rounded-2xl border bg-white p-5 shadow-sm">
+      <h2 className="mb-1 flex items-center gap-2 text-base font-bold text-slate-800">
+        <BadgeCheck className="h-5 w-5 text-sky-500" />
+        {es ? "Verificación de la tienda" : "Verificação da loja"}
+      </h2>
+      {children}
+    </div>
+  );
+
+  if (status === "APROBADO")
+    return (
+      <Card>
+        <p className="text-sm font-semibold text-sky-600">
+          {es ? "¡Tu tienda está verificada! ✔" : "Sua loja está verificada! ✔"}
+        </p>
+      </Card>
+    );
+  if (status === "PENDIENTE")
+    return (
+      <Card>
+        <p className="text-sm text-slate-600">
+          {es
+            ? "Tu solicitud está en revisión. Te avisaremos cuando se apruebe."
+            : "Seu pedido está em análise. Avisaremos quando for aprovado."}
+        </p>
+      </Card>
+    );
+
+  return (
+    <Card>
+      <p className="mb-3 text-sm text-slate-500">
+        {es
+          ? "Pedí el sello de verificado para dar más confianza. Ingresá tu RUT/documento y el nombre de la empresa; el equipo revisa y aprueba."
+          : "Peça o selo de verificado para passar mais confiança. Informe o RUT/documento e o nome da empresa; a equipe revisa e aprova."}
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input
+          className="input"
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          placeholder={es ? "Razón social / nombre" : "Razão social / nome"}
+        />
+        <input
+          className="input"
+          value={documento}
+          onChange={(e) => setDocumento(e.target.value)}
+          placeholder="RUT / CI / CNPJ"
+        />
+      </div>
+      <button
+        onClick={solicitar}
+        disabled={enviando || (!documento && !nombre)}
+        className="mt-3 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-sky-600 disabled:opacity-60"
+      >
+        {es ? "Solicitar verificación" : "Solicitar verificação"}
+      </button>
+    </Card>
   );
 }

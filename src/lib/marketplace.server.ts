@@ -162,6 +162,10 @@ export async function getEmpresaPorHandle(handle: string, userId?: number | null
 
 // Seguir/deixar de seguir uma empresa. Retorna o estado novo e a contagem.
 export async function seguirEmpresa(empresaId: number, userId: number) {
+  if (await usuarioBloqueado(userId)) {
+    const seguidores = await prisma.mkt_seguidor.count({ where: { empresa_id: empresaId } });
+    return { seguindo: false, notificar: false, seguidores };
+  }
   // Ninguém pode seguir a própria loja.
   const dona = await prisma.mkt_empresa.findFirst({
     where: { id: empresaId, user_id: userId },
@@ -289,6 +293,15 @@ export async function handleDisponivel(handle: string, exceptoUserId?: number) {
   return !e || e.user_id === exceptoUserId;
 }
 
+// Usuário bloqueado do marketplace (abuso). Bloqueia criar loja, avaliar, denunciar, seguir.
+export async function usuarioBloqueado(userId: number) {
+  const b = await prisma.mkt_bloqueio.findUnique({
+    where: { user_id: userId },
+    select: { id: true },
+  });
+  return b != null;
+}
+
 export async function criarEmpresa(
   userId: number,
   data: {
@@ -300,6 +313,7 @@ export async function criarEmpresa(
     departamento?: string;
   },
 ) {
+  if (await usuarioBloqueado(userId)) return { erro: "Tu cuenta no puede publicar." };
   const handle = normalizaHandle(data.handle);
   if (handle.length < 3) return { erro: "El usuario debe tener al menos 3 caracteres." };
   if (!data.nome?.trim()) return { erro: "El nombre es obligatorio." };
@@ -644,6 +658,7 @@ export async function criarDenuncia(
   motivo: string,
   texto?: string | null,
 ) {
+  if (userId && (await usuarioBloqueado(userId))) return { ok: true };
   const a = await prisma.mkt_anuncio.findUnique({ where: { id: anuncioId }, select: { id: true } });
   if (!a) return { erro: "Anuncio no encontrado." };
   await prisma.mkt_denuncia.create({
@@ -706,6 +721,7 @@ export async function avaliarEmpresa(
   estrelas: number,
   comentario?: string | null,
 ) {
+  if (await usuarioBloqueado(userId)) return { erro: "Tu cuenta está bloqueada." };
   const dona = await prisma.mkt_empresa.findFirst({
     where: { id: empresaId, user_id: userId },
     select: { id: true },
@@ -752,7 +768,60 @@ export async function listarAvaliacoes(empresaId: number) {
     orderBy: { created_at: "desc" },
     take: 20,
   });
-  return rows.map((r) => ({ estrelas: r.estrelas, comentario: r.comentario, fecha: r.created_at }));
+  return rows.map((r) => ({
+    id: r.id,
+    estrelas: r.estrelas,
+    comentario: r.comentario,
+    resposta: r.resposta,
+    fecha: r.created_at,
+  }));
+}
+
+// Dono responde a uma avaliação da sua loja.
+export async function responderAvaliacao(userId: number, avaliacaoId: number, texto: string) {
+  const e = await empresaDoUsuario(userId);
+  if (!e) return { erro: "Sin tienda." };
+  const r = await prisma.mkt_avaliacao.updateMany({
+    where: { id: avaliacaoId, empresa_id: e.id },
+    data: { resposta: texto?.slice(0, 500) || null },
+  });
+  return { ok: r.count > 0 };
+}
+
+// Pedido de verificação do selo (RUT/documento).
+export async function solicitarVerificacao(
+  userId: number,
+  data: { documento?: string; nombre?: string },
+) {
+  const e = await empresaDoUsuario(userId);
+  if (!e) return { erro: "Sin tienda." };
+  if (e.verificada) return { erro: "Tu tienda ya está verificada." };
+  await prisma.mkt_verificacao.upsert({
+    where: { empresa_id: e.id },
+    create: {
+      empresa_id: e.id,
+      documento: data.documento?.slice(0, 120) || null,
+      nombre: data.nombre?.slice(0, 160) || null,
+      status: "PENDIENTE",
+    },
+    update: {
+      documento: data.documento?.slice(0, 120) || null,
+      nombre: data.nombre?.slice(0, 160) || null,
+      status: "PENDIENTE",
+    },
+  });
+  return { ok: true };
+}
+
+export async function estadoVerificacion(userId: number) {
+  const e = await empresaDoUsuario(userId);
+  if (!e) return null;
+  if (e.verificada) return { status: "APROBADO" as const };
+  const v = await prisma.mkt_verificacao.findUnique({
+    where: { empresa_id: e.id },
+    select: { status: true },
+  });
+  return v ? { status: v.status } : null;
 }
 
 // ===== ALERTAS DE BUSCA (push quando entra máquina que bate) =====

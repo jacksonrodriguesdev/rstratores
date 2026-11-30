@@ -208,6 +208,35 @@ export const avaliarEmpresaFn = createServerFn({ method: "POST" })
     };
   });
 
+export const responderAvaliacaoFn = createServerFn({ method: "POST" })
+  .validator((d: { id: number; texto: string }) => ({ id: Number(d.id), texto: String(d.texto) }))
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const s = await getSession();
+    if (!s) return { needLogin: true as const };
+    const { responderAvaliacao } = await import("./marketplace.server");
+    return { needLogin: false as const, ...(await responderAvaliacao(s.id, data.id, data.texto)) };
+  });
+
+// ===== Verificação do selo =====
+export const solicitarVerificacaoFn = createServerFn({ method: "POST" })
+  .validator((d: { documento?: string; nombre?: string }) => d)
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const s = await getSession();
+    if (!s) return { needLogin: true as const };
+    const { solicitarVerificacao } = await import("./marketplace.server");
+    return { needLogin: false as const, ...(await solicitarVerificacao(s.id, data)) };
+  });
+
+export const estadoVerificacionFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getSession } = await import("./auth.server");
+  const s = await getSession();
+  if (!s) return null;
+  const { estadoVerificacion } = await import("./marketplace.server");
+  return estadoVerificacion(s.id);
+});
+
 // ===== Alertas de busca =====
 export const crearAlertaFn = createServerFn({ method: "POST" })
   .validator(
@@ -260,6 +289,40 @@ export const admResolverDenunciaFn = createServerFn({ method: "POST" })
     await exigirAdmin();
     const { resolverDenuncia } = await import("./marketplace.server");
     return resolverDenuncia(data.id);
+  });
+
+// ===== Admin: bloqueio e verificações =====
+export const admBloquearFn = createServerFn({ method: "POST" })
+  .validator((d: { userId: number; bloquear: boolean; motivo?: string }) => ({
+    userId: Number(d.userId),
+    bloquear: !!d.bloquear,
+    motivo: d.motivo ? String(d.motivo) : undefined,
+  }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const admin = await import("./marketplace-admin.server");
+    return data.bloquear
+      ? admin.bloquearUsuario(data.userId, data.motivo)
+      : admin.desbloquearUsuario(data.userId);
+  });
+
+export const admVerificacionesFn = createServerFn({ method: "GET" })
+  .validator((d: { status?: string | null } = {}) => ({ status: d.status ?? null }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { listarVerificaciones } = await import("./marketplace-admin.server");
+    return listarVerificaciones(data.status);
+  });
+
+export const admResolverVerificacionFn = createServerFn({ method: "POST" })
+  .validator((d: { id: number; aprobar: boolean }) => ({
+    id: Number(d.id),
+    aprobar: !!d.aprobar,
+  }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { resolverVerificacion } = await import("./marketplace-admin.server");
+    return resolverVerificacion(data.id, data.aprobar);
   });
 
 // ===== PAINEL DO VENDEDOR (precisa estar logado) =====

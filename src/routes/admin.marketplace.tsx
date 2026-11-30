@@ -27,29 +27,33 @@ import {
   admModerarEmpresaFn,
   admDenunciasFn,
   admResolverDenunciaFn,
+  admVerificacionesFn,
+  admResolverVerificacionFn,
+  admBloquearFn,
   tipoLabel,
 } from "@/lib/marketplace";
-import { Flag } from "lucide-react";
+import { Flag, ShieldAlert } from "lucide-react";
 
 const urlFoto = (p: string | null) =>
   !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
 
-type Aba = "resumo" | "anuncios" | "lojas" | "denuncias";
+type Aba = "resumo" | "anuncios" | "lojas" | "denuncias" | "verificaciones";
 
 export const Route = createFileRoute("/admin/marketplace")({
   validateSearch: (s: Record<string, unknown>): { aba?: Aba } => ({
-    aba: (["resumo", "anuncios", "lojas", "denuncias"].includes(String(s.aba))
+    aba: (["resumo", "anuncios", "lojas", "denuncias", "verificaciones"].includes(String(s.aba))
       ? s.aba
       : undefined) as Aba,
   }),
   loader: async () => {
-    const [stats, anuncios, empresas, denuncias] = await Promise.all([
+    const [stats, anuncios, empresas, denuncias, verificaciones] = await Promise.all([
       admStatsMktFn(),
       admListarAnunciosFn({ data: {} }),
       admListarEmpresasFn({ data: {} }),
       admDenunciasFn({ data: { status: "PENDIENTE" } }),
+      admVerificacionesFn({ data: { status: "PENDIENTE" } }),
     ]);
-    return { stats, anuncios, empresas, denuncias };
+    return { stats, anuncios, empresas, denuncias, verificaciones };
   },
   head: () => ({ meta: [{ title: "Marketplace — moderação | Admin" }] }),
   component: Pagina,
@@ -92,6 +96,10 @@ function Pagina() {
               "denuncias",
               `Denúncias${dados.denuncias.length ? ` (${dados.denuncias.length})` : ""}`,
             ],
+            [
+              "verificaciones",
+              `Verificaciones${dados.verificaciones.length ? ` (${dados.verificaciones.length})` : ""}`,
+            ],
           ] as Array<[Aba, string]>
         ).map(([id, label]) => (
           <button
@@ -112,6 +120,7 @@ function Pagina() {
       {aba === "anuncios" && <Anuncios inicial={dados.anuncios} />}
       {aba === "lojas" && <Lojas inicial={dados.empresas} />}
       {aba === "denuncias" && <Denuncias inicial={dados.denuncias} />}
+      {aba === "verificaciones" && <Verificaciones inicial={dados.verificaciones} />}
     </div>
   );
 }
@@ -367,6 +376,20 @@ function Lojas({ inicial }: { inicial: any[] }) {
       setOcupado(null);
     }
   };
+  const bloquear = async (e: any) => {
+    if (
+      !e.bloqueado &&
+      !confirm("¿Bloquear al dueño de esta tienda del marketplace? No podrá publicar ni calificar.")
+    )
+      return;
+    setOcupado(e.id);
+    try {
+      await admBloquearFn({ data: { userId: e.userId, bloquear: !e.bloqueado } });
+      await recarregar();
+    } finally {
+      setOcupado(null);
+    }
+  };
 
   const chips: Array<[string, string]> = [
     ["", "Todas"],
@@ -514,6 +537,17 @@ function Lojas({ inicial }: { inicial: any[] }) {
                   )}
                   {e.ativa ? "Suspender" : "Reactivar"}
                 </button>
+                <button
+                  onClick={() => bloquear(e)}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                    e.bloqueado
+                      ? "bg-amber-500 text-white hover:bg-amber-600"
+                      : "border bg-card text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  <ShieldAlert className="h-4 w-4" />
+                  {e.bloqueado ? "Desbloquear dueño" : "Bloquear dueño"}
+                </button>
               </div>
             </div>
           ))}
@@ -645,6 +679,74 @@ function Denuncias({ inicial }: { inicial: any[] }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// ===================== VERIFICACIONES =====================
+function Verificaciones({ inicial }: { inicial: any[] }) {
+  const [itens, setItens] = useState(inicial);
+  const [ocupado, setOcupado] = useState<number | null>(null);
+
+  const resolver = async (id: number, aprobar: boolean) => {
+    setOcupado(id);
+    try {
+      await admResolverVerificacionFn({ data: { id, aprobar } });
+      setItens((xs) => xs.filter((v) => v.id !== id));
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  if (itens.length === 0)
+    return (
+      <p className="rounded-xl border bg-card p-10 text-center text-muted-foreground">
+        Nenhum pedido de verificação pendente.
+      </p>
+    );
+
+  return (
+    <div className="space-y-2">
+      {itens.map((v) => (
+        <div key={v.id} className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3">
+          <BadgeCheck className="h-5 w-5 shrink-0 text-sky-500" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold text-foreground">
+              {v.empresa ? `${v.empresa.nome} · @${v.empresa.handle}` : "(loja removida)"}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {v.nombre ? `${v.nombre} · ` : ""}
+              {v.documento ? `Doc: ${v.documento}` : "sin documento"} ·{" "}
+              {new Date(v.creado).toLocaleDateString("es-UY")}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {ocupado === v.id ? (
+              <Loader2 className="mx-2 h-4 w-4 animate-spin text-muted-foreground" />
+            ) : (
+              <>
+                {v.empresa && (
+                  <Link
+                    to="/m/$handle"
+                    params={{ handle: v.empresa.handle }}
+                    target="_blank"
+                    title="Ver tienda"
+                    className="rounded-lg p-2 text-muted-foreground hover:bg-muted"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                  </Link>
+                )}
+                <Btn title="Aprobar" tono="ok" onClick={() => resolver(v.id, true)}>
+                  <Check className="h-4 w-4" />
+                </Btn>
+                <Btn title="Rechazar" tono="bad" onClick={() => resolver(v.id, false)}>
+                  <X className="h-4 w-4" />
+                </Btn>
+              </>
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
