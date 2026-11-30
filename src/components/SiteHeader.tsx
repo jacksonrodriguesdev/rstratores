@@ -18,6 +18,10 @@ import {
   PackageSearch,
   ArrowRight,
   Store,
+  Heart,
+  Bell,
+  BookOpen,
+  UserCircle,
 } from "lucide-react";
 import { whatsappContactUrl, PHONE_DISPLAY } from "@/lib/whatsapp";
 import {
@@ -325,46 +329,74 @@ export function SiteHeader() {
                     </span>
                   </span>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
+                <DropdownMenuContent align="end" className="w-60">
+                  <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
+                    {user.email}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-slate-200/70" />
+
+                  {/* Cuenta */}
                   <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link to="/cuenta">{t("Mi cuenta", "Minha conta")}</Link>
+                    <Link to="/cuenta" className="flex items-center gap-2.5">
+                      <UserCircle className="h-4 w-4 text-muted-foreground" />
+                      {t("Mi cuenta", "Minha conta")}
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link to="/marketplace">Marketplace</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link to="/panel">
+                    <Link to="/panel" className="flex items-center gap-2.5">
+                      <Store className="h-4 w-4 text-muted-foreground" />
                       {user.role === "EMPRESA"
-                        ? t("Mi tienda (marketplace)", "Minha loja (marketplace)")
+                        ? t("Mi tienda", "Minha loja")
                         : t("Vender máquinas", "Vender máquinas")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link to="/favoritos">{t("Mis favoritos", "Meus favoritos")}</Link>
+                    <Link to="/favoritos" className="flex items-center gap-2.5">
+                      <Heart className="h-4 w-4 text-muted-foreground" />
+                      {t("Mis favoritos", "Meus favoritos")}
+                    </Link>
                   </DropdownMenuItem>
+
+                  <DropdownMenuSeparator className="bg-slate-200/70" />
+
+                  {/* Notificaciones */}
+                  <DropdownMenuLabel className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                    {t("Notificaciones", "Notificações")}
+                  </DropdownMenuLabel>
                   <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link to="/alertas">{t("Mis alertas", "Meus alertas")}</Link>
+                    <Link to="/alertas" className="flex items-center gap-2.5">
+                      <Bell className="h-4 w-4 text-muted-foreground" />
+                      {t("Mis alertas", "Meus alertas")}
+                    </Link>
                   </DropdownMenuItem>
+
+                  <DropdownMenuSeparator className="bg-slate-200/70" />
+
+                  {/* Recursos */}
                   <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link to="/catalogos">Catálogos (PDF)</Link>
+                    <Link to="/catalogos" className="flex items-center gap-2.5">
+                      <BookOpen className="h-4 w-4 text-muted-foreground" />
+                      {t("Catálogos (PDF)", "Catálogos (PDF)")}
+                    </Link>
                   </DropdownMenuItem>
                   {user.role === "ADMIN" && (
                     <DropdownMenuItem asChild className="cursor-pointer">
-                      <Link to="/admin">
+                      <Link to="/admin" className="flex items-center gap-2.5">
+                        <ShieldCheck className="h-4 w-4 text-muted-foreground" />
                         {t("Panel de administración", "Painel de administração")}
                       </Link>
                     </DropdownMenuItem>
                   )}
+
+                  <DropdownMenuSeparator className="bg-slate-200/70" />
                   <DropdownMenuItem
                     onClick={async () => {
                       await fetch("/api/auth/logout", { method: "POST" });
                       window.location.href = href("/");
                     }}
-                    className="cursor-pointer text-red-600 focus:text-red-700"
+                    className="cursor-pointer gap-2.5 text-red-600 focus:text-red-700"
                   >
-                    <LogOut className="mr-2 h-4 w-4" /> {t("Salir", "Sair")}
+                    <LogOut className="h-4 w-4" /> {t("Salir", "Sair")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

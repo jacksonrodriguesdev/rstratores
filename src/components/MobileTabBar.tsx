@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -11,6 +12,10 @@ import {
   Tractor,
   Truck,
   LogOut,
+  Heart,
+  Bell,
+  UserCircle,
+  BookOpen,
 } from "lucide-react";
 import { caminhoesAtivaFn } from "@/lib/caminhoes";
 import { abrirFotoPieza } from "@/components/FotoPieza";
@@ -225,36 +230,43 @@ export function MobileTabBar() {
             </SheetTitle>
             <p className="text-sm text-muted-foreground">{user?.email}</p>
           </SheetHeader>
-          <div className="flex flex-col gap-2 px-4 pb-4">
-            <Link
-              to="/cuenta"
-              onClick={() => setSheet(null)}
-              className="rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium"
-            >
+          <div className="flex flex-col gap-1.5 px-4 pb-4">
+            {/* Cuenta */}
+            <ItemConta to="/cuenta" icon={UserCircle} onClose={() => setSheet(null)}>
               {t("Mi perfil y datos", "Meu perfil e dados")}
-            </Link>
-            <Link
-              to="/catalogos"
-              onClick={() => setSheet(null)}
-              className="rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium"
-            >
-              {t("Catálogos para mecánicos (PDF)", "Catálogos para mecânicos (PDF)")}
-            </Link>
+            </ItemConta>
+            <ItemConta to="/panel" icon={Store} onClose={() => setSheet(null)}>
+              {user?.role === "EMPRESA"
+                ? t("Mi tienda", "Minha loja")
+                : t("Vender máquinas", "Vender máquinas")}
+            </ItemConta>
+            <ItemConta to="/favoritos" icon={Heart} onClose={() => setSheet(null)}>
+              {t("Mis favoritos", "Meus favoritos")}
+            </ItemConta>
+
+            <div className="my-1 h-px bg-zinc-200/70" />
+            <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              {t("Notificaciones", "Notificações")}
+            </p>
+            <ItemConta to="/alertas" icon={Bell} onClose={() => setSheet(null)}>
+              {t("Mis alertas", "Meus alertas")}
+            </ItemConta>
+
+            <div className="my-1 h-px bg-zinc-200/70" />
+            <ItemConta to="/catalogos" icon={BookOpen} onClose={() => setSheet(null)}>
+              {t("Catálogos (PDF)", "Catálogos (PDF)")}
+            </ItemConta>
             {user?.role === "ADMIN" && (
-              <Link
-                to="/admin"
-                onClick={() => setSheet(null)}
-                className="rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium"
-              >
+              <ItemConta to="/admin" icon={Store} onClose={() => setSheet(null)}>
                 {t("Panel de administración", "Painel de administração")}
-              </Link>
+              </ItemConta>
             )}
             <button
               onClick={async () => {
                 await fetch("/api/auth/logout", { method: "POST" });
                 window.location.href = href("/");
               }}
-              className="flex items-center gap-2 rounded-xl border border-red-100 px-4 py-3 text-sm font-medium text-red-600"
+              className="mt-1 flex items-center gap-2.5 rounded-xl border border-red-100 px-4 py-3 text-sm font-medium text-red-600"
             >
               <LogOut className="h-4 w-4" /> {t("Cerrar sesión", "Sair da conta")}
             </button>
@@ -262,5 +274,27 @@ export function MobileTabBar() {
         </SheetContent>
       </Sheet>
     </>
+  );
+}
+
+function ItemConta({
+  to,
+  icon: Icon,
+  onClose,
+  children,
+}: {
+  to: string;
+  icon: LucideIcon;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      to={to as never}
+      onClick={onClose}
+      className="flex items-center gap-2.5 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium active:scale-[0.99]"
+    >
+      <Icon className="h-4 w-4 text-zinc-500" /> {children}
+    </Link>
   );
 }
