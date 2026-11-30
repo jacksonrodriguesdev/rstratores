@@ -325,6 +325,19 @@ export const admResolverVerificacionFn = createServerFn({ method: "POST" })
     return resolverVerificacion(data.id, data.aprobar);
   });
 
+// ===== Admin: criação de anúncios em lote =====
+export const admCriarLoteFn = createServerFn({ method: "POST" })
+  .validator((d: { empresaId: number; filas: any[]; rascunho?: boolean }) => ({
+    empresaId: Number(d.empresaId),
+    filas: Array.isArray(d.filas) ? d.filas : [],
+    rascunho: !!d.rascunho,
+  }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { criarAnunciosLote } = await import("./marketplace-admin.server");
+    return criarAnunciosLote(data.empresaId, data.filas, data.rascunho);
+  });
+
 // ===== PAINEL DO VENDEDOR (precisa estar logado) =====
 
 async function sessaoOuNull() {

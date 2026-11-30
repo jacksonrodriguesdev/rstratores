@@ -102,8 +102,12 @@ const GRUPOS: Grupo[] = [
         icon: Store,
         sub: [
           { to: "/admin/marketplace", search: { aba: "resumo" }, label: "Resumo" },
+          { to: "/admin/marketplace", search: { aba: "crecimiento" }, label: "Crescimento" },
           { to: "/admin/marketplace", search: { aba: "anuncios" }, label: "Anúncios" },
+          { to: "/admin/marketplace-lote", label: "Anúncios em lote" },
           { to: "/admin/marketplace", search: { aba: "lojas" }, label: "Lojas" },
+          { to: "/admin/marketplace", search: { aba: "denuncias" }, label: "Denúncias" },
+          { to: "/admin/marketplace", search: { aba: "verificaciones" }, label: "Verificações" },
         ],
       },
     ],

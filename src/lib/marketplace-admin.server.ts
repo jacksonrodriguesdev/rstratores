@@ -224,6 +224,86 @@ export async function moderarAnuncio(id: number, acao: string, motivo?: string) 
   }
 }
 
+// ---- Criação de anúncios em lote (admin) ----
+export type FilaLote = {
+  titulo: string;
+  tipo: string;
+  marca?: string | null;
+  modelo?: string | null;
+  ano?: number | null;
+  horas_km?: number | null;
+  unidade_uso?: string | null;
+  preco?: number | null;
+  moeda?: string | null;
+  departamento?: string | null;
+  cidade?: string | null;
+  descricao?: string | null;
+  video_url?: string | null;
+  fotos?: string[];
+};
+
+const TIPOS_VALIDOS = [
+  "tractor",
+  "cosechadora",
+  "pulverizadora",
+  "implemento",
+  "sembradora",
+  "camion",
+  "otro",
+];
+
+export async function criarAnunciosLote(empresaId: number, filas: FilaLote[], rascunho = false) {
+  const e = await prisma.mkt_empresa.findUnique({
+    where: { id: empresaId },
+    select: { id: true },
+  });
+  if (!e) return { erro: "Tienda no encontrada." };
+  let criados = 0;
+  const erros: string[] = [];
+  for (const [i, r] of filas.slice(0, 500).entries()) {
+    if (!r.titulo?.trim()) {
+      erros.push(`Fila ${i + 1}: falta título`);
+      continue;
+    }
+    const tipo = TIPOS_VALIDOS.includes(r.tipo) ? r.tipo : "otro";
+    try {
+      const a = await prisma.mkt_anuncio.create({
+        data: {
+          empresa_id: empresaId,
+          titulo: r.titulo.trim().slice(0, 160),
+          tipo,
+          marca: r.marca?.slice(0, 60) || null,
+          modelo: r.modelo?.slice(0, 80) || null,
+          ano: r.ano ?? null,
+          horas_km: r.horas_km ?? null,
+          unidade_uso: r.unidade_uso === "km" ? "km" : r.horas_km ? "h" : null,
+          condicao: "USADO",
+          preco: r.preco != null ? r.preco : null,
+          moeda: r.moeda === "UYU" ? "UYU" : "USD",
+          preco_consultar: r.preco == null,
+          descricao: r.descricao?.slice(0, 5000) || null,
+          departamento: r.departamento?.slice(0, 40) || null,
+          cidade: r.cidade?.slice(0, 120) || null,
+          video_url: r.video_url?.slice(0, 300) || null,
+          status: rascunho ? "BORRADOR" : "ACTIVO",
+        },
+      });
+      const fotos = (r.fotos ?? [])
+        .map((f) => f.trim())
+        .filter(Boolean)
+        .slice(0, 12);
+      if (fotos.length)
+        await prisma.mkt_anuncio_foto.createMany({
+          data: fotos.map((p, j) => ({ anuncio_id: a.id, image_path: p.slice(0, 255), ordem: j })),
+        });
+      criados++;
+    } catch (err: any) {
+      erros.push(`Fila ${i + 1}: ${err?.message?.slice(0, 80) ?? "error"}`);
+    }
+  }
+  return { ok: true, criados, erros };
+}
+
 // ---- Empresas (lojas) ----
 export async function listarEmpresasAdmin(filtro: { q?: string | null; estado?: string | null }) {
   const where: any = {};
