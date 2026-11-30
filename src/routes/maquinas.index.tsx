@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Tractor, Truck, ChevronRight, Megaphone, Store } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
+import { VistoReciente } from "@/components/marketplace/VistoReciente";
 import { useT } from "@/lib/idioma";
 import { SITE_URL } from "@/lib/site";
 import { listarAnunciosFn, conteoTiposFn } from "@/lib/marketplace";
@@ -123,6 +124,8 @@ function Pagina() {
             </div>
           </section>
         )}
+
+        <VistoReciente es={es} />
 
         <div className="mt-10 flex items-center justify-center gap-2 rounded-2xl border bg-white p-6 text-center text-sm text-slate-600">
           <Store className="h-5 w-5 text-emerald-700" />

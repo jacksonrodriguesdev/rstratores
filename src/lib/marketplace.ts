@@ -76,6 +76,20 @@ export const getAnuncioFn = createServerFn({ method: "GET" })
     return getAnuncio(data.id);
   });
 
+export const similaresFn = createServerFn({ method: "GET" })
+  .validator((d: { id: number; tipo: string }) => ({ id: Number(d.id), tipo: String(d.tipo) }))
+  .handler(async ({ data }) => {
+    const { anunciosSimilares } = await import("./marketplace.server");
+    return anunciosSimilares(data.id, data.tipo);
+  });
+
+export const porIdsFn = createServerFn({ method: "GET" })
+  .validator((d: { ids: number[] }) => ({ ids: (d.ids ?? []).map(Number) }))
+  .handler(async ({ data }) => {
+    const { anunciosPorIds } = await import("./marketplace.server");
+    return anunciosPorIds(data.ids);
+  });
+
 export const getEmpresaFn = createServerFn({ method: "GET" })
   .validator((d: { handle: string }) => ({ handle: String(d.handle) }))
   .handler(async ({ data }) => {

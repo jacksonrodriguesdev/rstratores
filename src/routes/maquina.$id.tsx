@@ -18,10 +18,19 @@ import {
   Tag,
   Flag,
   Loader2,
+  Calculator,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
-import { getAnuncioFn, registrarLeadFn, tipoLabel, reportarAnuncioFn } from "@/lib/marketplace";
+import {
+  getAnuncioFn,
+  registrarLeadFn,
+  tipoLabel,
+  reportarAnuncioFn,
+  similaresFn,
+} from "@/lib/marketplace";
+import { MaquinaCard } from "@/components/marketplace/MaquinaCard";
+import { VistoReciente, registrarVisto } from "@/components/marketplace/VistoReciente";
 import { SITE_URL } from "@/lib/site";
 import { TIPOS_SEO, slugify } from "@/lib/seo-maquinas";
 
@@ -48,7 +57,8 @@ export const Route = createFileRoute("/maquina/$id")({
   loader: async ({ params }) => {
     const a = await getAnuncioFn({ data: { id: Number(params.id) } });
     if (!a || a.status !== "ACTIVO") throw notFound();
-    return a;
+    const similares = await similaresFn({ data: { id: a.id, tipo: a.tipo } }).catch(() => []);
+    return { ...a, similares };
   },
   head: ({ loaderData }) => {
     const a = loaderData;
@@ -90,6 +100,7 @@ function Pagina() {
 
   useEffect(() => {
     registrarLeadFn({ data: { id: a.id, tipo: "view" } }).catch(() => {});
+    registrarVisto(a.id);
   }, [a.id]);
 
   const emp = a.empresaFull;
@@ -203,6 +214,10 @@ function Pagina() {
                 ))}
               </div>
             </div>
+
+            {a.preco != null && !a.precoConsultar && (
+              <Financiacion precio={a.preco} moeda={a.moeda} es={es} />
+            )}
 
             {/* Ficha técnica */}
             <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
@@ -369,6 +384,21 @@ function Pagina() {
             <Reportar id={a.id} es={es} />
           </aside>
         </div>
+
+        {a.similares.length > 0 && (
+          <section className="mt-8">
+            <h2 className="mb-3 text-lg font-bold text-slate-800">
+              {es ? "Máquinas similares" : "Máquinas similares"}
+            </h2>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {a.similares.map((s) => (
+                <MaquinaCard key={s.id} a={s} es={es} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <VistoReciente es={es} exceptoId={a.id} />
       </main>
     </div>
   );
@@ -453,6 +483,78 @@ function Galeria({
         </div>
       )}
     </div>
+  );
+}
+
+// Calculadora de financiación (estimativa, client-side).
+function Financiacion({ precio, moeda, es }: { precio: number; moeda: string; es: boolean }) {
+  const [abierto, setAbierto] = useState(false);
+  const [entrada, setEntrada] = useState(20);
+  const [plazo, setPlazo] = useState(36);
+  const [interes, setInteres] = useState(15);
+  const sym = moeda === "USD" ? "US$" : "$U";
+  const financiado = Math.max(0, precio * (1 - entrada / 100));
+  const r = interes / 12 / 100;
+  const cuota =
+    r > 0 ? (financiado * r) / (1 - Math.pow(1 + r, -plazo)) : financiado / Math.max(1, plazo);
+  const fmt = (n: number) => `${sym} ${Math.round(n).toLocaleString("es-UY")}`;
+
+  return (
+    <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+      <button
+        onClick={() => setAbierto((v) => !v)}
+        className="flex w-full items-center justify-between px-5 py-3 text-left"
+      >
+        <span className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-600">
+          <Calculator className="h-4 w-4 text-emerald-600" />
+          {es ? "Simular financiación" : "Simular financiamento"}
+        </span>
+        <ChevronRight
+          className={`h-4 w-4 text-slate-400 transition ${abierto ? "rotate-90" : ""}`}
+        />
+      </button>
+      {abierto && (
+        <div className="border-t px-5 py-4">
+          <div className="grid grid-cols-3 gap-3">
+            <Campo label={es ? "Entrega (%)" : "Entrada (%)"} v={entrada} set={setEntrada} />
+            <Campo label={es ? "Plazo (meses)" : "Prazo (meses)"} v={plazo} set={setPlazo} />
+            <Campo
+              label={es ? "Interés anual (%)" : "Juros ano (%)"}
+              v={interes}
+              set={setInteres}
+            />
+          </div>
+          <div className="mt-4 flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3">
+            <span className="text-sm font-semibold text-emerald-800">
+              {es ? "Cuota mensual estimada" : "Parcela mensal estimada"}
+            </span>
+            <span className="text-xl font-black text-emerald-700">{fmt(cuota)}</span>
+          </div>
+          <p className="mt-2 text-[11px] text-slate-400">
+            {es
+              ? `Financiás ${fmt(financiado)} en ${plazo} cuotas. Cálculo estimado, no es una oferta de crédito.`
+              : `Financia ${fmt(financiado)} em ${plazo} parcelas. Cálculo estimado, não é oferta de crédito.`}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Campo({ label, v, set }: { label: string; v: number; set: (n: number) => void }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        {label}
+      </span>
+      <input
+        type="number"
+        value={v}
+        min={0}
+        onChange={(e) => set(Math.max(0, Number(e.target.value)))}
+        className="w-full rounded-lg border px-2 py-2 text-sm"
+      />
+    </label>
   );
 }
 

@@ -795,6 +795,29 @@ export async function notificarAlertas(anuncioId: number) {
   }
 }
 
+// Cards de uma lista de ids (para "visto recientemente"). Mantém só ATIVOS e na ordem pedida.
+export async function anunciosPorIds(ids: number[]) {
+  const limpos = [...new Set(ids)].filter((n) => Number.isInteger(n)).slice(0, 20);
+  if (!limpos.length) return [];
+  const itens = await prisma.mkt_anuncio.findMany({
+    where: { id: { in: limpos }, status: "ACTIVO", empresa: { is: { ativa: true } } },
+    include: INCLUIR_CARD,
+  });
+  const mapa = new Map(itens.map((a) => [a.id, cartao(a)]));
+  return limpos.map((id) => mapa.get(id)).filter(Boolean) as ReturnType<typeof cartao>[];
+}
+
+// Máquinas similares (mesmo tipo, de empresas ativas), exceto a própria.
+export async function anunciosSimilares(id: number, tipo: string) {
+  const itens = await prisma.mkt_anuncio.findMany({
+    where: { status: "ACTIVO", empresa: { is: { ativa: true } }, id: { not: id }, tipo },
+    include: INCLUIR_CARD,
+    orderBy: [{ destaque_ate: { sort: "desc", nulls: "last" } }, { created_at: "desc" }],
+    take: 8,
+  });
+  return itens.map(cartao);
+}
+
 // ===== SEO: contagens por tipo e por departamento (páginas /maquinas) =====
 const ATIVO_EMPRESA_ATIVA = { status: "ACTIVO", empresa: { is: { ativa: true } } } as const;
 
