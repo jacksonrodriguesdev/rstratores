@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   BadgeCheck,
@@ -30,18 +30,21 @@ import {
   admVerificacionesFn,
   admResolverVerificacionFn,
   admBloquearFn,
+  admCrescimentoFn,
   tipoLabel,
 } from "@/lib/marketplace";
-import { Flag, ShieldAlert } from "lucide-react";
+import { Flag, ShieldAlert, TrendingUp } from "lucide-react";
 
 const urlFoto = (p: string | null) =>
   !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
 
-type Aba = "resumo" | "anuncios" | "lojas" | "denuncias" | "verificaciones";
+type Aba = "resumo" | "crecimiento" | "anuncios" | "lojas" | "denuncias" | "verificaciones";
 
 export const Route = createFileRoute("/admin/marketplace")({
   validateSearch: (s: Record<string, unknown>): { aba?: Aba } => ({
-    aba: (["resumo", "anuncios", "lojas", "denuncias", "verificaciones"].includes(String(s.aba))
+    aba: (["resumo", "crecimiento", "anuncios", "lojas", "denuncias", "verificaciones"].includes(
+      String(s.aba),
+    )
       ? s.aba
       : undefined) as Aba,
   }),
@@ -90,6 +93,7 @@ function Pagina() {
         {(
           [
             ["resumo", "Resumo"],
+            ["crecimiento", "Crecimiento"],
             ["anuncios", "Anúncios"],
             ["lojas", "Lojas"],
             [
@@ -117,6 +121,7 @@ function Pagina() {
       </div>
 
       {aba === "resumo" && <Resumo stats={dados.stats} />}
+      {aba === "crecimiento" && <Crecimiento />}
       {aba === "anuncios" && <Anuncios inicial={dados.anuncios} />}
       {aba === "lojas" && <Lojas inicial={dados.empresas} />}
       {aba === "denuncias" && <Denuncias inicial={dados.denuncias} />}
@@ -680,6 +685,148 @@ function Denuncias({ inicial }: { inicial: any[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+// ===================== CRECIMIENTO =====================
+type Punto = {
+  rotulo: string;
+  visitas: number;
+  views: number;
+  contatos: number;
+  anuncios: number;
+  lojas: number;
+};
+
+function Crecimiento() {
+  const [gran, setGran] = useState<"dia" | "semana" | "mes">("dia");
+  const [data, setData] = useState<{ serie: Punto[]; totais: any } | null>(null);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    setCargando(true);
+    admCrescimentoFn({ data: { gran } })
+      .then((r) => setData(r))
+      .finally(() => setCargando(false));
+  }, [gran]);
+
+  const chips: Array<["dia" | "semana" | "mes", string]> = [
+    ["dia", "Por día (30)"],
+    ["semana", "Por semana (12)"],
+    ["mes", "Por mes (12)"],
+  ];
+
+  const t = data?.totais;
+  const kpis: Array<[string, number, string]> = t
+    ? [
+        ["Visitas", t.visitas, "text-emerald-600"],
+        ["Vistas de anuncios", t.views, "text-slate-700"],
+        ["Contactos WhatsApp", t.contatos, "text-emerald-700"],
+        ["Anuncios nuevos", t.anuncios, "text-sky-600"],
+        ["Tiendas nuevas", t.lojas, "text-amber-600"],
+      ]
+    : [];
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {chips.map(([v, label]) => (
+          <button
+            key={v}
+            onClick={() => setGran(v)}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              gran === v
+                ? "bg-primary text-white"
+                : "border bg-card text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {kpis.map(([label, n, cor]) => (
+          <div key={label} className="rounded-xl border bg-card p-4">
+            <div className={`text-2xl font-black ${cor}`}>{(n ?? 0).toLocaleString("es-UY")}</div>
+            <div className="text-xs text-muted-foreground">{label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-2xl border bg-card p-4">
+        <div className="mb-2 flex items-center justify-between">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
+            <TrendingUp className="h-4 w-4 text-emerald-600" /> Visitas al marketplace
+          </h3>
+          <div className="flex gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-500" /> Visitas
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-500" /> Contactos
+            </span>
+          </div>
+        </div>
+        {cargando || !data ? (
+          <div className="flex justify-center py-12 text-muted-foreground">
+            <Loader2 className="h-6 w-6 animate-spin" />
+          </div>
+        ) : (
+          <GraficoCrescimento serie={data.serie} gran={gran} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function GraficoCrescimento({ serie, gran }: { serie: Punto[]; gran: string }) {
+  const W = 760;
+  const H = 220;
+  const pad = 28;
+  const n = serie.length;
+  const max = Math.max(1, ...serie.map((p) => p.visitas));
+  const bw = (W - pad * 2) / n;
+  const barW = Math.max(3, bw * 0.6);
+  const y = (v: number) => H - pad - (v / max) * (H - pad * 2);
+  const maxC = Math.max(1, ...serie.map((p) => p.contatos));
+  const yc = (v: number) => H - pad - (v / maxC) * (H - pad * 2);
+  const pts = serie.map((p, i) => `${pad + i * bw + bw / 2},${yc(p.contatos)}`).join(" ");
+  const curto = (r: string) =>
+    gran === "mes" ? r.slice(5) : gran === "dia" ? r.slice(8) : r.slice(5);
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="crecimiento">
+      <line x1={pad} y1={H - pad} x2={W - pad} y2={H - pad} stroke="#e2e8f0" />
+      {serie.map((p, i) => (
+        <g key={p.rotulo}>
+          <rect
+            x={pad + i * bw + (bw - barW) / 2}
+            y={y(p.visitas)}
+            width={barW}
+            height={Math.max(0, H - pad - y(p.visitas))}
+            rx="2"
+            fill="#10b981"
+          >
+            <title>{`${p.rotulo}: ${p.visitas} visitas, ${p.contatos} contactos`}</title>
+          </rect>
+          {(n <= 12 || i % 5 === 0 || i === n - 1) && (
+            <text
+              x={pad + i * bw + bw / 2}
+              y={H - 8}
+              textAnchor="middle"
+              fontSize="9"
+              fill="#94a3b8"
+            >
+              {curto(p.rotulo)}
+            </text>
+          )}
+        </g>
+      ))}
+      {serie.some((p) => p.contatos > 0) && (
+        <polyline points={pts} fill="none" stroke="#f59e0b" strokeWidth="2" />
+      )}
+    </svg>
   );
 }
 

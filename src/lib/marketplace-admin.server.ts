@@ -28,6 +28,115 @@ export async function statsMarketplace() {
   };
 }
 
+// ---- Crescimento (visitas, views, contatos, novos anúncios/lojas no tempo) ----
+export type Gran = "dia" | "semana" | "mes";
+
+// Visitas às páginas do marketplace: /marketplace, /maquinas(/...), /maquina/..., /m/... (es e pt)
+const REGEX_MKT = "^(/pt)?/(marketplace|maquinas?|m/)";
+
+function exprBucket(gran: Gran) {
+  if (gran === "mes") return "DATE_FORMAT(created_at, '%Y-%m')";
+  if (gran === "semana")
+    return "DATE_FORMAT(DATE_SUB(created_at, INTERVAL WEEKDAY(created_at) DAY), '%Y-%m-%d')";
+  return "DATE_FORMAT(created_at, '%Y-%m-%d')";
+}
+
+function bucketsEsperados(gran: Gran): string[] {
+  const out: string[] = [];
+  const hoje = new Date();
+  if (gran === "mes") {
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+      out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+    }
+  } else if (gran === "semana") {
+    const monday = new Date(hoje);
+    monday.setDate(hoje.getDate() - ((hoje.getDay() + 6) % 7)); // segunda desta semana
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() - i * 7);
+      out.push(d.toISOString().slice(0, 10));
+    }
+  } else {
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(hoje);
+      d.setDate(hoje.getDate() - i);
+      out.push(d.toISOString().slice(0, 10));
+    }
+  }
+  return out;
+}
+
+function inicioDe(gran: Gran): string {
+  if (gran === "mes") return "DATE_SUB(DATE_FORMAT(CURDATE(),'%Y-%m-01'), INTERVAL 11 MONTH)";
+  if (gran === "semana")
+    return "DATE_SUB(DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY), INTERVAL 11 WEEK)";
+  return "DATE_SUB(CURDATE(), INTERVAL 29 DAY)";
+}
+
+export async function crescimentoMarketplace(gran: Gran) {
+  const b = exprBucket(gran);
+  const desde = inicioDe(gran);
+  const [visitas, leads, anuncios, lojas] = await Promise.all([
+    prisma.$queryRawUnsafe<Array<{ b: string; n: bigint }>>(
+      `SELECT ${b} AS b, COUNT(*) AS n FROM site_visits
+       WHERE created_at >= ${desde} AND path REGEXP ? GROUP BY b`,
+      REGEX_MKT,
+    ),
+    prisma.$queryRawUnsafe<Array<{ b: string; tipo: string; n: bigint }>>(
+      `SELECT ${b} AS b, tipo, COUNT(*) AS n FROM mkt_lead
+       WHERE created_at >= ${desde} GROUP BY b, tipo`,
+    ),
+    prisma.$queryRawUnsafe<Array<{ b: string; n: bigint }>>(
+      `SELECT ${b} AS b, COUNT(*) AS n FROM mkt_anuncio WHERE created_at >= ${desde} GROUP BY b`,
+    ),
+    prisma.$queryRawUnsafe<Array<{ b: string; n: bigint }>>(
+      `SELECT ${b} AS b, COUNT(*) AS n FROM mkt_empresa WHERE created_at >= ${desde} GROUP BY b`,
+    ),
+  ]);
+
+  const base = new Map(
+    bucketsEsperados(gran).map((r) => [
+      r,
+      { rotulo: r, visitas: 0, views: 0, contatos: 0, anuncios: 0, lojas: 0 },
+    ]),
+  );
+  for (const v of visitas) {
+    const row = base.get(v.b);
+    if (row) row.visitas = Number(v.n);
+  }
+  for (const l of leads) {
+    const row = base.get(l.b);
+    if (row) {
+      if (l.tipo === "whatsapp") row.contatos = Number(l.n);
+      else row.views += Number(l.n);
+    }
+  }
+  for (const a of anuncios) {
+    const row = base.get(a.b);
+    if (row) row.anuncios = Number(a.n);
+  }
+  for (const e of lojas) {
+    const row = base.get(e.b);
+    if (row) row.lojas = Number(e.n);
+  }
+
+  const serie = [...base.values()];
+  const soma = (k: "visitas" | "views" | "contatos" | "anuncios" | "lojas") =>
+    serie.reduce((s, r) => s + r[k], 0);
+  return {
+    gran,
+    serie,
+    totais: {
+      visitas: soma("visitas"),
+      views: soma("views"),
+      contatos: soma("contatos"),
+      anuncios: soma("anuncios"),
+      lojas: soma("lojas"),
+    },
+  };
+}
+
 // ---- Anúncios ----
 export async function listarAnunciosAdmin(filtro: { status?: string | null; q?: string | null }) {
   const where: any = {};

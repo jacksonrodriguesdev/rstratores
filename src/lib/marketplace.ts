@@ -464,6 +464,17 @@ export const admStatsMktFn = createServerFn({ method: "GET" }).handler(async () 
   return statsMarketplace();
 });
 
+export const admCrescimentoFn = createServerFn({ method: "GET" })
+  .validator((d: { gran?: string } = {}) => ({
+    gran: (["dia", "semana", "mes"].includes(String(d.gran)) ? d.gran : "dia") as
+      "dia" | "semana" | "mes",
+  }))
+  .handler(async ({ data }) => {
+    await exigirAdmin();
+    const { crescimentoMarketplace } = await import("./marketplace-admin.server");
+    return crescimentoMarketplace(data.gran);
+  });
+
 export const admListarAnunciosFn = createServerFn({ method: "GET" })
   .validator((d: { status?: string | null; q?: string | null } = {}) => ({
     status: d.status ?? null,
