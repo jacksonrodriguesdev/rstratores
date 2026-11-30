@@ -795,6 +795,33 @@ export async function notificarAlertas(anuncioId: number) {
   }
 }
 
+// ===== SEO: contagens por tipo e por departamento (páginas /maquinas) =====
+const ATIVO_EMPRESA_ATIVA = { status: "ACTIVO", empresa: { is: { ativa: true } } } as const;
+
+export async function conteoPorTipo(): Promise<Record<string, number>> {
+  const rows = await prisma.mkt_anuncio.groupBy({
+    by: ["tipo"],
+    where: ATIVO_EMPRESA_ATIVA,
+    _count: true,
+  });
+  const map: Record<string, number> = {};
+  for (const r of rows) map[r.tipo] = r._count;
+  return map;
+}
+
+export async function conteoPorDepartamento(tipo?: string | null): Promise<Record<string, number>> {
+  const where: any = { ...ATIVO_EMPRESA_ATIVA, departamento: { not: null } };
+  if (tipo) where.tipo = tipo;
+  const rows = await prisma.mkt_anuncio.groupBy({
+    by: ["departamento"],
+    where,
+    _count: true,
+  });
+  const map: Record<string, number> = {};
+  for (const r of rows) if (r.departamento) map[r.departamento] = r._count;
+  return map;
+}
+
 // Facetas pra montar os filtros (marcas e tipos com anúncios ativos).
 export async function facetasAnuncios() {
   const marcas = await prisma.mkt_anuncio.groupBy({

@@ -94,6 +94,8 @@ import { Route as GuiasSlugRouteImport } from './routes/guias.$slug'
 import { Route as IgSplatRouteImport } from './routes/ig.$'
 import { Route as MHandleRouteImport } from './routes/m.$handle'
 import { Route as MaquinaIdRouteImport } from './routes/maquina.$id'
+import { Route as MaquinasIndexRouteImport } from './routes/maquinas.index'
+import { Route as MaquinasTipoRouteImport } from './routes/maquinas.$tipo'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as MarketplaceTerminosRouteImport } from './routes/marketplace.terminos'
 import { Route as PagarCodigoRouteImport } from './routes/pagar.$codigo'
@@ -152,6 +154,7 @@ import { Route as EmpresasDocumentoCodigoRouteImport } from './routes/empresas.d
 import { Route as EmpresasProformaCodigoRouteImport } from './routes/empresas.proforma.$codigo'
 import { Route as ExportacionMaquinaCiudadRouteImport } from './routes/exportacion.$maquina_.$ciudad'
 import { Route as ExportacionRepuestosTipoRouteImport } from './routes/exportacion.repuestos.$tipo'
+import { Route as MaquinasTipoCiudadRouteImport } from './routes/maquinas.$tipo_.$ciudad'
 import { Route as RepuestosSlugSubRouteImport } from './routes/repuestos.$slug_.$sub'
 import { Route as ApiAdminAduanaArquivoRouteImport } from './routes/api/admin/aduana.arquivo'
 import { Route as ApiAdminBannersIdRouteImport } from './routes/api/admin/banners.$id'
@@ -610,6 +613,16 @@ const MaquinaIdRoute = MaquinaIdRouteImport.update({
   path: '/maquina/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MaquinasIndexRoute = MaquinasIndexRouteImport.update({
+  id: '/maquinas/',
+  path: '/maquinas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaquinasTipoRoute = MaquinasTipoRouteImport.update({
+  id: '/maquinas/$tipo',
+  path: '/maquinas/$tipo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
   id: '/marketplace/',
   path: '/marketplace/',
@@ -905,6 +918,11 @@ const ExportacionRepuestosTipoRoute =
     path: '/exportacion/repuestos/$tipo',
     getParentRoute: () => rootRouteImport,
   } as any)
+const MaquinasTipoCiudadRoute = MaquinasTipoCiudadRouteImport.update({
+  id: '/maquinas/$tipo_/$ciudad',
+  path: '/maquinas/$tipo/$ciudad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RepuestosSlugSubRoute = RepuestosSlugSubRouteImport.update({
   id: '/repuestos/$slug_/$sub',
   path: '/repuestos/$slug/$sub',
@@ -1154,6 +1172,7 @@ export interface FileRoutesByFullPath {
   '/ig/$': typeof IgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
+  '/maquinas/$tipo': typeof MaquinasTipoRoute
   '/marketplace/terminos': typeof MarketplaceTerminosRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
@@ -1171,6 +1190,7 @@ export interface FileRoutesByFullPath {
   '/empresas/': typeof EmpresasIndexRoute
   '/exportacion/': typeof ExportacionIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/maquinas/': typeof MaquinasIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/panel/': typeof PanelIndexRoute
   '/repuestos-agricolas/': typeof RepuestosAgricolasIndexRoute
@@ -1215,6 +1235,7 @@ export interface FileRoutesByFullPath {
   '/empresas/proforma/$codigo': typeof EmpresasProformaCodigoRoute
   '/exportacion/$maquina/$ciudad': typeof ExportacionMaquinaCiudadRoute
   '/exportacion/repuestos/$tipo': typeof ExportacionRepuestosTipoRoute
+  '/maquinas/$tipo/$ciudad': typeof MaquinasTipoCiudadRoute
   '/repuestos/$slug/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes/': typeof AdminAutomacoesIndexRoute
   '/admin/emails/': typeof AdminEmailsIndexRoute
@@ -1329,6 +1350,7 @@ export interface FileRoutesByTo {
   '/ig/$': typeof IgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
+  '/maquinas/$tipo': typeof MaquinasTipoRoute
   '/marketplace/terminos': typeof MarketplaceTerminosRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
@@ -1346,6 +1368,7 @@ export interface FileRoutesByTo {
   '/empresas': typeof EmpresasIndexRoute
   '/exportacion': typeof ExportacionIndexRoute
   '/guias': typeof GuiasIndexRoute
+  '/maquinas': typeof MaquinasIndexRoute
   '/marketplace': typeof MarketplaceIndexRoute
   '/panel': typeof PanelIndexRoute
   '/repuestos-agricolas': typeof RepuestosAgricolasIndexRoute
@@ -1390,6 +1413,7 @@ export interface FileRoutesByTo {
   '/empresas/proforma/$codigo': typeof EmpresasProformaCodigoRoute
   '/exportacion/$maquina/$ciudad': typeof ExportacionMaquinaCiudadRoute
   '/exportacion/repuestos/$tipo': typeof ExportacionRepuestosTipoRoute
+  '/maquinas/$tipo/$ciudad': typeof MaquinasTipoCiudadRoute
   '/repuestos/$slug/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes': typeof AdminAutomacoesIndexRoute
   '/admin/emails': typeof AdminEmailsIndexRoute
@@ -1507,6 +1531,7 @@ export interface FileRoutesById {
   '/ig/$': typeof IgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
+  '/maquinas/$tipo': typeof MaquinasTipoRoute
   '/marketplace/terminos': typeof MarketplaceTerminosRoute
   '/pagar/$codigo': typeof PagarCodigoRoute
   '/panel/anuncio': typeof PanelAnuncioRoute
@@ -1524,6 +1549,7 @@ export interface FileRoutesById {
   '/empresas/': typeof EmpresasIndexRoute
   '/exportacion/': typeof ExportacionIndexRoute
   '/guias/': typeof GuiasIndexRoute
+  '/maquinas/': typeof MaquinasIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/panel/': typeof PanelIndexRoute
   '/repuestos-agricolas/': typeof RepuestosAgricolasIndexRoute
@@ -1568,6 +1594,7 @@ export interface FileRoutesById {
   '/empresas/proforma/$codigo': typeof EmpresasProformaCodigoRoute
   '/exportacion/$maquina_/$ciudad': typeof ExportacionMaquinaCiudadRoute
   '/exportacion/repuestos/$tipo': typeof ExportacionRepuestosTipoRoute
+  '/maquinas/$tipo_/$ciudad': typeof MaquinasTipoCiudadRoute
   '/repuestos/$slug_/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes/': typeof AdminAutomacoesIndexRoute
   '/admin/emails/': typeof AdminEmailsIndexRoute
@@ -1686,6 +1713,7 @@ export interface FileRouteTypes {
     | '/ig/$'
     | '/m/$handle'
     | '/maquina/$id'
+    | '/maquinas/$tipo'
     | '/marketplace/terminos'
     | '/pagar/$codigo'
     | '/panel/anuncio'
@@ -1703,6 +1731,7 @@ export interface FileRouteTypes {
     | '/empresas/'
     | '/exportacion/'
     | '/guias/'
+    | '/maquinas/'
     | '/marketplace/'
     | '/panel/'
     | '/repuestos-agricolas/'
@@ -1747,6 +1776,7 @@ export interface FileRouteTypes {
     | '/empresas/proforma/$codigo'
     | '/exportacion/$maquina/$ciudad'
     | '/exportacion/repuestos/$tipo'
+    | '/maquinas/$tipo/$ciudad'
     | '/repuestos/$slug/$sub'
     | '/admin/automacoes/'
     | '/admin/emails/'
@@ -1861,6 +1891,7 @@ export interface FileRouteTypes {
     | '/ig/$'
     | '/m/$handle'
     | '/maquina/$id'
+    | '/maquinas/$tipo'
     | '/marketplace/terminos'
     | '/pagar/$codigo'
     | '/panel/anuncio'
@@ -1878,6 +1909,7 @@ export interface FileRouteTypes {
     | '/empresas'
     | '/exportacion'
     | '/guias'
+    | '/maquinas'
     | '/marketplace'
     | '/panel'
     | '/repuestos-agricolas'
@@ -1922,6 +1954,7 @@ export interface FileRouteTypes {
     | '/empresas/proforma/$codigo'
     | '/exportacion/$maquina/$ciudad'
     | '/exportacion/repuestos/$tipo'
+    | '/maquinas/$tipo/$ciudad'
     | '/repuestos/$slug/$sub'
     | '/admin/automacoes'
     | '/admin/emails'
@@ -2038,6 +2071,7 @@ export interface FileRouteTypes {
     | '/ig/$'
     | '/m/$handle'
     | '/maquina/$id'
+    | '/maquinas/$tipo'
     | '/marketplace/terminos'
     | '/pagar/$codigo'
     | '/panel/anuncio'
@@ -2055,6 +2089,7 @@ export interface FileRouteTypes {
     | '/empresas/'
     | '/exportacion/'
     | '/guias/'
+    | '/maquinas/'
     | '/marketplace/'
     | '/panel/'
     | '/repuestos-agricolas/'
@@ -2099,6 +2134,7 @@ export interface FileRouteTypes {
     | '/empresas/proforma/$codigo'
     | '/exportacion/$maquina_/$ciudad'
     | '/exportacion/repuestos/$tipo'
+    | '/maquinas/$tipo_/$ciudad'
     | '/repuestos/$slug_/$sub'
     | '/admin/automacoes/'
     | '/admin/emails/'
@@ -2170,6 +2206,7 @@ export interface RootRouteChildren {
   IgSplatRoute: typeof IgSplatRoute
   MHandleRoute: typeof MHandleRoute
   MaquinaIdRoute: typeof MaquinaIdRoute
+  MaquinasTipoRoute: typeof MaquinasTipoRoute
   MarketplaceTerminosRoute: typeof MarketplaceTerminosRoute
   PagarCodigoRoute: typeof PagarCodigoRoute
   PanelAnuncioRoute: typeof PanelAnuncioRoute
@@ -2185,6 +2222,7 @@ export interface RootRouteChildren {
   EmpresasIndexRoute: typeof EmpresasIndexRoute
   ExportacionIndexRoute: typeof ExportacionIndexRoute
   GuiasIndexRoute: typeof GuiasIndexRoute
+  MaquinasIndexRoute: typeof MaquinasIndexRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   PanelIndexRoute: typeof PanelIndexRoute
   RepuestosAgricolasIndexRoute: typeof RepuestosAgricolasIndexRoute
@@ -2221,6 +2259,7 @@ export interface RootRouteChildren {
   EmpresasProformaCodigoRoute: typeof EmpresasProformaCodigoRoute
   ExportacionMaquinaCiudadRoute: typeof ExportacionMaquinaCiudadRoute
   ExportacionRepuestosTipoRoute: typeof ExportacionRepuestosTipoRoute
+  MaquinasTipoCiudadRoute: typeof MaquinasTipoCiudadRoute
   RepuestosSlugSubRoute: typeof RepuestosSlugSubRoute
   ApiAdminAduanaArquivoRoute: typeof ApiAdminAduanaArquivoRoute
   ApiAdminCatalogosUploadRoute: typeof ApiAdminCatalogosUploadRoute
@@ -2841,6 +2880,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MaquinaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/maquinas/': {
+      id: '/maquinas/'
+      path: '/maquinas'
+      fullPath: '/maquinas/'
+      preLoaderRoute: typeof MaquinasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maquinas/$tipo': {
+      id: '/maquinas/$tipo'
+      path: '/maquinas/$tipo'
+      fullPath: '/maquinas/$tipo'
+      preLoaderRoute: typeof MaquinasTipoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/marketplace/': {
       id: '/marketplace/'
       path: '/marketplace'
@@ -3245,6 +3298,13 @@ declare module '@tanstack/react-router' {
       path: '/exportacion/repuestos/$tipo'
       fullPath: '/exportacion/repuestos/$tipo'
       preLoaderRoute: typeof ExportacionRepuestosTipoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maquinas/$tipo_/$ciudad': {
+      id: '/maquinas/$tipo_/$ciudad'
+      path: '/maquinas/$tipo/$ciudad'
+      fullPath: '/maquinas/$tipo/$ciudad'
+      preLoaderRoute: typeof MaquinasTipoCiudadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos/$slug_/$sub': {
@@ -3724,6 +3784,7 @@ const rootRouteChildren: RootRouteChildren = {
   IgSplatRoute: IgSplatRoute,
   MHandleRoute: MHandleRoute,
   MaquinaIdRoute: MaquinaIdRoute,
+  MaquinasTipoRoute: MaquinasTipoRoute,
   MarketplaceTerminosRoute: MarketplaceTerminosRoute,
   PagarCodigoRoute: PagarCodigoRoute,
   PanelAnuncioRoute: PanelAnuncioRoute,
@@ -3739,6 +3800,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmpresasIndexRoute: EmpresasIndexRoute,
   ExportacionIndexRoute: ExportacionIndexRoute,
   GuiasIndexRoute: GuiasIndexRoute,
+  MaquinasIndexRoute: MaquinasIndexRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   PanelIndexRoute: PanelIndexRoute,
   RepuestosAgricolasIndexRoute: RepuestosAgricolasIndexRoute,
@@ -3775,6 +3837,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmpresasProformaCodigoRoute: EmpresasProformaCodigoRoute,
   ExportacionMaquinaCiudadRoute: ExportacionMaquinaCiudadRoute,
   ExportacionRepuestosTipoRoute: ExportacionRepuestosTipoRoute,
+  MaquinasTipoCiudadRoute: MaquinasTipoCiudadRoute,
   RepuestosSlugSubRoute: RepuestosSlugSubRoute,
   ApiAdminAduanaArquivoRoute: ApiAdminAduanaArquivoRoute,
   ApiAdminCatalogosUploadRoute: ApiAdminCatalogosUploadRoute,

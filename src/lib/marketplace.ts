@@ -120,6 +120,19 @@ export const facetasFn = createServerFn({ method: "GET" }).handler(async () => {
   return facetasAnuncios();
 });
 
+// SEO: contagem de máquinas por tipo e por departamento (páginas /maquinas).
+export const conteoTiposFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { conteoPorTipo } = await import("./marketplace.server");
+  return conteoPorTipo();
+});
+
+export const conteoDeptosFn = createServerFn({ method: "GET" })
+  .validator((d: { tipo?: string | null } = {}) => ({ tipo: d.tipo ?? null }))
+  .handler(async ({ data }) => {
+    const { conteoPorDepartamento } = await import("./marketplace.server");
+    return conteoPorDepartamento(data.tipo);
+  });
+
 // ===== Favoritos (coração) =====
 export const alternarFavoritoFn = createServerFn({ method: "POST" })
   .validator((d: { anuncioId: number }) => ({ anuncioId: Number(d.anuncioId) }))

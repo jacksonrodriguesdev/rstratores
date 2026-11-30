@@ -161,6 +161,67 @@ export async function sitemapParte(arquivo: string): Promise<string | null> {
         }
         return linhas;
       })()),
+      // Marketplace de máquinas: hub, tipo, tipo×departamento, anúncios e lojas (espanhol)
+      ...(await (async () => {
+        const { conteoPorTipo, conteoPorDepartamento } = await import("./marketplace.server");
+        const { TIPOS_SEO, DEPTOS_SEO } = await import("./seo-maquinas");
+        const { prisma } = await import("./prisma");
+        const linhas: string[] = [
+          urlUnica("/maquinas", "es", "<changefreq>daily</changefreq><priority>0.8</priority>"),
+        ];
+        const porTipo = await conteoPorTipo();
+        for (const t of TIPOS_SEO) {
+          if (!(porTipo[t.id] > 0)) continue;
+          linhas.push(
+            urlUnica(
+              `/maquinas/${t.slug}`,
+              "es",
+              "<changefreq>daily</changefreq><priority>0.7</priority>",
+            ),
+          );
+          const porDep = await conteoPorDepartamento(t.id);
+          for (const d of DEPTOS_SEO)
+            if (porDep[d.nome] > 0)
+              linhas.push(
+                urlUnica(
+                  `/maquinas/${t.slug}/${d.slug}`,
+                  "es",
+                  "<changefreq>weekly</changefreq><priority>0.6</priority>",
+                ),
+              );
+        }
+        const anuncios = await prisma.mkt_anuncio
+          .findMany({
+            where: { status: "ACTIVO", empresa: { is: { ativa: true } } },
+            select: { id: true, updated_at: true },
+            take: 5000,
+          })
+          .catch(() => []);
+        for (const a of anuncios)
+          linhas.push(
+            urlUnica(
+              `/maquina/${a.id}`,
+              "es",
+              `<lastmod>${a.updated_at.toISOString().slice(0, 10)}</lastmod><priority>0.6</priority>`,
+            ),
+          );
+        const lojas = await prisma.mkt_empresa
+          .findMany({
+            where: { ativa: true },
+            select: { handle: true, updated_at: true },
+            take: 2000,
+          })
+          .catch(() => []);
+        for (const l of lojas)
+          linhas.push(
+            urlUnica(
+              `/m/${l.handle}`,
+              "es",
+              `<lastmod>${l.updated_at.toISOString().slice(0, 10)}</lastmod><priority>0.5</priority>`,
+            ),
+          );
+        return linhas;
+      })()),
       url(`/catalogos`, "<changefreq>weekly</changefreq><priority>0.7</priority>"),
       ...(await catalogosPublicos()).map((c) =>
         url(c.caminho, `<lastmod>${c.data}</lastmod><priority>0.7</priority>`),

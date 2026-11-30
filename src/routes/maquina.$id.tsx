@@ -23,6 +23,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
 import { getAnuncioFn, registrarLeadFn, tipoLabel, reportarAnuncioFn } from "@/lib/marketplace";
 import { SITE_URL } from "@/lib/site";
+import { TIPOS_SEO, slugify } from "@/lib/seo-maquinas";
 
 const urlFoto = (p: string | null) =>
   !p ? null : p.startsWith("http") || p.startsWith("/") ? p : `/uploads/${p}`;
@@ -145,13 +146,37 @@ function Pagina() {
     <div className="min-h-screen bg-slate-100">
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-5">
-        <Link
-          to="/marketplace"
-          className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline"
-        >
-          <ChevronLeft className="h-4 w-4" />{" "}
-          {es ? "Volver al marketplace" : "Voltar ao marketplace"}
-        </Link>
+        {/* Breadcrumbs */}
+        <nav className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
+          <Link to="/maquinas" className="hover:underline">
+            Marketplace
+          </Link>
+          {(() => {
+            const ts = TIPOS_SEO.find((t) => t.id === a.tipo);
+            return ts ? (
+              <>
+                <ChevronRight className="h-3 w-3" />
+                <Link to="/maquinas/$tipo" params={{ tipo: ts.slug }} className="hover:underline">
+                  {tipoLabel(a.tipo, es ? "es" : "pt")}
+                </Link>
+                {a.departamento && (
+                  <>
+                    <ChevronRight className="h-3 w-3" />
+                    <Link
+                      to="/maquinas/$tipo/$ciudad"
+                      params={{ tipo: ts.slug, ciudad: slugify(a.departamento) }}
+                      className="hover:underline"
+                    >
+                      {a.departamento}
+                    </Link>
+                  </>
+                )}
+              </>
+            ) : null;
+          })()}
+          <ChevronRight className="h-3 w-3" />
+          <span className="max-w-[45%] truncate text-slate-700">{a.titulo}</span>
+        </nav>
 
         <div className="mt-3 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
           {/* Coluna principal */}
