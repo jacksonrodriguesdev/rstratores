@@ -170,7 +170,7 @@ export function SiteHeader() {
           "fixed inset-x-0 top-0 z-50 w-full text-white pt-safe transition-shadow duration-300",
           black
             ? "bg-gradient-to-r from-black via-zinc-950 to-zinc-900"
-            : "bg-gradient-to-r from-emerald-950 via-[#0b4a2b] to-primary",
+            : "bg-gradient-to-br from-[#05150d] via-emerald-950 to-[#0a3a24]",
           scrolled && "shadow-xl shadow-black/25",
         )}
       >
@@ -182,7 +182,7 @@ export function SiteHeader() {
           <div
             className={cn(
               "absolute -top-24 left-1/3 h-48 w-96 max-w-[60vw] rounded-full blur-3xl",
-              black ? "bg-[#f2c94c]/15" : "bg-emerald-400/20",
+              black ? "bg-[#f2c94c]/15" : "bg-emerald-500/12",
             )}
           />
         </div>
@@ -477,7 +477,7 @@ export function SiteHeader() {
           </div>
 
           {/* Desktop */}
-          <div className="border-t border-white/10 bg-black/15">
+          <div className="border-t border-white/[0.08] bg-[#04120b]/60 backdrop-blur-sm">
             <div className="mx-auto hidden h-11 max-w-7xl items-center gap-1 whitespace-nowrap px-4 text-sm font-medium md:flex">
               <DropdownMenu>
                 <DropdownMenuTrigger className="flex h-8 cursor-pointer items-center gap-2 rounded-lg bg-accent px-3 font-semibold text-zinc-900 shadow outline-none transition hover:brightness-95">
