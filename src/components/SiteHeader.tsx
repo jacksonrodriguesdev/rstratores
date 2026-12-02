@@ -22,6 +22,7 @@ import {
   Bell,
   BookOpen,
   UserCircle,
+  Wheat,
 } from "lucide-react";
 import { whatsappContactUrl, PHONE_DISPLAY } from "@/lib/whatsapp";
 import {
@@ -43,8 +44,16 @@ import { SinoNotificacoes } from "@/components/SinoNotificacoes";
 import { abrirFotoPieza } from "@/components/FotoPieza";
 import { useCart } from "@/components/CartContext";
 import { useScrollDirection } from "@/hooks/use-scroll-direction";
-import { MONTADORAS, INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/navegacao";
-import { useCategoriasLoja } from "@/hooks/use-categorias-loja";
+import {
+  MONTADORAS,
+  MONTADORAS_CAMINHAO,
+  SUBCATEGORIAS_COLHEITADEIRA,
+  COLHEITADEIRA_PAI,
+  INSTAGRAM_URL,
+  FACEBOOK_URL,
+} from "@/lib/navegacao";
+import { useCategoriasLoja, categoriaRotulo } from "@/hooks/use-categorias-loja";
+import { caminhoesAtivaFn } from "@/lib/caminhoes";
 import { cn } from "@/lib/utils";
 
 // Avisos da faixa superior (trocam sozinhos)
@@ -141,6 +150,7 @@ export function SiteHeader() {
     queryKey: ["auth_session"],
     queryFn: () => getSessionFn(),
   });
+  const { data: cam } = useQuery({ queryKey: ["cam-ativa"], queryFn: () => caminhoesAtivaFn() });
 
   const { items, setIsCartOpen } = useCart();
   const cartItemCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -523,6 +533,77 @@ export function SiteHeader() {
                   </div>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              {/* Colheitadeiras: peças da colheitadeira por subcategoria */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 font-medium text-white/90 outline-none transition hover:bg-white/10">
+                  <Wheat className="h-4 w-4 text-emerald-300" />
+                  {t("Cosechadoras", "Colheitadeiras")}
+                  <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-[440px] p-3">
+                  <DropdownMenuLabel>
+                    {t("Repuestos de cosechadora", "Peças de colheitadeira")}
+                  </DropdownMenuLabel>
+                  <div className="grid grid-cols-2 gap-0.5">
+                    {SUBCATEGORIAS_COLHEITADEIRA.map((c) => (
+                      <DropdownMenuItem
+                        key={c}
+                        asChild
+                        className="cursor-pointer gap-2 py-1.5 text-[13px]"
+                      >
+                        <Link to="/loja" search={{ linha: "AGRICOLA", categoria: c } as never}>
+                          <Wheat className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+                          <span className="truncate">{categoriaRotulo(c, idioma)}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild className="cursor-pointer font-semibold text-primary">
+                    <Link
+                      to="/loja"
+                      search={{ linha: "AGRICOLA", categoria: COLHEITADEIRA_PAI } as never}
+                    >
+                      {t("Ver todas las cosechadoras", "Ver todas as colheitadeiras")}
+                      <ArrowRight className="ml-1 h-4 w-4" />
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* Caminhões: peças de caminhão por marca (linha CAMINHOES) */}
+              {cam?.ativa && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 font-medium text-white/90 outline-none transition hover:bg-white/10">
+                    <Truck className="h-4 w-4 text-emerald-300" />
+                    {t("Camiones", "Caminhões")}
+                    <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-64 p-3">
+                    <DropdownMenuLabel>
+                      {t("Repuestos de camión por marca", "Peças de caminhão por marca")}
+                    </DropdownMenuLabel>
+                    {MONTADORAS_CAMINHAO.map((m) => (
+                      <DropdownMenuItem key={m} asChild className="cursor-pointer gap-2 py-1.5">
+                        <Link to="/loja" search={{ linha: "CAMINHOES", marca: m } as never}>
+                          <Truck className="h-4 w-4 text-primary" /> {m.replace(" // ", "/")}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild className="cursor-pointer font-semibold text-primary">
+                      <Link to="/loja" search={{ linha: "CAMINHOES" } as never}>
+                        {t("Ver todos los repuestos de camión", "Ver todas as peças de caminhão")}
+                        <ArrowRight className="ml-1 h-4 w-4" />
+                      </Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+
+              {/* Separador entre o catálogo de peças e o marketplace */}
+              <div aria-hidden className="mx-1.5 h-5 w-px bg-white/15" />
 
               {/* Marketplace: vitrine de máquinas (ao lado de Categorías) */}
               <Link

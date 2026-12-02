@@ -41,6 +41,35 @@ export const MONTADORAS = [
   "Agrale",
 ];
 
+// Marcas da linha de caminhões (campo `marca`, linha CAMINHOES).
+export const MONTADORAS_CAMINHAO = [
+  "MERCEDES-BENZ",
+  "SCANIA",
+  "VOLVO",
+  "VOLKSWAGEN // MAN",
+  "IVECO",
+  "FORD",
+  "DAF",
+];
+
+// Subcategorias da categoria "Colheitadeiras" (filhas de id 130, linha AGRICOLA).
+// Nomes iguais ao campo `categoria` — o filtro da loja traduz para o espanhol.
+export const COLHEITADEIRA_PAI = "Colheitadeiras";
+export const SUBCATEGORIAS_COLHEITADEIRA = [
+  "Peças Caldeiraria",
+  "Peças Usinadas",
+  "Fundidos",
+  "Peças Soldadas",
+  "Peneiras",
+  "Concavos",
+  "Tabuleiros e Vedadores da Plataforma",
+  "Engrenagens Usinadas",
+  "Estamparia",
+  "Peças Peneiras",
+  "Facas do Picador Estampada",
+  "Barras",
+];
+
 // Redes sociais: preencha com os endereços reais. Ícones e botões só aparecem quando preenchidos.
 export const INSTAGRAM_URL = "https://www.instagram.com/rsagroparts/";
 export const INSTAGRAM_USUARIO = "@rsagroparts";
