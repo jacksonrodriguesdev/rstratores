@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { Plus, Check } from "lucide-react";
 import { ProductImage } from "@/components/ProductImage";
@@ -11,21 +12,72 @@ import { nomeProduto, nomePeca } from "@/lib/pecas-es";
 import { useT } from "@/lib/idioma";
 import { cn } from "@/lib/utils";
 
-// Fita cruzada (duas tiras finas em X) na parte de baixo da foto durante a campanha.
-// Preta com texto amarelo, fina, só na metade de baixo — não cobre o produto. Só desenho.
-export function FitaCruzada({ texto }: { texto: string }) {
-  const frase = Array(6).fill(texto).join("  ·  ");
+// Uma tira estilo "fita de advertência" (caution tape): blocos alternados amarelo/preto com o
+// texto, e um brilho por cima para dar o efeito 3D de fita. Só desenho.
+function TiraFita({
+  texto,
+  blocos = 14,
+  className,
+  style,
+}: {
+  texto: string;
+  blocos?: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[40%] overflow-hidden">
-      {[-45, 45].map((deg) => (
-        <div
-          key={deg}
-          className="absolute left-1/2 top-1/2 w-[160%] whitespace-nowrap bg-black/90 py-[1.5px] text-center text-[7px] font-black uppercase tracking-wider text-[#f2c94c] shadow-[0_1px_3px_rgba(0,0,0,0.35)] md:text-[8px]"
-          style={{ transform: `translate(-50%, -50%) rotate(${deg}deg)` }}
+    <div
+      className={cn(
+        "relative flex overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-1 ring-black/40",
+        className,
+      )}
+      style={style}
+    >
+      {Array.from({ length: blocos }).map((_, i) => (
+        <span
+          key={i}
+          className={cn(
+            "whitespace-nowrap px-2 font-black uppercase tracking-wider",
+            i % 2 ? "bg-black text-white" : "bg-[#f2c94c] text-black",
+          )}
         >
-          {frase}
-        </div>
+          {texto}
+        </span>
       ))}
+      {/* brilho da fita (claro em cima, escuro embaixo) */}
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/35 via-white/0 to-black/30" />
+    </div>
+  );
+}
+
+// Fita de advertência horizontal, com leve curvatura (efeito 3D), presa na borda de baixo do card.
+export function FitaCruzada({ texto }: { texto: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-1 z-10 flex justify-center [perspective:340px]">
+      <TiraFita
+        texto={texto}
+        blocos={16}
+        className="w-[116%] py-[2px] text-[7px] md:text-[8px]"
+        style={{ transform: "rotateX(24deg)", transformOrigin: "bottom center" }}
+      />
+    </div>
+  );
+}
+
+// Tarja de fita no hero da campanha: duas fitas cruzando ao fundo (uma inclinada para cada lado).
+export function FitaHero({ texto }: { texto: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      <TiraFita
+        texto={texto}
+        blocos={20}
+        className="absolute -left-[10%] top-6 w-[120%] -rotate-3 py-1 text-[11px] opacity-95 md:top-8 md:text-base"
+      />
+      <TiraFita
+        texto={texto}
+        blocos={20}
+        className="absolute -left-[10%] bottom-6 w-[120%] rotate-3 py-1 text-[11px] opacity-95 md:bottom-8 md:text-base"
+      />
     </div>
   );
 }

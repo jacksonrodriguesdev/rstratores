@@ -7,7 +7,7 @@ import { ArrowRight, Flame, Zap } from "lucide-react";
 import type { CampanhaPublica } from "@/lib/campanha-comum";
 import { useT } from "@/lib/idioma";
 import { cn } from "@/lib/utils";
-import { CardLoja } from "@/components/CardPeca";
+import { CardLoja, FitaHero } from "@/components/CardPeca";
 import type { Product } from "@/lib/products";
 
 export function useCampanha(): CampanhaPublica | null {
@@ -136,7 +136,8 @@ export function HeroCampanha({ c, h1 = false }: { c: CampanhaPublica; h1?: boole
         <div className="absolute -bottom-40 right-0 h-[28rem] w-[28rem] rounded-full bg-red-600/20 blur-3xl" />
         <div className="absolute inset-0 opacity-[0.06] [background-image:repeating-linear-gradient(-45deg,#fff_0_2px,transparent_2px_26px)]" />
       </div>
-      <div className="relative mx-auto max-w-7xl px-4 py-10 text-center md:py-16">
+      <FitaHero texto={t("30% OFF EN AGRO", "30% OFF NA AGRO")} />
+      <div className="relative z-20 mx-auto max-w-7xl px-4 py-10 text-center md:py-16">
         <p className="inline-flex items-center gap-2 rounded-full border border-[#f2c94c]/40 px-4 py-1 text-xs font-black uppercase tracking-[0.3em] text-[#f2c94c]">
           {pre ? t("Pre Black Friday", "Pré Black Friday") : t("Ya empezó", "Já começou")}
         </p>
