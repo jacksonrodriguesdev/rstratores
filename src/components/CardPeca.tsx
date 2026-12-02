@@ -4,11 +4,30 @@ import { ProductImage } from "@/components/ProductImage";
 import { QuoteButton } from "@/components/QuoteButton";
 import { PrecoTag, SeloOferta } from "@/components/PrecoTag";
 import { useCart } from "@/components/CartContext";
+import { useCampanha } from "@/components/campanha/Campanha";
 import { Card } from "@/components/ui/card";
 import { codigoExibicao, marcaExibicao, type Product } from "@/lib/products";
 import { nomeProduto, nomePeca } from "@/lib/pecas-es";
 import { useT } from "@/lib/idioma";
 import { cn } from "@/lib/utils";
+
+// Fita cruzada (duas tiras finas em X) sobre a foto durante a campanha. Só desenho, não clica.
+function FitaCruzada({ texto }: { texto: string }) {
+  const frase = Array(6).fill(texto).join("  ·  ");
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      {[-45, 45].map((deg) => (
+        <div
+          key={deg}
+          className="absolute left-1/2 top-1/2 w-[220%] whitespace-nowrap bg-[#f2c94c]/95 py-[3px] text-center text-[8px] font-black uppercase tracking-wider text-black shadow-[0_1px_4px_rgba(0,0,0,0.25)] md:text-[9px]"
+          style={{ transform: `translate(-50%, -50%) rotate(${deg}deg)` }}
+        >
+          {frase}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 // Cartão de peça da loja e das páginas /repuestos: foto, código, marca, preço e botão de cotação.
 // prioridade: as primeiras peças da lista (aparecem sem rolar) baixam a foto na frente
@@ -16,6 +35,7 @@ export function CardLoja({ p, prioridade }: { p: Product; prioridade?: boolean }
   const { items, addItem } = useCart();
   const naCotacao = items.some((i) => i.sku === p.sku);
   const { t, idioma } = useT();
+  const campanha = useCampanha();
   const nome = nomePeca(p, idioma);
   const marca = marcaExibicao(p);
 
@@ -34,6 +54,9 @@ export function CardLoja({ p, prioridade }: { p: Product; prioridade?: boolean }
           className="object-contain mix-blend-multiply drop-shadow-sm transition-transform duration-700 ease-out group-hover:scale-105"
         />
         <SeloOferta p={p} className="absolute left-2 top-2" />
+        {campanha?.fase === "BLACK" && (
+          <FitaCruzada texto={t("30% OFF EN AGRO", "30% OFF NA AGRO")} />
+        )}
       </Link>
       {/* Agregar à cotação sem sair da lista */}
       <button
