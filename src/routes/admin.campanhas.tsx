@@ -149,6 +149,13 @@ function AbaCampanhas() {
         <div className="grid gap-3 md:grid-cols-2">
           {lista.map((c) => {
             const [rot, cls] = FASE_ROTULO[c.fase] ?? [c.fase, ""];
+            // A prévia (?ver_campanha) sempre renderiza a campanha ATIVA e no prazo.
+            // Por isso os botões só aparecem nela — e cada fase só se tiver regra pra ela.
+            const previewavel = c.ativa && new Date(c.fim).getTime() > Date.now();
+            const temPre =
+              new Date(c.pre_inicio).getTime() < new Date(c.inicio).getTime() &&
+              c.regras.some((r) => r.fase === "PRE" || r.fase === "AMBAS");
+            const temBlack = c.regras.some((r) => r.fase === "BLACK" || r.fase === "AMBAS");
             return (
               <Card key={c.id} className="p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -180,16 +187,21 @@ function AbaCampanhas() {
                   >
                     <Pencil className="h-3.5 w-3.5" /> Editar
                   </Button>
-                  <a href="/?ver_campanha=pre" target="_blank" rel="noreferrer">
-                    <Button size="sm" variant="ghost" className="gap-1">
-                      <Eye className="h-3.5 w-3.5" /> Ver pré
-                    </Button>
-                  </a>
-                  <a href="/black-friday?ver_campanha=black" target="_blank" rel="noreferrer">
-                    <Button size="sm" variant="ghost" className="gap-1">
-                      <Eye className="h-3.5 w-3.5" /> Ver Black
-                    </Button>
-                  </a>
+                  {previewavel && temPre && (
+                    <a href="/?ver_campanha=pre" target="_blank" rel="noreferrer">
+                      <Button size="sm" variant="ghost" className="gap-1">
+                        <Eye className="h-3.5 w-3.5" /> Ver pré
+                      </Button>
+                    </a>
+                  )}
+                  {previewavel && temBlack && (
+                    <a href="/black-friday?ver_campanha=black" target="_blank" rel="noreferrer">
+                      <Button size="sm" variant="ghost" className="gap-1">
+                        <Eye className="h-3.5 w-3.5" /> Ver{" "}
+                        {c.fase === "BLACK" ? "no ar" : "campanha"}
+                      </Button>
+                    </a>
+                  )}
                 </div>
               </Card>
             );

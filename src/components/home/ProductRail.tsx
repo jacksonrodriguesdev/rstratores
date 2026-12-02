@@ -9,6 +9,8 @@ import { nomeProduto, nomePeca } from "@/lib/pecas-es";
 import { useT } from "@/lib/idioma";
 import { cn } from "@/lib/utils";
 import { usePreco, PrecoVisual, SeloOferta } from "@/components/PrecoTag";
+import { FitaCruzada } from "@/components/CardPeca";
+import { useCampanha } from "@/components/campanha/Campanha";
 
 // Preço da peça (quando tem e está liberado no admin); senão, o convite para consultar
 function PrecoComFallback({ p }: { p: Product }) {
@@ -102,6 +104,7 @@ export function RailCard({ p }: { p: Product }) {
   const { items, addItem } = useCart();
   const noCarrinho = items.some((i) => i.sku === p.sku);
   const { t, idioma } = useT();
+  const campanha = useCampanha();
   const nome = nomePeca(p, idioma);
   const marca = marcaExibicao(p);
 
@@ -111,7 +114,7 @@ export function RailCard({ p }: { p: Product }) {
       params={{ sku: p.sku }}
       className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-zinc-100 bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]"
     >
-      <div className="relative aspect-square bg-white p-2">
+      <div className="relative aspect-square overflow-hidden bg-white p-2">
         <SeloOferta p={p} className="absolute left-1.5 top-1.5 z-10 px-1.5 py-0.5 text-[10px]" />
         <ProductImage
           src={p.imagem_principal}
@@ -119,6 +122,9 @@ export function RailCard({ p }: { p: Product }) {
           marca={marca}
           className="object-contain transition-transform duration-500 group-hover:scale-105"
         />
+        {campanha?.fase === "BLACK" && (
+          <FitaCruzada texto={t("30% OFF EN AGRO", "30% OFF NA AGRO")} />
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-1 border-t border-zinc-100 p-3">
         <span className="text-[11px] font-medium text-zinc-400">Cód. {codigoExibicao(p)}</span>

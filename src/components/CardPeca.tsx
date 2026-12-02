@@ -11,15 +11,16 @@ import { nomeProduto, nomePeca } from "@/lib/pecas-es";
 import { useT } from "@/lib/idioma";
 import { cn } from "@/lib/utils";
 
-// Fita cruzada (duas tiras finas em X) sobre a foto durante a campanha. Só desenho, não clica.
-function FitaCruzada({ texto }: { texto: string }) {
+// Fita cruzada (duas tiras finas em X) na parte de baixo da foto durante a campanha.
+// Preta com texto amarelo, fina, só na metade de baixo — não cobre o produto. Só desenho.
+export function FitaCruzada({ texto }: { texto: string }) {
   const frase = Array(6).fill(texto).join("  ·  ");
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[40%] overflow-hidden">
       {[-45, 45].map((deg) => (
         <div
           key={deg}
-          className="absolute left-1/2 top-1/2 w-[220%] whitespace-nowrap bg-[#f2c94c]/95 py-[3px] text-center text-[8px] font-black uppercase tracking-wider text-black shadow-[0_1px_4px_rgba(0,0,0,0.25)] md:text-[9px]"
+          className="absolute left-1/2 top-1/2 w-[160%] whitespace-nowrap bg-black/90 py-[1.5px] text-center text-[7px] font-black uppercase tracking-wider text-[#f2c94c] shadow-[0_1px_3px_rgba(0,0,0,0.35)] md:text-[8px]"
           style={{ transform: `translate(-50%, -50%) rotate(${deg}deg)` }}
         >
           {frase}
