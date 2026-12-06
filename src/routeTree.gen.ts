@@ -44,6 +44,7 @@ import { Route as AdminCategoriasRouteImport } from './routes/admin.categorias'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
 import { Route as AdminConstrutorRouteImport } from './routes/admin.construtor'
 import { Route as AdminCotacoesRouteImport } from './routes/admin.cotacoes'
+import { Route as AdminCrescimentoRouteImport } from './routes/admin.crescimento'
 import { Route as AdminCubagemRouteImport } from './routes/admin.cubagem'
 import { Route as AdminEmpresasRouteImport } from './routes/admin.empresas'
 import { Route as AdminFinanceiroRouteImport } from './routes/admin.financeiro'
@@ -363,6 +364,11 @@ const AdminConstrutorRoute = AdminConstrutorRouteImport.update({
 const AdminCotacoesRoute = AdminCotacoesRouteImport.update({
   id: '/cotacoes',
   path: '/cotacoes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCrescimentoRoute = AdminCrescimentoRouteImport.update({
+  id: '/crescimento',
+  path: '/crescimento',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCubagemRoute = AdminCubagemRouteImport.update({
@@ -1139,6 +1145,7 @@ export interface FileRoutesByFullPath {
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/construtor': typeof AdminConstrutorRoute
   '/admin/cotacoes': typeof AdminCotacoesRoute
+  '/admin/crescimento': typeof AdminCrescimentoRoute
   '/admin/cubagem': typeof AdminCubagemRoute
   '/admin/empresas': typeof AdminEmpresasRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
@@ -1319,6 +1326,7 @@ export interface FileRoutesByTo {
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/construtor': typeof AdminConstrutorRoute
   '/admin/cotacoes': typeof AdminCotacoesRoute
+  '/admin/crescimento': typeof AdminCrescimentoRoute
   '/admin/cubagem': typeof AdminCubagemRoute
   '/admin/empresas': typeof AdminEmpresasRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
@@ -1502,6 +1510,7 @@ export interface FileRoutesById {
   '/admin/clientes': typeof AdminClientesRoute
   '/admin/construtor': typeof AdminConstrutorRoute
   '/admin/cotacoes': typeof AdminCotacoesRoute
+  '/admin/crescimento': typeof AdminCrescimentoRoute
   '/admin/cubagem': typeof AdminCubagemRoute
   '/admin/empresas': typeof AdminEmpresasRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
@@ -1686,6 +1695,7 @@ export interface FileRouteTypes {
     | '/admin/clientes'
     | '/admin/construtor'
     | '/admin/cotacoes'
+    | '/admin/crescimento'
     | '/admin/cubagem'
     | '/admin/empresas'
     | '/admin/financeiro'
@@ -1866,6 +1876,7 @@ export interface FileRouteTypes {
     | '/admin/clientes'
     | '/admin/construtor'
     | '/admin/cotacoes'
+    | '/admin/crescimento'
     | '/admin/cubagem'
     | '/admin/empresas'
     | '/admin/financeiro'
@@ -2048,6 +2059,7 @@ export interface FileRouteTypes {
     | '/admin/clientes'
     | '/admin/construtor'
     | '/admin/cotacoes'
+    | '/admin/crescimento'
     | '/admin/cubagem'
     | '/admin/empresas'
     | '/admin/financeiro'
@@ -2553,6 +2565,13 @@ declare module '@tanstack/react-router' {
       path: '/cotacoes'
       fullPath: '/admin/cotacoes'
       preLoaderRoute: typeof AdminCotacoesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/crescimento': {
+      id: '/admin/crescimento'
+      path: '/crescimento'
+      fullPath: '/admin/crescimento'
+      preLoaderRoute: typeof AdminCrescimentoRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/cubagem': {
@@ -3588,6 +3607,7 @@ interface AdminRouteChildren {
   AdminClientesRoute: typeof AdminClientesRoute
   AdminConstrutorRoute: typeof AdminConstrutorRoute
   AdminCotacoesRoute: typeof AdminCotacoesRoute
+  AdminCrescimentoRoute: typeof AdminCrescimentoRoute
   AdminCubagemRoute: typeof AdminCubagemRoute
   AdminEmpresasRoute: typeof AdminEmpresasRoute
   AdminFinanceiroRoute: typeof AdminFinanceiroRoute
@@ -3645,6 +3665,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminClientesRoute: AdminClientesRoute,
   AdminConstrutorRoute: AdminConstrutorRoute,
   AdminCotacoesRoute: AdminCotacoesRoute,
+  AdminCrescimentoRoute: AdminCrescimentoRoute,
   AdminCubagemRoute: AdminCubagemRoute,
   AdminEmpresasRoute: AdminEmpresasRoute,
   AdminFinanceiroRoute: AdminFinanceiroRoute,

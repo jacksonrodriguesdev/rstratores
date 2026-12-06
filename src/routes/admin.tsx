@@ -73,6 +73,7 @@ const GRUPOS: Grupo[] = [
     titulo: "Visão geral",
     itens: [
       { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+      { to: "/admin/crescimento", label: "Crescimento da empresa", icon: TrendingUp },
       { to: "/admin/visitantes", label: "Visitantes", icon: Globe2 },
       { to: "/admin/jornadas", label: "Jornada dos visitantes", icon: RouteIcon },
       { to: "/admin/analises", label: "Análises (10 ferramentas)", icon: BarChart3 },
