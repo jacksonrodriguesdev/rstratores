@@ -526,6 +526,33 @@ function Gatilho({
       {campo}
     </div>
   );
+  if (tipo === "ofertas")
+    return (
+      <>
+        {linha(
+          "Enviar uma leva a cada",
+          <Numero
+            valor={cfg.intervaloHoras}
+            min={1}
+            aoMudar={(n) => setConf("intervaloHoras", n)}
+            sufixo="horas"
+          />,
+        )}
+        {linha(
+          "Peças por e-mail",
+          <Numero
+            valor={cfg.maxProdutos}
+            min={1}
+            aoMudar={(n) => setConf("maxProdutos", Math.min(12, n))}
+            sufixo="peças"
+          />,
+        )}
+        <p className="px-1 text-xs text-muted-foreground">
+          Totalmente automático: a cada leva o sistema escolhe a próxima categoria da loja e manda
+          as peças de menor preço dela para todos os clientes. Você só liga e acompanha.
+        </p>
+      </>
+    );
   if (tipo === "boas_vindas")
     return linha(
       "Esperar depois do cadastro",

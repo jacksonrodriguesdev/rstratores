@@ -8,6 +8,7 @@ import {
 } from "./email-template";
 
 export type TipoAutomacao =
+  | "ofertas"
   | "boas_vindas"
   | "cupom"
   | "promocao"
@@ -31,6 +32,7 @@ export type ConfigAutomacao = {
   maxProdutos?: number;
   minimo?: number; // % mínimo de desconto/queda para avisar
   horas?: number; // carrinho abandonado: parado há N horas · catálogo aberto: espera N horas
+  intervaloHoras?: number; // ofertas da loja: manda uma leva a cada N horas (ex.: 30h)
   alvo?: "marca" | "todos"; // catálogo novo: só quem abriu catálogos da marca, ou todo o público
   data?: string; // data especial: AAAA-MM-DD (horário de Montevidéu)
   hora?: number; // data especial: a partir desta hora
@@ -65,6 +67,46 @@ const base = (c: Partial<ConteudoEmail>): Partial<ConteudoEmail> => ({
 });
 
 export const TIPOS: DefTipo[] = [
+  {
+    tipo: "ofertas",
+    nome: "Ofertas da loja (automático)",
+    descricao:
+      "O motor sozinho: a cada X horas escolhe a próxima categoria da loja e manda as peças de menor preço dela para TODOS os clientes. Você não envia nada — só liga e acompanha no painel.",
+    gatilho:
+      "Automático a cada N horas (padrão 30h). Rodízio por categoria: cada envio é uma categoria diferente, com as peças mais baratas e as em oferta na frente.",
+    cor: "#c8102e",
+    emoji: "🏷️",
+    produtos: true,
+    enviarAgora: false,
+    variaveis: { categoria: "Filtros" },
+    config: { intervaloHoras: 30, maxProdutos: 4 },
+    assunto: "🏷️ {{nombre}}, ofertas en {{categoria}} para tu tractor",
+    preheader: "Repuestos de {{categoria}} con el mejor precio en AGRO PARTS.",
+    conteudo: base({
+      destaque: "OFERTAS DE LA SEMANA",
+      titulo: "{{nombre}}, las mejores ofertas en {{categoria}}",
+      texto:
+        "Seleccionamos repuestos de **{{categoria}}** con el mejor precio en AGRO PARTS. Código original, envíos a todo Uruguay y atención por WhatsApp. ¿Buscás otra pieza? Mandanos la foto y te la conseguimos.",
+      produtosTitulo: "Ofertas en {{categoria}}",
+      botaoTexto: "Ver todas las ofertas",
+      botaoUrl: "/loja",
+      cor: "#c8102e",
+    }),
+    pt: {
+      assunto: "🏷️ {{nombre}}, ofertas em {{categoria}} para o seu trator",
+      preheader: "Peças de {{categoria}} com o melhor preço na AGRO PARTS.",
+      conteudo: {
+        destaque: "OFERTAS DA SEMANA",
+        titulo: "{{nombre}}, as melhores ofertas em {{categoria}}",
+        texto:
+          "Selecionamos peças de **{{categoria}}** com o melhor preço na AGRO PARTS. Código original, exportação para o Brasil e atendimento por WhatsApp. Procura outra peça? Mande a foto que a gente consegue.",
+        produtosTitulo: "Ofertas em {{categoria}}",
+        botaoTexto: "Ver todas as ofertas",
+        botaoUrl: "/loja",
+        cor: "#c8102e",
+      },
+    },
+  },
   {
     tipo: "interesse_sem_pedido",
     nome: "Peças vistas sem orçamento",

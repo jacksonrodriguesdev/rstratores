@@ -225,6 +225,57 @@ async function produtosDaMarca(marca: string, max: number): Promise<ProdutoEmail
   return (await produtosEmail([...promo, ...resto].map((p) => p.sku))).filter((p) => p.preco);
 }
 
+// ---------- Ofertas da loja (autônomo, rodízio por categoria) ----------
+// Categorias com peças precificadas e com foto, em ordem estável para o rodízio.
+async function categoriasParaOfertas(): Promise<string[]> {
+  const { prisma } = await import("./prisma");
+  const rows = await prisma.agricolas.groupBy({
+    by: ["categoria"],
+    where: {
+      duplicado_de: null,
+      preco_brl: { gt: 0 },
+      categoria: { not: null },
+      imagem_principal: { not: null },
+    },
+    _count: { sku: true },
+  });
+  return rows
+    .map((r) => r.categoria)
+    .filter((c): c is string => !!c && c.trim().length > 0)
+    .sort((a, b) => a.localeCompare(b, "es"));
+}
+
+// Peças de uma categoria para o e-mail: as em oferta primeiro, depois as de menor preço (com foto).
+async function skusDaCategoria(categoria: string, max: number): Promise<string[]> {
+  const { prisma } = await import("./prisma");
+  const base = {
+    duplicado_de: null,
+    categoria,
+    preco_brl: { gt: 0 },
+    imagem_principal: { not: null },
+    NOT: [{ imagem_principal: { contains: "redeparts" } }],
+  };
+  const promo = await prisma.agricolas.findMany({
+    where: { ...base, valor_promocional: { gt: 0 } },
+    select: { sku: true },
+    orderBy: { preco_brl: "asc" },
+    take: max,
+  });
+  const resto =
+    promo.length < max
+      ? await prisma.agricolas.findMany({
+          where: {
+            ...base,
+            NOT: [...base.NOT, { sku: { in: promo.map((p) => p.sku) } }],
+          },
+          select: { sku: true },
+          orderBy: { preco_brl: "asc" },
+          take: max - promo.length,
+        })
+      : [];
+  return [...promo, ...resto].map((p) => p.sku.trim());
+}
+
 // Dia e hora em Montevidéu (UTC-3, sem horário de verão desde 2015)
 const emMontevideu = (ms: number) => new Date(ms - 3 * HORA);
 
@@ -406,6 +457,63 @@ async function gatilho(
 
   if (tipo === "interesse_sem_pedido")
     return { envios: await selecionarInteresse(a.id, cfg, publico, agora) };
+
+  if (tipo === "ofertas") {
+    // Cadência global: só manda uma leva a cada N horas (padrão 30h)
+    const intervalo = (cfg.intervaloHoras ?? 30) * HORA;
+    const ultimo = await prisma.email_envios.findFirst({
+      where: { automacao_id: a.id, status: { not: "FALHA" } },
+      orderBy: { id: "desc" },
+      select: { created_at: true },
+    });
+    if (ultimo && agora - ultimo.created_at.getTime() < intervalo) return { envios: [] };
+
+    const cats = await categoriasParaOfertas();
+    if (!cats.length) return { envios: [] };
+    const max = cfg.maxProdutos ?? 4;
+    // Rodízio: o cursor cresce a cada leva; a categoria é cursor % nº de categorias.
+    // Pula categorias que não renderam peças (até dar uma volta completa).
+    let cursor = a.cursor < 0 ? 0 : a.cursor;
+    let categoria = "";
+    let skus: string[] = [];
+    for (let i = 0; i < cats.length; i++, cursor++) {
+      categoria = cats[cursor % cats.length];
+      skus = await skusDaCategoria(categoria, max);
+      if (skus.length) break;
+    }
+    if (!skus.length) return { envios: [], cursor: cursor + 1 };
+
+    const [produtosEs, produtosPt] = await Promise.all([
+      produtosEmail(skus, new Map(), new Map(), "es"),
+      produtosEmail(skus, new Map(), new Map(), "pt"),
+    ]);
+    const esOk = produtosEs.filter((p) => p.preco);
+    const ptOk = produtosPt.filter((p) => p.preco);
+    if (!esOk.length) return { envios: [], cursor: cursor + 1 };
+
+    const ok = await elegiveis(publico);
+    const chave = `oferta:${cursor}`;
+    const ja = await jaRecebeu(a.id, [chave]);
+    const { idiomasDosClientes } = await import("./idioma-cliente.server");
+    const idiomas = await idiomasDosClientes([...ok.keys()]);
+    // Categorias "Pai · Filho": no texto mostra só o nome final (mais limpo)
+    const rotulo = categoria.includes("·") ? categoria.split("·").pop()!.trim() : categoria;
+    const url = `/loja?categoria=${encodeURIComponent(categoria)}`;
+    const envios: Envio[] = [];
+    for (const u of ok.values()) {
+      if (ja.has(`${u.id}|${chave}`)) continue;
+      const idioma = idiomas.get(u.id) ?? "es";
+      envios.push({
+        user: u,
+        chave,
+        produtos: idioma === "pt" && ptOk.length ? ptOk : esOk,
+        idioma,
+        vars: { categoria: rotulo },
+        botaoUrl: url,
+      });
+    }
+    return { envios, cursor: cursor + 1 };
+  }
 
   if (tipo === "boas_vindas" || (tipo === "cupom" && cfg.gatilho === "cadastro")) {
     const espera = tipo === "boas_vindas" ? (cfg.atrasoHoras ?? 0) * HORA : (cfg.dias ?? 7) * DIA;

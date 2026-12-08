@@ -30,6 +30,7 @@ function foto(cod) {
 
 // tipo → [selo, título, subtítulo, ícone, 3 peças (código)]
 const AUTOS = {
+  ofertas: ["OFERTAS DE LA SEMANA", "Las mejores ofertas", "Repuestos con el mejor precio en el sitio", "Tags", ["85026800LUK", "F000510701", "82665410"]],
   boas_vindas: ["BIENVENIDO", "Bienvenido a AGRO PARTS", "Repuestos para tu tractor, con envíos a todo Uruguay", "Handshake", ["054182EA", "PSH211", "LA5013"]],
   cupom: ["CUPÓN EXCLUSIVO", "Un regalo para vos", "Usá tu cupón en el próximo pedido", "Ticket", ["83063502", "RE509672", "81320800EA"]],
   promocao: ["OFERTA", "Repuestos en oferta", "Piezas con precio especial en el sitio", "Tag", ["F000510701", "85026800LUK", "265150EA"]],
@@ -80,9 +81,14 @@ const arte = ([selo, titulo, sub, icone, cods]) => {
 </div>`;
 };
 
+// Opcional: gerar só um tipo (ex.: node marketing/email-automacoes/gerar.mjs ofertas)
+const SO = process.argv[2];
+const entradas = Object.entries(AUTOS).filter(([t]) => !SO || t === SO);
+if (SO && !entradas.length) throw new Error(`tipo desconhecido: ${SO}`);
+
 const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: 1200, height: 600 } });
-for (const [tipo, d] of Object.entries(AUTOS)) {
+for (const [tipo, d] of entradas) {
   await pg.setContent(`<!doctype html><html><head><meta charset="utf-8">${CSS}</head><body>${arte(d)}</body></html>`, { waitUntil: "networkidle" });
   await pg.evaluate(() => document.fonts.ready);
   await pg.screenshot({ path: path.join(OUT, `${tipo}.jpg`), type: "jpeg", quality: 86, clip: { x: 0, y: 0, width: 1200, height: 600 } });
