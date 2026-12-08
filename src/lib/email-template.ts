@@ -35,6 +35,15 @@ export type ConteudoEmail = {
   tema?: Partial<TemaEmail>;
   // true: este e-mail não leva o anúncio (Admin → E-mail marketing → Anúncios)
   semAnuncio?: boolean;
+  // Teste A/B de assunto (campanhas): manda 2 assuntos numa fração da lista e, depois de algumas
+  // horas, o vencedor (mais aberturas) para o resto. assuntoB vazio = sem teste.
+  ab?: {
+    assuntoB: string;
+    fracaoPct?: number; // % da lista no teste (padrão 20)
+    horas?: number; // espera antes de decidir o vencedor (padrão 4)
+    testadoEm?: string; // ISO: quando o teste foi enviado (estado)
+    vencedor?: "A" | "B"; // definido ao enviar o resto (estado)
+  };
 };
 
 // Anúncio por e-mail escolhido no envio (email-marketing.server.ts → escolherAnuncio)

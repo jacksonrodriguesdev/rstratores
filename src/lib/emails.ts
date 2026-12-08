@@ -326,14 +326,27 @@ export const enviarCampanhaFn = createServerFn({ method: "POST" })
   .validator((d: { id: number }) => ({ id: Number(d.id) || 0 }))
   .handler(async ({ data }) => {
     await admin();
-    const { resendConfigurado, processarCampanha, campanhaRodando } =
+    const { resendConfigurado, processarCampanha, iniciarTesteAB, campanhaRodando } =
       await import("./email.server");
     if (!resendConfigurado())
       throw new Error("Configure RESEND_API_KEY e EMAIL_REMETENTE na Hostinger antes de enviar.");
     if (campanhaRodando(data.id)) return { ok: true };
     const o = await origem();
+    // Teste A/B: se a campanha tem um 2º assunto, testa numa fração e manda o vencedor ao resto.
+    const { prisma } = await import("./prisma");
+    const c = await prisma.email_campanhas.findUnique({
+      where: { id: data.id },
+      select: { conteudo: true },
+    });
+    let temAB = false;
+    try {
+      temAB = !!(c && JSON.parse(c.conteudo)?.ab?.assuntoB?.trim());
+    } catch {
+      temAB = false;
+    }
     // Não espera terminar: o painel acompanha o progresso
-    void processarCampanha(data.id, o);
+    if (temAB) void iniciarTesteAB(data.id, o);
+    else void processarCampanha(data.id, o);
     return { ok: true };
   });
 

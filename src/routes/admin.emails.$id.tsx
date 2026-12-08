@@ -86,7 +86,8 @@ function Editor() {
   const { data: camp, refetch } = useQuery({
     queryKey: ["email-campanha", id],
     queryFn: () => obterCampanhaFn({ data: { id: Number(id) } }),
-    refetchInterval: (q) => (q.state.data?.status === "ENVIANDO" ? 2500 : false),
+    refetchInterval: (q) =>
+      q.state.data?.status === "ENVIANDO" || q.state.data?.status === "TESTANDO" ? 2500 : false,
   });
   if (camp === undefined) return <p className="text-sm text-muted-foreground">Carregando…</p>;
   if (camp === null)
@@ -120,7 +121,7 @@ function Formulario({ inicial, atualizar }: { inicial: Campanha; atualizar: () =
   const set = <K extends keyof ConteudoEmail>(k: K, v: ConteudoEmail[K]) =>
     setC((o) => ({ ...o, [k]: v }));
   const { data: st } = useQuery({ queryKey: ["email-status"], queryFn: () => statusEmailFn() });
-  const enviando = inicial.status === "ENVIANDO";
+  const enviando = inicial.status === "ENVIANDO" || inicial.status === "TESTANDO";
 
   // Salva sozinho 1 s depois de parar de digitar
   const primeira = useRef(true);
@@ -270,6 +271,69 @@ function Formulario({ inicial, atualizar }: { inicial: Campanha; atualizar: () =
                 onChange={(e) => setPreheader(e.target.value)}
                 placeholder="Cotizá por WhatsApp"
               />
+            </div>
+            <div className="rounded-lg border border-dashed border-primary/30 bg-primary/5 p-3">
+              <label className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <FlaskConical className="h-4 w-4 text-primary" />
+                  Testar dois assuntos (A/B)
+                </span>
+                <Switch
+                  checked={!!c.ab}
+                  onCheckedChange={(on) =>
+                    set("ab", on ? { assuntoB: "", fracaoPct: 20, horas: 4 } : undefined)
+                  }
+                />
+              </label>
+              {c.ab ? (
+                <div className="mt-3 space-y-3">
+                  <p className="text-xs text-muted-foreground">
+                    Mandamos os dois assuntos para uma fração da lista, esperamos e enviamos o que
+                    teve mais aberturas para o resto. Sozinho.
+                  </p>
+                  <div>
+                    <Rotulo extra={<span>{(c.ab.assuntoB || "").length}/60</span>}>
+                      Assunto B (o de cima é o A)
+                    </Rotulo>
+                    <Input
+                      value={c.ab.assuntoB || ""}
+                      onChange={(e) => set("ab", { ...c.ab!, assuntoB: e.target.value })}
+                      placeholder="Ej.: {{nombre}}, se agotan los filtros 🔧"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Rotulo>Fração no teste (%)</Rotulo>
+                      <Input
+                        type="number"
+                        min={10}
+                        max={60}
+                        value={c.ab.fracaoPct ?? 20}
+                        onChange={(e) =>
+                          set("ab", { ...c.ab!, fracaoPct: Number(e.target.value) || 20 })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <Rotulo>Esperar (horas)</Rotulo>
+                      <Input
+                        type="number"
+                        min={1}
+                        max={48}
+                        value={c.ab.horas ?? 4}
+                        onChange={(e) =>
+                          set("ab", { ...c.ab!, horas: Number(e.target.value) || 4 })
+                        }
+                      />
+                    </div>
+                  </div>
+                  {c.ab.vencedor ? (
+                    <p className="text-xs font-medium text-primary">
+                      Venceu o assunto {c.ab.vencedor}. Enviado ao resto da lista.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </Secao>
 

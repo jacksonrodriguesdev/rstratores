@@ -1377,6 +1377,10 @@ export function iniciarAgendador() {
     import("./email.server")
       .then((m) => m.dispararAgendadas())
       .catch((e) => console.error("campanhas agendadas", e?.message ?? e));
+    // Testes A/B de assunto que já passaram das horas → envia o vencedor ao resto
+    import("./email.server")
+      .then((m) => m.continuarTestesAB())
+      .catch((e) => console.error("testes A/B", e?.message ?? e));
     // Campanha do site no ar → e-mails automáticos (pré / começou / último dia)
     import("./campanha-emails.server")
       .then((m) => m.processarCampanhaSite())
