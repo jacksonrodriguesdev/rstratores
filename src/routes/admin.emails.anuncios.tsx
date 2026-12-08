@@ -26,6 +26,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmailAbas } from "@/components/admin/EmailAbas";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
 import { enviarImagemEmail } from "@/components/admin/EmailConstrutor";
 import {
   apagarAnuncioFn,
@@ -40,6 +42,41 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/admin/emails/anuncios")({
   component: Anuncios,
 });
+
+const PASSOS_ANUNCIOS: PassoTour[] = [
+  {
+    titulo: "Anúncios 📣",
+    texto:
+      "Banners que giram DENTRO dos e-mails, como propaganda da casa. Em 4 passos você entende tudo.",
+  },
+  {
+    alvo: '[data-tour="novo"]',
+    titulo: "Criar um anúncio",
+    texto:
+      "Suba a imagem, escreva o chamado, escolha o link e o botão. Pode começar de um modelo pronto.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="explica"]',
+    titulo: "Como eles aparecem",
+    texto:
+      "Os anúncios ativos entram sozinhos nas campanhas e automações. Uma campanha pode ficar sem anúncio (no editor dela).",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="lista"]',
+    titulo: "Seus anúncios",
+    texto:
+      "Ligue/desligue, defina o peso (quanto gira) e o período. Tenha 2–3 ativos: o sistema reveza por cliente.",
+    lado: "top",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Pronto! ✓",
+    texto: "Os cliques nos banners contam na aba Análise. O «Tour» repete quando quiser.",
+    lado: "bottom",
+  },
+];
 
 const VAZIO: AnuncioForm = {
   nome: "",
@@ -140,15 +177,16 @@ function Anuncios() {
             peso.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3" data-tour="ajuda">
+          <BotaoTour id="anuncios" passos={PASSOS_ANUNCIOS} />
           <EmailAbas atual="anuncios" />
-          <Button size="lg" onClick={() => setEditando({ ...VAZIO })}>
+          <Button size="lg" onClick={() => setEditando({ ...VAZIO })} data-tour="novo">
             <Plus className="mr-2 h-5 w-5" /> Novo anúncio
           </Button>
         </div>
       </div>
 
-      <Card className="flex flex-wrap items-center gap-3 p-4 text-sm">
+      <Card className="flex flex-wrap items-center gap-3 p-4 text-sm" data-tour="explica">
         <span
           className={cn(
             "rounded-full px-3 py-1 font-semibold",
@@ -182,7 +220,7 @@ function Anuncios() {
           </div>
         </Card>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" data-tour="lista">
           {lista.map((a) => {
             const [rot, cls] = situacao(a);
             return (

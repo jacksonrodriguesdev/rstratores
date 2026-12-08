@@ -28,6 +28,8 @@ import {
 } from "recharts";
 import { Card } from "@/components/ui/card";
 import { EmailAbas } from "@/components/admin/EmailAbas";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
 import { resumoEmailsFn } from "@/lib/email-marketing";
 import { statusEmailFn } from "@/lib/emails";
 import { cn } from "@/lib/utils";
@@ -35,6 +37,32 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/admin/emails/analise")({
   component: Analise,
 });
+
+const PASSOS_ANALISE: PassoTour[] = [
+  {
+    titulo: "Análise 📊",
+    texto: "O boletim da máquina: quem abriu, quem clicou e o que virou venda. Em 3 passos.",
+  },
+  {
+    alvo: '[data-tour="periodo"]',
+    titulo: "Período",
+    texto: "Escolha a janela de tempo (7, 30, 90 ou 180 dias). Tudo abaixo se ajusta.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="kpis"]',
+    titulo: "Os números que importam",
+    texto:
+      "Abertura baixa = problema no ASSUNTO. Cliques baixos = problema na OFERTA ou no botão. Abaixo há o gráfico por dia e a tabela.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Pronto! ✓",
+    texto: "Para agir em cima disso, vá para a aba «Funil» e reengaje quem não comprou.",
+    lado: "bottom",
+  },
+];
 
 // Cores das 3 séries (validadas: categóricas 1–3 da paleta de referência; a 3ª tem contraste
 // baixo sobre o branco, por isso a legenda mostra os números e há a tabela por dia)
@@ -74,10 +102,13 @@ function Analise() {
             link de pagamento) em campanhas, automações e lembretes de carrinho.
           </p>
         </div>
-        <EmailAbas atual="analise" />
+        <div className="flex items-center gap-2" data-tour="ajuda">
+          <BotaoTour id="analise" passos={PASSOS_ANALISE} />
+          <EmailAbas atual="analise" />
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2" data-tour="periodo">
         {[7, 30, 90, 180].map((d) => (
           <button
             key={d}
@@ -112,7 +143,7 @@ function Analise() {
       )}
 
       {t && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8" data-tour="kpis">
           <Kpi
             icone={Send}
             rotulo="Enviados"

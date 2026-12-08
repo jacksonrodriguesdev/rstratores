@@ -6,7 +6,44 @@ import { Filter, Loader2, Repeat, Send, ArrowDown } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmailAbas } from "@/components/admin/EmailAbas";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
 import { criarRemarketingFn, funilEmailsFn, origensFunilFn } from "@/lib/email-marketing";
+
+const PASSOS_FUNIL: PassoTour[] = [
+  {
+    titulo: "Funil e remarketing 🫙",
+    texto:
+      "Mostra o caminho do e-mail até a compra e deixa você reengajar cada grupo. Em 4 passos.",
+  },
+  {
+    alvo: '[data-tour="origem"]',
+    titulo: "Escolha o e-mail",
+    texto:
+      "Selecione uma campanha ou automação (ou veja todos num período). O funil abaixo mostra o resultado dela.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="etapas"]',
+    titulo: "O funil",
+    texto:
+      "Enviados → entregues → abriram → clicaram → visitaram → WhatsApp → compraram. Veja onde o número despenca: é ali que você perde gente.",
+    lado: "right",
+  },
+  {
+    alvo: '[data-tour="segmentos"]',
+    titulo: "Reengajar (remarketing)",
+    texto:
+      "Cada grupo (não abriram / abriram e não clicaram / clicaram e não compraram) vira uma campanha nova com um clique. Os que clicaram e não compraram são os mais quentes.",
+    lado: "left",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Pronto! ✓",
+    texto: "O rascunho criado abre pronto para você ajustar a oferta e enviar.",
+    lado: "bottom",
+  },
+];
 
 type Busca = { campanha?: number; automacao?: number };
 export const Route = createFileRoute("/admin/emails/funil")({
@@ -98,10 +135,13 @@ function Funil() {
             grupo de clientes.
           </p>
         </div>
-        <EmailAbas atual="funil" />
+        <div className="flex items-center gap-2" data-tour="ajuda">
+          <BotaoTour id="funil" passos={PASSOS_FUNIL} />
+          <EmailAbas atual="funil" />
+        </div>
       </div>
 
-      <Card className="flex flex-wrap items-center gap-3 p-4">
+      <Card className="flex flex-wrap items-center gap-3 p-4" data-tour="origem">
         <select
           value={valor}
           onChange={(e) => {
@@ -159,7 +199,7 @@ function Funil() {
 
       {f && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <Card className="p-5">
+          <Card className="p-5" data-tour="etapas">
             <div className="space-y-1">
               {f.etapas.map((e, i) => {
                 const ant = i ? f.etapas[i - 1].v : e.v;
@@ -216,7 +256,7 @@ function Funil() {
             </p>
           </Card>
 
-          <Card className="p-5">
+          <Card className="p-5" data-tour="segmentos">
             <h2 className="flex items-center gap-2 font-semibold">
               <Repeat className="h-4 w-4 text-primary" /> Remarketing
             </h2>

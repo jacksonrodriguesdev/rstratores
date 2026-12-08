@@ -23,6 +23,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { EmailAbas } from "@/components/admin/EmailAbas";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
 import { statusEmailFn, listarCampanhasFn } from "@/lib/emails";
 import { resumoEmailsFn } from "@/lib/email-marketing";
 import { listarAutomacoesFn, ativarAutomacaoFn } from "@/lib/automacoes";
@@ -43,6 +45,54 @@ const STATUS: Record<string, [string, string]> = {
   ENVIADA: ["Enviada", "bg-emerald-100 text-emerald-700"],
   ERRO: ["Erro", "bg-red-100 text-red-700"],
 };
+
+const PASSOS_CENTRAL: PassoTour[] = [
+  {
+    titulo: "Bem-vindo à Central 👋",
+    texto:
+      "Este é o painel de controle da máquina de e-mails. Vou te mostrar, em 6 passos, o que tem em cada parte. Pode fechar a qualquer momento no «×».",
+  },
+  {
+    alvo: '[data-tour="abas"]',
+    titulo: "As abas",
+    texto:
+      "Por aqui você chega a todas as áreas: Campanhas, Automações, Análise, Funil e Anúncios. A Central é a visão geral de tudo.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="saude"]',
+    titulo: "Saúde da máquina",
+    texto:
+      "A nota dos últimos 30 dias: se o motor está ligado, quantos clientes recebem, entregues, abertura, cliques e rebotes. Abertura boa fica acima de 25–30%.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="automacoes"]',
+    titulo: "Automações (liga/desliga)",
+    texto:
+      "Os e-mails que saem sozinhos. Ligue ou desligue cada um no interruptor, sem sair daqui. É o coração da máquina.",
+    lado: "top",
+  },
+  {
+    alvo: '[data-tour="campanhas"]',
+    titulo: "Campanhas recentes",
+    texto: "Os e-mails que você dispara. Clique numa campanha para abrir e ver o resultado.",
+    lado: "top",
+  },
+  {
+    alvo: '[data-tour="atalhos"]',
+    titulo: "Atalhos",
+    texto: "Caminhos rápidos para Análise, Funil, Anúncios e Peças vistas.",
+    lado: "top",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Precisa de mais?",
+    texto:
+      "O botão «Tour» repete esta visita quando quiser. O «Guia» abre o manual completo, com cada tela em detalhe. Bom trabalho! ✓",
+    lado: "bottom",
+  },
+];
 
 // E-mail marketing → Central: a "área de tecnologia de e-mails" num só lugar. Mostra a saúde da
 // máquina (motor, lista, abertura, cliques), controla as automações (liga/desliga) e resume as
@@ -108,7 +158,9 @@ function CentralPage() {
 
   return (
     <div className="space-y-6">
-      <EmailAbas atual="central" />
+      <div data-tour="abas">
+        <EmailAbas atual="central" />
+      </div>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -119,11 +171,14 @@ function CentralPage() {
             A máquina de e-mails da AGRO PARTS num só lugar: saúde, automações e campanhas.
           </p>
         </div>
-        <Link to="/admin/emails/guia">
-          <Button variant="outline" className="gap-1.5">
-            <BookOpen className="h-4 w-4" /> Guia (como usar)
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2" data-tour="ajuda">
+          <BotaoTour id="central" passos={PASSOS_CENTRAL} />
+          <Link to="/admin/emails/guia">
+            <Button variant="outline" className="gap-1.5">
+              <BookOpen className="h-4 w-4" /> Guia (como usar)
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {st && !st.configurado && (
@@ -137,7 +192,7 @@ function CentralPage() {
       )}
 
       {/* Saúde da máquina */}
-      <div>
+      <div data-tour="saude">
         <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">
           Saúde da máquina (últimos 30 dias)
         </h2>
@@ -200,7 +255,7 @@ function CentralPage() {
       </div>
 
       {/* Automações */}
-      <div>
+      <div data-tour="automacoes">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
             Automações {autos && `· ${ligadas}/${autos.length} ligadas`}
@@ -254,7 +309,7 @@ function CentralPage() {
       </div>
 
       {/* Campanhas recentes */}
-      <div>
+      <div data-tour="campanhas">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
             Campanhas recentes
@@ -297,7 +352,7 @@ function CentralPage() {
       </div>
 
       {/* Atalhos */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-tour="atalhos">
         {(
           [
             ["/admin/emails/analise", BarChart3, "Análise"],

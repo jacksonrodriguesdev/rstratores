@@ -18,6 +18,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { EmailAbas } from "@/components/admin/EmailAbas";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
 import {
   listarAutomacoesFn,
   criarAutomacaoFn,
@@ -25,6 +27,42 @@ import {
   ativarAutomacaoFn,
   executarAutomacoesFn,
 } from "@/lib/automacoes";
+
+const PASSOS_AUTOMACOES: PassoTour[] = [
+  {
+    titulo: "Automações 🤖",
+    texto:
+      "Aqui ficam os e-mails que saem SOZINHOS no momento certo. Em 4 passos eu te mostro como criar e ligar.",
+  },
+  {
+    alvo: '[data-tour="criar"]',
+    titulo: "Criar uma automação",
+    texto:
+      "Escolha um gatilho pronto (Boas-vindas, Ofertas da loja, Carrinho abandonado, Cliente inativo…). São 15 tipos. Clique num card para criar.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="minhas"]',
+    titulo: "Suas automações",
+    texto:
+      "As que você já criou. Ligue/desligue no interruptor de cada card e clique para editar o texto, o banner e as opções.",
+    lado: "top",
+  },
+  {
+    alvo: '[data-tour="rodar"]',
+    titulo: "Rodar agora (teste)",
+    texto:
+      "O sistema verifica sozinho a cada 10 minutos. Este botão força a verificação na hora, para você testar sem esperar.",
+    lado: "left",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Pronto! ✓",
+    texto:
+      "Dica: comece ligando «Boas-vindas» e «Ofertas da loja». O botão «Tour» repete quando quiser.",
+    lado: "bottom",
+  },
+];
 import { TIPOS, defTipo, type TipoAutomacao } from "@/lib/automacoes-tipos";
 import { statusEmailFn } from "@/lib/emails";
 import { urlAbsoluta } from "@/lib/email-template";
@@ -115,7 +153,10 @@ function AutomacoesPage() {
             E-mails que saem sozinhos na hora certa. O sistema verifica a cada 10 minutos.
           </p>
         </div>
-        <EmailAbas atual="automacoes" />
+        <div className="flex items-center gap-2" data-tour="ajuda">
+          <BotaoTour id="automacoes" passos={PASSOS_AUTOMACOES} />
+          <EmailAbas atual="automacoes" />
+        </div>
       </div>
 
       {st && !st.configurado && (
@@ -129,7 +170,7 @@ function AutomacoesPage() {
       )}
 
       {/* Modelos */}
-      <section>
+      <section data-tour="criar">
         <h2 className="mb-3 font-semibold">Criar automação</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {TIPOS.map((t) => (
@@ -155,7 +196,7 @@ function AutomacoesPage() {
       </section>
 
       {/* Minhas automações */}
-      <section className="space-y-3">
+      <section className="space-y-3" data-tour="minhas">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">
             Minhas automações{" "}
@@ -168,6 +209,7 @@ function AutomacoesPage() {
             size="sm"
             onClick={executar}
             disabled={rodando || !ativas || !st?.configurado}
+            data-tour="rodar"
           >
             {rodando ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

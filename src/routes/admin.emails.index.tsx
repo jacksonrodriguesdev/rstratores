@@ -34,10 +34,48 @@ import { urlAbsoluta } from "@/lib/email-template";
 import { cn } from "@/lib/utils";
 import { COR_STATUS, ROTULO_STATUS } from "@/components/admin/email-status";
 import { EmailAbas } from "@/components/admin/EmailAbas";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
 
 export const Route = createFileRoute("/admin/emails/")({
   component: EmailsPage,
 });
+
+const PASSOS_CAMPANHAS: PassoTour[] = [
+  {
+    titulo: "Campanhas ✉️",
+    texto:
+      "São os e-mails que VOCÊ dispara: uma oferta, um aviso, uma novidade. Vou te mostrar o caminho em 4 passos.",
+  },
+  {
+    alvo: '[data-tour="nova"]',
+    titulo: "Nova campanha",
+    texto:
+      "Começa aqui: escolha um modelo pronto da galeria ou um rascunho em branco. Depois é montar, escolher o público e enviar.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="recebem"]',
+    titulo: "Quem vai receber",
+    texto:
+      "Quantos clientes aceitam e-mails e quem é o remetente (o motor). Se aparecer «não configurado», nada é enviado ainda.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="lista"]',
+    titulo: "Suas campanhas",
+    texto:
+      "Cada cartão é uma campanha com o status (rascunho, enviando, enviada). Clique para abrir, testar e enviar.",
+    lado: "top",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Pronto! ✓",
+    texto:
+      "Dica de ouro: sempre mande um «Enviar teste» para você antes de disparar para a lista. O «Tour» repete quando quiser.",
+    lado: "bottom",
+  },
+];
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 
@@ -83,9 +121,10 @@ function EmailsPage() {
             cadastrados.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3" data-tour="ajuda">
+          <BotaoTour id="campanhas" passos={PASSOS_CAMPANHAS} />
           <EmailAbas atual="campanhas" />
-          <Button onClick={() => setGaleria(true)} size="lg">
+          <Button onClick={() => setGaleria(true)} size="lg" data-tour="nova">
             <Plus className="mr-2 h-5 w-5" /> Nova campanha
           </Button>
         </div>
@@ -109,7 +148,7 @@ function EmailsPage() {
         </Card>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3" data-tour="recebem">
         <Card className="p-4">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground">
             <Users className="h-4 w-4" /> Clientes cadastrados
@@ -154,7 +193,7 @@ function EmailsPage() {
           </Button>
         </Card>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" data-tour="lista">
           {campanhas.map((c) => (
             <Card key={c.id} className="flex flex-col overflow-hidden">
               <Link
