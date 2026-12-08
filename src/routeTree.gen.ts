@@ -46,6 +46,7 @@ import { Route as AdminConstrutorRouteImport } from './routes/admin.construtor'
 import { Route as AdminCotacoesRouteImport } from './routes/admin.cotacoes'
 import { Route as AdminCrescimentoRouteImport } from './routes/admin.crescimento'
 import { Route as AdminCubagemRouteImport } from './routes/admin.cubagem'
+import { Route as AdminEmailCentralRouteImport } from './routes/admin.email-central'
 import { Route as AdminEmpresasRouteImport } from './routes/admin.empresas'
 import { Route as AdminFinanceiroRouteImport } from './routes/admin.financeiro'
 import { Route as AdminFiscalRouteImport } from './routes/admin.fiscal'
@@ -374,6 +375,11 @@ const AdminCrescimentoRoute = AdminCrescimentoRouteImport.update({
 const AdminCubagemRoute = AdminCubagemRouteImport.update({
   id: '/cubagem',
   path: '/cubagem',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEmailCentralRoute = AdminEmailCentralRouteImport.update({
+  id: '/email-central',
+  path: '/email-central',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEmpresasRoute = AdminEmpresasRouteImport.update({
@@ -1147,6 +1153,7 @@ export interface FileRoutesByFullPath {
   '/admin/cotacoes': typeof AdminCotacoesRoute
   '/admin/crescimento': typeof AdminCrescimentoRoute
   '/admin/cubagem': typeof AdminCubagemRoute
+  '/admin/email-central': typeof AdminEmailCentralRoute
   '/admin/empresas': typeof AdminEmpresasRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/fiscal': typeof AdminFiscalRoute
@@ -1328,6 +1335,7 @@ export interface FileRoutesByTo {
   '/admin/cotacoes': typeof AdminCotacoesRoute
   '/admin/crescimento': typeof AdminCrescimentoRoute
   '/admin/cubagem': typeof AdminCubagemRoute
+  '/admin/email-central': typeof AdminEmailCentralRoute
   '/admin/empresas': typeof AdminEmpresasRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/fiscal': typeof AdminFiscalRoute
@@ -1512,6 +1520,7 @@ export interface FileRoutesById {
   '/admin/cotacoes': typeof AdminCotacoesRoute
   '/admin/crescimento': typeof AdminCrescimentoRoute
   '/admin/cubagem': typeof AdminCubagemRoute
+  '/admin/email-central': typeof AdminEmailCentralRoute
   '/admin/empresas': typeof AdminEmpresasRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/fiscal': typeof AdminFiscalRoute
@@ -1697,6 +1706,7 @@ export interface FileRouteTypes {
     | '/admin/cotacoes'
     | '/admin/crescimento'
     | '/admin/cubagem'
+    | '/admin/email-central'
     | '/admin/empresas'
     | '/admin/financeiro'
     | '/admin/fiscal'
@@ -1878,6 +1888,7 @@ export interface FileRouteTypes {
     | '/admin/cotacoes'
     | '/admin/crescimento'
     | '/admin/cubagem'
+    | '/admin/email-central'
     | '/admin/empresas'
     | '/admin/financeiro'
     | '/admin/fiscal'
@@ -2061,6 +2072,7 @@ export interface FileRouteTypes {
     | '/admin/cotacoes'
     | '/admin/crescimento'
     | '/admin/cubagem'
+    | '/admin/email-central'
     | '/admin/empresas'
     | '/admin/financeiro'
     | '/admin/fiscal'
@@ -2579,6 +2591,13 @@ declare module '@tanstack/react-router' {
       path: '/cubagem'
       fullPath: '/admin/cubagem'
       preLoaderRoute: typeof AdminCubagemRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/email-central': {
+      id: '/admin/email-central'
+      path: '/email-central'
+      fullPath: '/admin/email-central'
+      preLoaderRoute: typeof AdminEmailCentralRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/empresas': {
@@ -3609,6 +3628,7 @@ interface AdminRouteChildren {
   AdminCotacoesRoute: typeof AdminCotacoesRoute
   AdminCrescimentoRoute: typeof AdminCrescimentoRoute
   AdminCubagemRoute: typeof AdminCubagemRoute
+  AdminEmailCentralRoute: typeof AdminEmailCentralRoute
   AdminEmpresasRoute: typeof AdminEmpresasRoute
   AdminFinanceiroRoute: typeof AdminFinanceiroRoute
   AdminFiscalRoute: typeof AdminFiscalRoute
@@ -3667,6 +3687,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCotacoesRoute: AdminCotacoesRoute,
   AdminCrescimentoRoute: AdminCrescimentoRoute,
   AdminCubagemRoute: AdminCubagemRoute,
+  AdminEmailCentralRoute: AdminEmailCentralRoute,
   AdminEmpresasRoute: AdminEmpresasRoute,
   AdminFinanceiroRoute: AdminFinanceiroRoute,
   AdminFiscalRoute: AdminFiscalRoute,

@@ -141,6 +141,7 @@ const GRUPOS: Grupo[] = [
         label: "E-mail marketing",
         icon: Mail,
         sub: [
+          { to: "/admin/email-central", label: "Central" },
           { to: "/admin/emails", label: "Campanhas" },
           { to: "/admin/automacoes", label: "Automações" },
           { to: "/admin/emails/interesse", label: "Peças vistas (sem orçamento)" },

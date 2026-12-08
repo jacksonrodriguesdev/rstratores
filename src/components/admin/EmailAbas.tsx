@@ -1,15 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { BarChart3, Filter, Mail, Megaphone, Zap } from "lucide-react";
+import { BarChart3, Filter, LayoutDashboard, Mail, Megaphone, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Abas de E-mail marketing: campanhas (envio único), automações (envio sozinho), análise de
-// aberturas e cliques, funil de remarketing e anúncios por e-mail
+// Abas de E-mail marketing: central (visão geral), campanhas (envio único), automações (envio
+// sozinho), análise de aberturas e cliques, funil de remarketing e anúncios por e-mail
 export function EmailAbas({
   atual,
 }: {
-  atual: "campanhas" | "automacoes" | "analise" | "funil" | "anuncios";
+  atual: "central" | "campanhas" | "automacoes" | "analise" | "funil" | "anuncios";
 }) {
   const abas = [
+    { k: "central", to: "/admin/email-central", rotulo: "Central", icone: LayoutDashboard },
     { k: "campanhas", to: "/admin/emails", rotulo: "Campanhas", icone: Mail },
     { k: "automacoes", to: "/admin/automacoes", rotulo: "Automações", icone: Zap },
     { k: "analise", to: "/admin/emails/analise", rotulo: "Análise", icone: BarChart3 },
