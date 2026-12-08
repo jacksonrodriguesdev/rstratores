@@ -122,6 +122,7 @@ import { Route as AdminEmailsIdRouteImport } from './routes/admin.emails.$id'
 import { Route as AdminEmailsAnaliseRouteImport } from './routes/admin.emails.analise'
 import { Route as AdminEmailsAnunciosRouteImport } from './routes/admin.emails.anuncios'
 import { Route as AdminEmailsFunilRouteImport } from './routes/admin.emails.funil'
+import { Route as AdminEmailsGuiaRouteImport } from './routes/admin.emails.guia'
 import { Route as AdminEmailsInteresseRouteImport } from './routes/admin.emails.interesse'
 import { Route as AdminExtratosIndexRouteImport } from './routes/admin.extratos.index'
 import { Route as AdminExtratosPessoalRouteImport } from './routes/admin.extratos.pessoal'
@@ -757,6 +758,11 @@ const AdminEmailsFunilRoute = AdminEmailsFunilRouteImport.update({
   path: '/emails/funil',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEmailsGuiaRoute = AdminEmailsGuiaRouteImport.update({
+  id: '/emails/guia',
+  path: '/emails/guia',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEmailsInteresseRoute = AdminEmailsInteresseRouteImport.update({
   id: '/emails/interesse',
   path: '/emails/interesse',
@@ -1228,6 +1234,7 @@ export interface FileRoutesByFullPath {
   '/admin/emails/analise': typeof AdminEmailsAnaliseRoute
   '/admin/emails/anuncios': typeof AdminEmailsAnunciosRoute
   '/admin/emails/funil': typeof AdminEmailsFunilRoute
+  '/admin/emails/guia': typeof AdminEmailsGuiaRoute
   '/admin/emails/interesse': typeof AdminEmailsInteresseRoute
   '/admin/extratos/pessoal': typeof AdminExtratosPessoalRoute
   '/api/admin/banners': typeof ApiAdminBannersRouteWithChildren
@@ -1410,6 +1417,7 @@ export interface FileRoutesByTo {
   '/admin/emails/analise': typeof AdminEmailsAnaliseRoute
   '/admin/emails/anuncios': typeof AdminEmailsAnunciosRoute
   '/admin/emails/funil': typeof AdminEmailsFunilRoute
+  '/admin/emails/guia': typeof AdminEmailsGuiaRoute
   '/admin/emails/interesse': typeof AdminEmailsInteresseRoute
   '/admin/extratos/pessoal': typeof AdminExtratosPessoalRoute
   '/api/admin/banners': typeof ApiAdminBannersRouteWithChildren
@@ -1595,6 +1603,7 @@ export interface FileRoutesById {
   '/admin/emails/analise': typeof AdminEmailsAnaliseRoute
   '/admin/emails/anuncios': typeof AdminEmailsAnunciosRoute
   '/admin/emails/funil': typeof AdminEmailsFunilRoute
+  '/admin/emails/guia': typeof AdminEmailsGuiaRoute
   '/admin/emails/interesse': typeof AdminEmailsInteresseRoute
   '/admin/extratos/pessoal': typeof AdminExtratosPessoalRoute
   '/api/admin/banners': typeof ApiAdminBannersRouteWithChildren
@@ -1781,6 +1790,7 @@ export interface FileRouteTypes {
     | '/admin/emails/analise'
     | '/admin/emails/anuncios'
     | '/admin/emails/funil'
+    | '/admin/emails/guia'
     | '/admin/emails/interesse'
     | '/admin/extratos/pessoal'
     | '/api/admin/banners'
@@ -1963,6 +1973,7 @@ export interface FileRouteTypes {
     | '/admin/emails/analise'
     | '/admin/emails/anuncios'
     | '/admin/emails/funil'
+    | '/admin/emails/guia'
     | '/admin/emails/interesse'
     | '/admin/extratos/pessoal'
     | '/api/admin/banners'
@@ -2147,6 +2158,7 @@ export interface FileRouteTypes {
     | '/admin/emails/analise'
     | '/admin/emails/anuncios'
     | '/admin/emails/funil'
+    | '/admin/emails/guia'
     | '/admin/emails/interesse'
     | '/admin/extratos/pessoal'
     | '/api/admin/banners'
@@ -3125,6 +3137,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEmailsFunilRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/emails/guia': {
+      id: '/admin/emails/guia'
+      path: '/emails/guia'
+      fullPath: '/admin/emails/guia'
+      preLoaderRoute: typeof AdminEmailsGuiaRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/emails/interesse': {
       id: '/admin/emails/interesse'
       path: '/emails/interesse'
@@ -3663,6 +3682,7 @@ interface AdminRouteChildren {
   AdminEmailsAnaliseRoute: typeof AdminEmailsAnaliseRoute
   AdminEmailsAnunciosRoute: typeof AdminEmailsAnunciosRoute
   AdminEmailsFunilRoute: typeof AdminEmailsFunilRoute
+  AdminEmailsGuiaRoute: typeof AdminEmailsGuiaRoute
   AdminEmailsInteresseRoute: typeof AdminEmailsInteresseRoute
   AdminExtratosPessoalRoute: typeof AdminExtratosPessoalRoute
   AdminAutomacoesIndexRoute: typeof AdminAutomacoesIndexRoute
@@ -3722,6 +3742,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEmailsAnaliseRoute: AdminEmailsAnaliseRoute,
   AdminEmailsAnunciosRoute: AdminEmailsAnunciosRoute,
   AdminEmailsFunilRoute: AdminEmailsFunilRoute,
+  AdminEmailsGuiaRoute: AdminEmailsGuiaRoute,
   AdminEmailsInteresseRoute: AdminEmailsInteresseRoute,
   AdminExtratosPessoalRoute: AdminExtratosPessoalRoute,
   AdminAutomacoesIndexRoute: AdminAutomacoesIndexRoute,

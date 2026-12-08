@@ -6,6 +6,7 @@ import {
   Activity,
   AlertTriangle,
   BarChart3,
+  BookOpen,
   CheckCircle2,
   Clock,
   Filter,
@@ -109,13 +110,20 @@ function CentralPage() {
     <div className="space-y-6">
       <EmailAbas atual="central" />
 
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold">
-          <Activity className="h-6 w-6 text-primary" /> Central de E-mails
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          A máquina de e-mails da AGRO PARTS num só lugar: saúde, automações e campanhas.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold">
+            <Activity className="h-6 w-6 text-primary" /> Central de E-mails
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            A máquina de e-mails da AGRO PARTS num só lugar: saúde, automações e campanhas.
+          </p>
+        </div>
+        <Link to="/admin/emails/guia">
+          <Button variant="outline" className="gap-1.5">
+            <BookOpen className="h-4 w-4" /> Guia (como usar)
+          </Button>
+        </Link>
       </div>
 
       {st && !st.configurado && (

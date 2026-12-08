@@ -148,6 +148,7 @@ const GRUPOS: Grupo[] = [
           { to: "/admin/emails/analise", label: "Análise" },
           { to: "/admin/emails/funil", label: "Funil e remarketing" },
           { to: "/admin/emails/anuncios", label: "Anúncios" },
+          { to: "/admin/emails/guia", label: "Guia (como usar)" },
         ],
       },
       {
