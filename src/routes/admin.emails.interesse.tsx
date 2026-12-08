@@ -27,9 +27,54 @@ import {
   painelInteresseFn,
 } from "@/lib/automacoes";
 import { BotaoFichaCliente } from "@/components/admin/FichaCliente";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/emails/interesse")({ component: PaginaInteresse });
+
+const PASSOS_INTERESSE: PassoTour[] = [
+  {
+    titulo: "Peças vistas sem orçamento 👀",
+    texto:
+      "A automação mais esperta da casa: quem viu peças e não pediu preço recebe um e-mail com essas peças, cupom e WhatsApp pronto. Em 5 passos você opera tudo.",
+  },
+  {
+    alvo: '[data-tour="acoes"]',
+    titulo: "Ligar, editar e rodar",
+    texto:
+      "Ligada, ela roda sozinha a cada 10 min. «Editar e-mail e regras» abre o editor (horas de espera, dias, cupom). «Rodar agora» dispara na hora, sem esperar.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="estado"]',
+    titulo: "Como ela está configurada",
+    texto:
+      "Resumo em uma linha: quanto espera depois da visita, de quantos dias pega as peças, de quanto em quanto tempo repete e qual o cupom. Verde = ligada.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="periodo"]',
+    titulo: "Período e resultados",
+    texto:
+      "Troque 7 / 30 / 90 dias e os números abaixo mudam: enviados, abertos, cliques, WhatsApp, cupons usados e — o que importa — quem comprou e quanto faturou.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="proxima"]',
+    titulo: "Quem recebe na próxima",
+    texto:
+      "O funil mostra passo a passo quem entra na próxima rodada (nada é enviado aqui). Se a lista estiver vazia, o funil explica em que etapa travou.",
+    lado: "top",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Pronto! ✓",
+    texto:
+      "Tudo o que acontece depois (WhatsApp, cupom, compra) aparece na tabela e soma na aba Análise. O «Tour» repete quando quiser.",
+    lado: "bottom",
+  },
+];
 
 const foto = (u: string | null) =>
   !u ? null : /^(https?:)?\//.test(u) ? u : `/uploads/${u.replace(/^\/?(uploads\/)?/, "")}`;
@@ -110,31 +155,35 @@ function PaginaInteresse() {
             envio e a resposta do cliente.
           </p>
         </div>
-        {!isLoading && !a && <Button onClick={criar}>Criar a automação</Button>}
-        {a && (
-          <div className="flex flex-wrap gap-2">
-            <Button variant={a.ativo ? "outline" : "default"} onClick={() => ligar(!a.ativo)}>
-              {a.ativo ? "Desligar" : "Ligar"}
-            </Button>
-            <Button variant="outline" asChild>
-              <Link to="/admin/automacoes/$id" params={{ id: String(a.id) }}>
-                <Pencil className="mr-1.5 h-4 w-4" /> Editar e-mail e regras
-              </Link>
-            </Button>
-            <Button variant="outline" disabled={rodando} onClick={rodar}>
-              {rodando ? (
-                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-              ) : (
-                <Play className="mr-1.5 h-4 w-4" />
-              )}
-              Rodar agora
-            </Button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2" data-tour="ajuda">
+          <BotaoTour id="interesse" passos={PASSOS_INTERESSE} />
+          {!isLoading && !a && <Button onClick={criar}>Criar a automação</Button>}
+          {a && (
+            <div className="flex flex-wrap gap-2" data-tour="acoes">
+              <Button variant={a.ativo ? "outline" : "default"} onClick={() => ligar(!a.ativo)}>
+                {a.ativo ? "Desligar" : "Ligar"}
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to="/admin/automacoes/$id" params={{ id: String(a.id) }}>
+                  <Pencil className="mr-1.5 h-4 w-4" /> Editar e-mail e regras
+                </Link>
+              </Button>
+              <Button variant="outline" disabled={rodando} onClick={rodar}>
+                {rodando ? (
+                  <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                ) : (
+                  <Play className="mr-1.5 h-4 w-4" />
+                )}
+                Rodar agora
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
       {a && (
         <Card
+          data-tour="estado"
           className={cn(
             "flex flex-wrap items-center gap-x-6 gap-y-1 p-3 text-sm",
             a.ativo ? "border-emerald-300 bg-emerald-50" : "border-amber-300 bg-amber-50",
@@ -159,7 +208,7 @@ function PaginaInteresse() {
         </Card>
       )}
 
-      <div className="flex gap-1">
+      <div className="flex gap-1" data-tour="periodo">
         {[7, 30, 90].map((d) => (
           <button
             key={d}
@@ -375,7 +424,7 @@ function PaginaInteresse() {
               </ul>
             )}
           </Card>
-          <Card className="p-4">
+          <Card className="p-4" data-tour="proxima">
             <h2 className="mb-1 font-semibold">Próxima rodada ({data.proximos.length})</h2>
             <p className="mb-2 text-xs text-muted-foreground">
               Quem receberia o e-mail se a automação rodasse agora (nada é enviado por aqui).

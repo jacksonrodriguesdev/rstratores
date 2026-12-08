@@ -58,6 +58,44 @@ import {
   AnuncioSecao,
   useAnuncioPrevia,
 } from "@/components/admin/email-editor";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
+
+const PASSOS_AUTO_EDITOR: PassoTour[] = [
+  {
+    titulo: "Editor da automação ⚡",
+    texto:
+      "Aqui você ajusta o e-mail automático e as regras de quando ele dispara sozinho. Salva tudo enquanto escreve. 4 passos e você entende a tela.",
+  },
+  {
+    alvo: '[data-tour="auto-ligada"]',
+    titulo: "Ligada ou desligada",
+    texto:
+      "Este interruptor manda: ligada, a automação roda sozinha a cada 10 minutos. O nome ao lado é só pra você se organizar.",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="auto-regras"]',
+    titulo: "Quando enviar e o e-mail",
+    texto:
+      "Coluna da esquerda: em cima «Quando enviar» (o gatilho e os prazos), depois o assunto, o conteúdo, o cupom e PARA QUEM vai.",
+    lado: "right",
+  },
+  {
+    alvo: '[data-tour="auto-previa"]',
+    titulo: "Prévia e teste",
+    texto:
+      "Coluna da direita: o e-mail ao vivo e os botões pra mandar um teste pra você e ver quantos receberiam. A automação só dispara de verdade quando ligada.",
+    lado: "left",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Pronto! ✓",
+    texto:
+      "Mande um teste pra você antes de ligar. Tudo o que ela enviar aparece no painel da automação e na aba Análise. O «Tour» repete quando quiser.",
+    lado: "bottom",
+  },
+];
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/automacoes/$id")({
@@ -222,6 +260,7 @@ function Formulario({ inicial, atualizar }: { inicial: Automacao; atualizar: () 
           aria-label="Nome da automação"
         />
         <label
+          data-tour="auto-ligada"
           className={cn(
             "flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold",
             ativo ? "border-emerald-300 bg-emerald-50 text-emerald-800" : "text-muted-foreground",
@@ -229,6 +268,9 @@ function Formulario({ inicial, atualizar }: { inicial: Automacao; atualizar: () 
         >
           <Switch checked={ativo} onCheckedChange={ligar} /> {ativo ? "Ligada" : "Desligada"}
         </label>
+        <span data-tour="ajuda">
+          <BotaoTour id="editor-automacao" passos={PASSOS_AUTO_EDITOR} autoInicio={false} />
+        </span>
         <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
           {salvo === "salvo" ? (
             <>
@@ -250,7 +292,7 @@ function Formulario({ inicial, atualizar }: { inicial: Automacao; atualizar: () 
       )}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,0.9fr)]">
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4" data-tour="auto-regras">
           <Secao icone={Zap} titulo="Quando enviar" dica={def.gatilho}>
             <Gatilho tipo={inicial.tipo} cfg={cfg} setConf={setConf} />
           </Secao>
@@ -494,7 +536,7 @@ function Formulario({ inicial, atualizar }: { inicial: Automacao; atualizar: () 
           </p>
         </div>
 
-        <div className="space-y-4 xl:sticky xl:top-4 xl:self-start">
+        <div className="space-y-4 xl:sticky xl:top-4 xl:self-start" data-tour="auto-previa">
           <PreviaEmail html={html} assunto={trocarVariaveis(assunto, vars)} preheader={preheader} />
           <Acoes
             a={inicial}

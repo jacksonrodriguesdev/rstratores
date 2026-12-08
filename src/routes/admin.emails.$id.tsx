@@ -64,11 +64,49 @@ import {
 import { DEPARTAMENTOS_UY } from "@/lib/validacao-conta";
 import { getSessionFn } from "@/lib/user-auth";
 import { COR_STATUS, ROTULO_STATUS } from "@/components/admin/email-status";
+import { BotaoTour } from "@/components/admin/BotaoTour";
+import type { PassoTour } from "@/lib/tour";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/emails/$id")({
   component: Editor,
 });
+
+const PASSOS_EDITOR: PassoTour[] = [
+  {
+    titulo: "Editor da campanha ✍️",
+    texto:
+      "Aqui você monta o e-mail e dispara. Tudo salva sozinho enquanto escreve. Em 4 passos você domina a tela.",
+  },
+  {
+    alvo: '[data-tour="nome"]',
+    titulo: "Nome e assunto",
+    texto:
+      "Em cima: o nome interno (só você vê) e o status. O «Assunto» logo abaixo é o que o cliente lê na caixa de entrada — pode testar dois (A/B).",
+    lado: "bottom",
+  },
+  {
+    alvo: '[data-tour="conteudo"]',
+    titulo: "Montar o e-mail",
+    texto:
+      "A coluna da esquerda: imagem, texto, produtos (com preço do dia), blocos prontos e, no fim, PARA QUEM vai (idioma, departamento, quem aceita e-mails).",
+    lado: "right",
+  },
+  {
+    alvo: '[data-tour="previa"]',
+    titulo: "Prévia e envio",
+    texto:
+      "A coluna da direita mostra o e-mail ao vivo. Embaixo: enviar teste pra você, ver quantos recebem, disparar ou agendar. Nada sai sem você mandar.",
+    lado: "left",
+  },
+  {
+    alvo: '[data-tour="ajuda"]',
+    titulo: "Pronto! ✓",
+    texto:
+      "Sempre mande um teste pra você antes de disparar. Os resultados aparecem na lista de campanhas e na aba Análise. O «Tour» repete quando quiser.",
+    lado: "bottom",
+  },
+];
 
 const ROTULO_ENVIO: Record<string, string> = {
   ENVIADO: "Enviado",
@@ -215,6 +253,7 @@ function Formulario({ inicial, atualizar }: { inicial: Campanha; atualizar: () =
           disabled={enviando}
           className="h-10 max-w-md text-lg font-semibold"
           aria-label="Nome interno da campanha"
+          data-tour="nome"
         />
         <span
           className={cn(
@@ -223,6 +262,9 @@ function Formulario({ inicial, atualizar }: { inicial: Campanha; atualizar: () =
           )}
         >
           {ROTULO_STATUS[inicial.status]}
+        </span>
+        <span data-tour="ajuda">
+          <BotaoTour id="editor-campanha" passos={PASSOS_EDITOR} autoInicio={false} />
         </span>
         <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
           {salvo === "salvo" ? (
@@ -240,7 +282,11 @@ function Formulario({ inicial, atualizar }: { inicial: Campanha; atualizar: () =
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(380px,0.9fr)]">
-        <fieldset disabled={enviando} className="min-w-0 space-y-4 disabled:opacity-70">
+        <fieldset
+          disabled={enviando}
+          className="min-w-0 space-y-4 disabled:opacity-70"
+          data-tour="conteudo"
+        >
           <Secao
             icone={Type}
             titulo="Assunto"
@@ -503,7 +549,7 @@ function Formulario({ inicial, atualizar }: { inicial: Campanha; atualizar: () =
           <PublicoSecao publico={publico} aoMudar={setPublico} />
         </fieldset>
 
-        <div className="space-y-4 xl:sticky xl:top-4 xl:self-start">
+        <div className="space-y-4 xl:sticky xl:top-4 xl:self-start" data-tour="previa">
           <PreviaEmail html={html} assunto={assunto} preheader={preheader} />
           <Envio
             camp={inicial}
