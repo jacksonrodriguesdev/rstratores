@@ -25,7 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { MODELOS_EMAIL } from "@/lib/email-modelos";
+import { modelosDisponiveis } from "@/lib/email-modelos";
 import { TEMAS } from "@/lib/email-blocos";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -147,7 +147,7 @@ function EmailsPage() {
           <Mail className="h-12 w-12 text-muted-foreground/40" />
           <p className="mt-3 font-semibold">Nenhuma campanha ainda</p>
           <p className="text-sm text-muted-foreground">
-            Comece com um dos modelos prontos (Black Friday, ofertas, boas-vindas…).
+            Comece com um dos modelos prontos (ofertas, boas-vindas, categoria…) ou em branco.
           </p>
           <Button className="mt-4" onClick={() => setGaleria(true)}>
             <Plus className="mr-2 h-4 w-4" /> Criar a primeira
@@ -295,7 +295,7 @@ function EmailsPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="grid max-h-[70vh] gap-3 overflow-y-auto sm:grid-cols-2 lg:grid-cols-4">
-            {MODELOS_EMAIL.map((m) => {
+            {modelosDisponiveis().map((m) => {
               const t = TEMAS.find((x) => x.id === m.tema) ?? TEMAS[0];
               return (
                 <button

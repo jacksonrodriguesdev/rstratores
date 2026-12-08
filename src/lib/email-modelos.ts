@@ -317,6 +317,20 @@ export const MODELOS_EMAIL: ModeloEmail[] = [
   },
 ];
 
+// Modelos de Black Friday só aparecem na temporada (45 dias antes até o fim). Fora disso,
+// "Nova campanha" mostra só os modelos livres (ofertas, boas-vindas, categoria, em branco…),
+// para a campanha não ficar "presa" ao Black o ano inteiro.
+export function modelosDisponiveis(agora = new Date()): ModeloEmail[] {
+  const ano = agora.getUTCFullYear();
+  let d = datasBlackFriday(ano);
+  if (d.fim.getTime() < agora.getTime()) d = datasBlackFriday(ano + 1);
+  const t = agora.getTime();
+  const emTemporada = t >= d.inicio.getTime() - 45 * 86400_000 && t <= d.fim.getTime();
+  const livres = MODELOS_EMAIL.filter((m) => m.tema !== "black");
+  const black = MODELOS_EMAIL.filter((m) => m.tema === "black");
+  return emTemporada ? [...black, ...livres] : livres;
+}
+
 export function conteudoDoModelo(m: ModeloEmail): ConteudoEmail {
   const tema = TEMAS.find((t) => t.id === m.tema) ?? TEMAS[0];
   return {
