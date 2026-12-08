@@ -38,8 +38,9 @@ import { CONFIG_PADRAO } from "@/lib/campanha-comum";
 import { cn } from "@/lib/utils";
 import { AbaIndicacoes } from "@/components/admin/IndicacoesAdmin";
 
-// Admin → Campanhas e cupons: Black Friday (ou outra campanha) com pré-campanha, contagem, site em
-// preto e dourado, descontos por categoria/marca/peça e cupons (inclusive "mistério").
+// Admin → Campanhas e cupons: qualquer campanha (Black Friday, Navidad, Zafra, aniversário…) com
+// pré-campanha, contagem regressiva, descontos por categoria/marca/peça, tema opcional em preto e
+// dourado, cupons (inclusive "mistério") e e-mails disparados sozinhos (ver campanha-emails.server).
 export const Route = createFileRoute("/admin/campanhas")({ component: Campanhas });
 
 const FASE_ROTULO: Record<string, [string, string]> = {
@@ -69,8 +70,9 @@ function Campanhas() {
           <Flame className="h-6 w-6 text-primary" /> Campanhas e cupons
         </h1>
         <p className="text-sm text-zinc-500">
-          Black Friday com contagem regressiva, pré-campanha, site em preto e dourado, descontos por
-          categoria, marca ou peça, e cupons.
+          Qualquer campanha — Black Friday, Navidad, Zafra, aniversário — com contagem regressiva,
+          pré-campanha, descontos por categoria/marca/peça e cupons. Campanha ativa dispara os
+          e-mails sozinha (chegando, começou, último dia).
         </p>
       </div>
       <div className="flex gap-2">
@@ -111,11 +113,7 @@ function AbaCampanhas() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        <Button onClick={novaBlack} className="gap-1.5 bg-black text-[#f2c94c] hover:bg-zinc-900">
-          <Sparkles className="h-4 w-4" /> Criar Black Friday (modelo pronto)
-        </Button>
         <Button
-          variant="outline"
           className="gap-1.5"
           onClick={() => {
             const agora = Date.now();
@@ -127,12 +125,30 @@ function AbaCampanhas() {
               inicio: new Date(agora + 8 * 86400000).toISOString(),
               fim: new Date(agora + 11 * 86400000).toISOString(),
               tema: "padrao",
-              config: { ...CONFIG_PADRAO, selo: "OFERTA" },
+              config: {
+                ...CONFIG_PADRAO,
+                selo: "OFERTA",
+                titulo: "Ofertas AGRO PARTS",
+                titulo_pt: "Ofertas AGRO PARTS",
+                subtitulo: "Descuentos en repuestos con código original.",
+                subtitulo_pt: "Descontos em peças com código original.",
+                barra_pre: "Falta para las ofertas",
+                barra_pre_pt: "Falta para as ofertas",
+                barra_black: "Ofertas: descuentos en el sitio · termina en",
+                barra_black_pt: "Ofertas: descontos no site · termina em",
+              },
               regras: [],
             });
           }}
         >
-          <Plus className="h-4 w-4" /> Campanha em branco
+          <Plus className="h-4 w-4" /> Nova campanha
+        </Button>
+        <Button
+          variant="outline"
+          onClick={novaBlack}
+          className="gap-1.5 border-zinc-800 text-zinc-800 hover:bg-zinc-900 hover:text-[#f2c94c]"
+        >
+          <Sparkles className="h-4 w-4" /> Black Friday (modelo pronto)
         </Button>
       </div>
 
@@ -142,8 +158,8 @@ function AbaCampanhas() {
         </p>
       ) : !lista.length && !form ? (
         <Card className="p-6 text-sm text-zinc-600">
-          Nenhuma campanha ainda. Clique em <b>Criar Black Friday</b>: as datas deste ano já vêm
-          calculadas (pré de 30 dias antes, Black na sexta e até o Cyber Monday).
+          Nenhuma campanha ainda. Clique em <b>Nova campanha</b> para criar qualquer campanha, ou em{" "}
+          <b>Black Friday (modelo pronto)</b> para já vir com as datas deste ano calculadas.
         </Card>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
@@ -331,7 +347,7 @@ function EditorCampanha({
           />
         </label>
         <label className="text-sm font-semibold">
-          Começa a Black (descontos da campanha)
+          Começa a campanha (descontos entram no ar)
           <Input
             type="datetime-local"
             value={paraLocal(f.inicio)}
