@@ -1259,6 +1259,10 @@ export function iniciarAgendador() {
     import("./email.server")
       .then((m) => m.dispararAgendadas())
       .catch((e) => console.error("campanhas agendadas", e?.message ?? e));
+    // Campanha do site no ar → e-mails automáticos (pré / começou / último dia)
+    import("./campanha-emails.server")
+      .then((m) => m.processarCampanhaSite())
+      .catch((e) => console.error("campanha-site e-mails", e?.message ?? e));
     // Peças e catálogos novos/alterados → Bing pela IndexNow
     import("./indexnow.server")
       .then((m) => m.indexNowPendentes())

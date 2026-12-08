@@ -87,7 +87,7 @@ export const lerConfigCampanha = (s: string | null | undefined): ConfigCampanha 
 };
 
 // ---------------------------------------------------------------- campanha no ar
-type CampanhaNoAr = {
+export type CampanhaNoAr = {
   id: number;
   nome: string;
   tema: string;
