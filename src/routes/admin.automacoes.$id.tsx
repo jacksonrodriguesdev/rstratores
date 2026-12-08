@@ -684,7 +684,25 @@ function Gatilho({
           />,
         )}
         {linha(
-          "No máximo 1 e-mail por cliente a cada",
+          "E-mails na sequência de resgate",
+          <Numero
+            valor={cfg.passos ?? 1}
+            min={1}
+            aoMudar={(n) => setConf("passos", Math.min(3, Math.max(1, n)))}
+            sufixo="passos (até 3)"
+          />,
+        )}
+        {linha(
+          "Dias entre um passo e o seguinte",
+          <Numero
+            valor={cfg.gapDias}
+            min={1}
+            aoMudar={(n) => setConf("gapDias", n)}
+            sufixo="dias"
+          />,
+        )}
+        {linha(
+          "Recomeçar a série para o mesmo cliente só depois de",
           <Numero
             valor={cfg.intervaloDias}
             aoMudar={(n) => setConf("intervaloDias", n)}
@@ -693,8 +711,8 @@ function Gatilho({
         )}
         <p className="text-xs text-muted-foreground">
           Só para quem não pediu nada no período (WhatsApp, cotação, carrinho, link de pagamento ou
-          venda). Cada cliente recebe o próprio cupom, de uso único. Acompanhe em E-mail marketing →
-          Peças vistas.
+          venda). Passo 1 traz o cupom padrão; os seguintes aumentam o desconto (reforço → última
+          chance) e param assim que o cliente negocia. Acompanhe em E-mail marketing → Peças vistas.
         </p>
       </>
     );

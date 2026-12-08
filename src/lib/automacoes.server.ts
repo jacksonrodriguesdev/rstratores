@@ -369,9 +369,42 @@ export async function selecionarInteresse(
   if (funil) Object.assign(funil, { viram: porCliente.size, passouEspera: ids.length });
   if (!ids.length) return [];
   const ok = await elegiveis(publico);
-  const recentes = await jaRecebeu(autoId, [], new Date(agora - (cfg.intervaloDias ?? 14) * DIA));
   const aceitam = ids.filter((u) => ok.has(u));
-  const candidatos = aceitam.filter((u) => !recentes.has(String(u)));
+  // Sequência de resgate: o passo de cada cliente vem do último e-mail que ele recebeu desta
+  // automação (a chave guarda o passo: interesse:S<n>:...). Passos curtos para caberem na janela.
+  const passos = Math.max(1, Math.min(3, cfg.passos ?? 1));
+  const gap = (cfg.gapDias ?? 2) * DIA;
+  const cooldown = (cfg.intervaloDias ?? 14) * DIA;
+  const hist = aceitam.length
+    ? await prisma.email_envios.findMany({
+        where: { automacao_id: autoId, status: { not: "FALHA" }, user_id: { in: aceitam } },
+        select: { user_id: true, chave: true, created_at: true },
+        orderBy: { id: "desc" },
+      })
+    : [];
+  const ultimoDe = new Map<number, { chave: string; em: number }>();
+  for (const h of hist)
+    if (h.user_id != null && !ultimoDe.has(h.user_id))
+      ultimoDe.set(h.user_id, { chave: h.chave ?? "", em: h.created_at.getTime() });
+  const passoDaChave = (chave: string) => {
+    const m = /interesse:S(\d)/.exec(chave || "");
+    return m ? Number(m[1]) : 1;
+  };
+  const passoDe = new Map<number, number>();
+  for (const u of aceitam) {
+    const last = ultimoDe.get(u);
+    if (!last) {
+      passoDe.set(u, 1);
+      continue;
+    }
+    const anterior = passoDaChave(last.chave);
+    const decorrido = agora - last.em;
+    if (anterior >= passos) {
+      if (decorrido >= cooldown) passoDe.set(u, 1); // série completa: recomeça após o descanso
+    } else if (decorrido >= gap) passoDe.set(u, anterior + 1);
+    // senão: ainda esperando o intervalo entre passos
+  }
+  const candidatos = aceitam.filter((u) => passoDe.has(u));
   if (funil) Object.assign(funil, { aceitam: aceitam.length, naoReceberam: candidatos.length });
   if (!candidatos.length) return [];
   // Quem pediu alguma coisa no período fica de fora
@@ -420,10 +453,12 @@ export async function selecionarInteresse(
   if (funil) funil.naoPediram = candidatos.filter((u) => !pediram.has(u)).length;
   const { idiomasDosClientes } = await import("./idioma-cliente.server");
   const idiomas = await idiomasDosClientes(candidatos.filter((u) => !pediram.has(u)));
+  const pctBase = Math.max(0, Math.min(50, Math.round(Number(cfg.descontoPct ?? 5))));
   const envios: Envio[] = [];
   for (const uid of candidatos) {
     if (pediram.has(uid)) continue;
     const idioma = idiomas.get(uid) ?? "es";
+    const passo = passoDe.get(uid)!;
     const skus = [...porCliente.get(uid)!.entries()]
       .sort((a, b) => b[1].vezes - a[1].vezes || b[1].ultima - a[1].ultima)
       .map(([s]) => s)
@@ -431,9 +466,10 @@ export async function selecionarInteresse(
     const produtos = await produtosEmail(skus, undefined, undefined, idioma);
     if (!produtos.length) continue;
     const lista = produtos.map((p) => `• ${p.nome} (Cód. ${p.codigo})`).join("\n");
-    envios.push({
-      user: ok.get(uid)!,
-      chave: `interesse:${[...skus].sort().join(",")}`.slice(0, 150),
+    const dest = ok.get(uid)!;
+    const envio: Envio = {
+      user: dest,
+      chave: `interesse:S${passo}:${[...skus].sort().join(",")}`.slice(0, 150),
       produtos,
       idioma,
       vars: { repuesto: produtos[0].nome },
@@ -442,7 +478,27 @@ export async function selecionarInteresse(
         idioma === "pt"
           ? `Olá! Recebi o e-mail da AGRO PARTS e quero negociar estas peças:\n${lista}`
           : `¡Hola! Recibí el e-mail de AGRO PARTS y quiero negociar estos repuestos:\n${lista}`,
-    });
+    };
+    // Passos finais escalam o desconto e trazem assunto próprio (reforço → última chance)
+    if (passo > 1 && pctBase > 0) {
+      const ultima = passo >= passos;
+      envio.cupom = await cupomExclusivo(
+        Math.min(50, pctBase + (ultima ? 10 : 5)),
+        cfg.validadeDias ?? 7,
+        dest.nome_completo,
+        idioma,
+      );
+      envio.assunto =
+        idioma === "pt"
+          ? ultima
+            ? "{{nombre}}, última chance nas peças que você viu ⏳"
+            : "{{nombre}}, um desconto a mais nas suas peças 🎁"
+          : ultima
+            ? "{{nombre}}, última oportunidad por tus repuestos ⏳"
+            : "{{nombre}}, un descuento extra en tus repuestos 🎁";
+      envio.preheader = idioma === "pt" ? "Seu cupom vence em breve." : "Tu cupón vence pronto.";
+    }
+    envios.push(envio);
   }
   return envios;
 }
@@ -1019,12 +1075,14 @@ export async function enviarAutomacao(a: Automacao, envios: Envio[]) {
     const pct = Math.max(0, Math.min(50, Math.round(Number(cfg.descontoPct ?? 0))));
     if (pct > 0)
       for (const e of envios)
-        e.cupom = await cupomExclusivo(
-          pct,
-          cfg.validadeDias ?? 7,
-          e.user.nome_completo,
-          e.idioma ?? "es",
-        );
+        // Passos 2/3 da sequência já trazem o cupom (maior) definido no gatilho; passo 1 ganha o padrão
+        if (!e.cupom)
+          e.cupom = await cupomExclusivo(
+            pct,
+            cfg.validadeDias ?? 7,
+            e.user.nome_completo,
+            e.idioma ?? "es",
+          );
   }
   for (let i = 0; i < envios.length; i += 50) {
     const lote = envios.slice(i, i + 50);

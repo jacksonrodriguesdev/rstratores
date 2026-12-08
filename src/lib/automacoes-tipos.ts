@@ -114,9 +114,9 @@ export const TIPOS: DefTipo[] = [
     tipo: "interesse_sem_pedido",
     nome: "Peças vistas sem orçamento",
     descricao:
-      "Quem viu peças no site e não pediu preço recebe essas mesmas peças, com fotos, um cupom exclusivo e o WhatsApp pronto para negociar.",
+      "Quem viu peças no site e não pediu preço recebe essas mesmas peças, com fotos e cupom, em sequência: proposta → reforço → última chance. Para sozinho quando o cliente negocia ou compra.",
     gatilho:
-      "N horas depois da última visita do cliente cadastrado, se ele viu peças e não mandou cotação, carrinho nem WhatsApp.",
+      "N horas depois da última visita do cliente cadastrado, se ele viu peças e não mandou cotação, carrinho nem WhatsApp. Os passos seguintes saem a cada poucos dias, com desconto maior.",
     cor: "#b45309",
     emoji: "👀",
     produtos: true,
@@ -128,6 +128,8 @@ export const TIPOS: DefTipo[] = [
       maxProdutos: 6,
       descontoPct: 5,
       validadeDias: 7,
+      passos: 3,
+      gapDias: 2,
     },
     assunto: "{{nombre}}, preparamos una propuesta para tus repuestos",
     preheader: "Los repuestos que viste en AGRO PARTS, con un descuento exclusivo para vos.",
