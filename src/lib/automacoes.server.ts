@@ -37,10 +37,13 @@ type Envio = {
   whatsappTexto?: string;
   vars?: Record<string, string>;
   botaoUrl?: string;
-  // Cupom exclusivo deste cliente (peças vistas sem orçamento)
+  // Cupom exclusivo deste cliente (peças vistas sem orçamento, passos do resgate)
   cupom?: { codigo: string; texto: string; validade: string };
   // Idioma do cliente (pt = Sul do Brasil): textos, preços em R$ e links /pt
   idioma?: "es" | "pt";
+  // Assunto/preheader próprios deste envio (sequência de resgate, teste A/B)
+  assunto?: string;
+  preheader?: string;
 };
 
 // Cupom exclusivo de uso único (peças vistas sem orçamento)
@@ -655,7 +658,12 @@ async function gatilho(
   }
 
   if (tipo === "reengajamento") {
+    // Sequência de resgate: lembrete → oferta (cupom) → última chance. O passo de cada cliente vem
+    // do último e-mail que ele recebeu desta automação (a chave guarda o passo: reeng:S<n>:<dia>).
     const limite = new Date(agora - (cfg.dias ?? 45) * DIA);
+    const passos = Math.max(1, Math.min(3, cfg.passos ?? 1));
+    const gap = (cfg.gapDias ?? 3) * DIA;
+    const cooldown = (cfg.intervaloDias ?? 60) * DIA;
     const users = await prisma.users.findMany({
       where: {
         role: { not: "ADMIN" },
@@ -665,13 +673,59 @@ async function gatilho(
       take: 2000,
     });
     const ok = await elegiveis(publico);
-    const recentes = await jaRecebeu(a.id, [], new Date(agora - (cfg.intervaloDias ?? 60) * DIA));
-    return {
-      envios: users
-        .filter((u) => ok.has(u.id) && !recentes.has(String(u.id)))
-        .slice(0, 300)
-        .map((u) => ({ user: ok.get(u.id)!, chave: "reeng" })),
+    const cands = users.filter((u) => ok.has(u.id));
+    if (!cands.length) return { envios: [] };
+    // Último e-mail de reengajamento de cada candidato (para saber em que passo ele está)
+    const hist = await prisma.email_envios.findMany({
+      where: {
+        automacao_id: a.id,
+        status: { not: "FALHA" },
+        user_id: { in: cands.map((u) => u.id) },
+      },
+      select: { user_id: true, chave: true, created_at: true },
+      orderBy: { id: "desc" },
+    });
+    const ultimoDe = new Map<number, { chave: string; em: number }>();
+    for (const h of hist)
+      if (h.user_id != null && !ultimoDe.has(h.user_id))
+        ultimoDe.set(h.user_id, { chave: h.chave ?? "", em: h.created_at.getTime() });
+    const passoDaChave = (chave: string) => {
+      const m = /reeng:S(\d)/.exec(chave || "");
+      return m ? Number(m[1]) : 1;
     };
+    const dia = emMontevideu(agora).toISOString().slice(0, 10);
+    const envios: Envio[] = [];
+    for (const u of cands) {
+      const last = ultimoDe.get(u.id);
+      let passo: number;
+      if (!last) passo = 1;
+      else {
+        const anterior = passoDaChave(last.chave);
+        const decorrido = agora - last.em;
+        if (anterior >= passos) {
+          if (decorrido >= cooldown)
+            passo = 1; // fim da série: recomeça depois do descanso
+          else continue;
+        } else if (decorrido >= gap) passo = anterior + 1;
+        else continue; // ainda esperando o intervalo entre passos
+      }
+      const dest = ok.get(u.id)!;
+      const envio: Envio = { user: dest, chave: `reeng:S${passo}:${dia}` };
+      // Passos finais ganham cupom e assunto próprios (oferta → última chance)
+      if (passo > 1) {
+        const ultima = passo >= passos;
+        envio.cupom = await cupomExclusivo(ultima ? 12 : 10, ultima ? 7 : 15, dest.nome_completo);
+        envio.assunto = ultima
+          ? "{{nombre}}, última oportunidad: tu cupón te espera ⏳"
+          : "{{nombre}}, volvé con un descuento 🎁";
+        envio.preheader = ultima
+          ? "Tu descuento vence pronto. Usalo en repuestos para tu tractor."
+          : "Un cupón para tu próxima compra de repuestos.";
+      }
+      envios.push(envio);
+      if (envios.length >= 300) break;
+    }
+    return { envios };
   }
 
   if (tipo === "carteira_vence") {
@@ -1005,11 +1059,12 @@ export async function enviarAutomacao(a: Automacao, envios: Envio[]) {
         : codigoCupom
           ? `¡Hola! Quiero usar mi cupón ${codigoCupom}`
           : null;
-      const preheader = pt ? def.pt!.preheader : a.preheader;
+      // Assunto/preheader do envio (sequência de resgate, A/B) têm prioridade sobre os da automação
+      const preheader = e.preheader ?? (pt ? def.pt!.preheader : a.preheader);
       const pre = preheader ? trocarVariaveis(preheader, v) : null;
       return montarMensagem(
         conteudo,
-        trocarVariaveis(pt ? def.pt!.assunto : a.assunto, v),
+        trocarVariaveis(e.assunto ?? (pt ? def.pt!.assunto : a.assunto), v),
         pre,
         origem,
         { id: e.user.id, email: e.user.email, nome: e.user.nome_completo },

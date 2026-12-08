@@ -843,7 +843,25 @@ function Gatilho({
           <Numero valor={cfg.dias} min={1} aoMudar={(n) => setConf("dias", n)} sufixo="dias" />,
         )}
         {linha(
-          "Repetir para o mesmo cliente só depois de",
+          "E-mails na sequência de resgate",
+          <Numero
+            valor={cfg.passos ?? 1}
+            min={1}
+            aoMudar={(n) => setConf("passos", Math.min(3, Math.max(1, n)))}
+            sufixo="passos (até 3)"
+          />,
+        )}
+        {linha(
+          "Dias entre um passo e o seguinte",
+          <Numero
+            valor={cfg.gapDias}
+            min={1}
+            aoMudar={(n) => setConf("gapDias", n)}
+            sufixo="dias"
+          />,
+        )}
+        {linha(
+          "Recomeçar a série para o mesmo cliente só depois de",
           <Numero
             valor={cfg.intervaloDias}
             min={1}
@@ -851,6 +869,10 @@ function Gatilho({
             sufixo="dias"
           />,
         )}
+        <p className="px-1 text-xs text-muted-foreground">
+          Passo 1 é o lembrete; os seguintes levam cupom (oferta → última chance). A série para
+          sozinha assim que o cliente volta ao site.
+        </p>
       </>
     );
   return null;

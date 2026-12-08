@@ -39,6 +39,8 @@ export type ConfigAutomacao = {
   hora?: number; // data especial: a partir desta hora
   descontoPct?: number; // peças vistas: cupom exclusivo de N% para cada cliente (0 = sem cupom)
   validadeDias?: number; // peças vistas: validade do cupom exclusivo
+  passos?: number; // reengajamento: nº de e-mails da sequência de resgate (1 a 3)
+  gapDias?: number; // reengajamento: dias entre um passo e o seguinte
 };
 
 export type DefTipo = {
@@ -298,13 +300,15 @@ export const TIPOS: DefTipo[] = [
   {
     tipo: "reengajamento",
     nome: "Cliente inativo",
-    descricao: "Chama de volta quem não entra no site há um tempo.",
-    gatilho: "Quando o cliente fica N dias sem entrar no site.",
+    descricao:
+      "Chama de volta quem não entra no site há um tempo, em sequência: lembrete → oferta com cupom → última chance. Para sozinho quando o cliente volta.",
+    gatilho:
+      "Quando o cliente fica N dias sem entrar no site. Os passos seguintes saem a cada poucos dias, enquanto ele não voltar.",
     cor: "#7c4dbd",
     emoji: "💬",
     produtos: false,
     enviarAgora: true,
-    config: { dias: 45, intervaloDias: 60 },
+    config: { dias: 45, intervaloDias: 60, passos: 3, gapDias: 3 },
     assunto: "{{nombre}}, te extrañamos en AGRO PARTS",
     preheader: "Nuevos repuestos y catálogos para tu tractor.",
     conteudo: base({
