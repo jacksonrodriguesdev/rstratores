@@ -547,9 +547,17 @@ function Gatilho({
             sufixo="peças"
           />,
         )}
+        {linha(
+          "Enviar no melhor horário (pico de abertura)",
+          <Switch
+            checked={cfg.melhorHorario !== false}
+            onCheckedChange={(v) => setConf("melhorHorario", v)}
+          />,
+        )}
         <p className="px-1 text-xs text-muted-foreground">
           Totalmente automático: a cada leva o sistema escolhe a próxima categoria da loja e manda
-          as peças de menor preço dela para todos os clientes. Você só liga e acompanha.
+          as peças de menor preço dela para todos os clientes, nos horários em que eles mais abrem.
+          Você só liga e acompanha.
         </p>
       </>
     );

@@ -33,6 +33,7 @@ export type ConfigAutomacao = {
   minimo?: number; // % mínimo de desconto/queda para avisar
   horas?: number; // carrinho abandonado: parado há N horas · catálogo aberto: espera N horas
   intervaloHoras?: number; // ofertas da loja: manda uma leva a cada N horas (ex.: 30h)
+  melhorHorario?: boolean; // ofertas da loja: só dispara nos horários de pico de abertura
   alvo?: "marca" | "todos"; // catálogo novo: só quem abriu catálogos da marca, ou todo o público
   data?: string; // data especial: AAAA-MM-DD (horário de Montevidéu)
   hora?: number; // data especial: a partir desta hora
@@ -79,7 +80,7 @@ export const TIPOS: DefTipo[] = [
     produtos: true,
     enviarAgora: false,
     variaveis: { categoria: "Filtros" },
-    config: { intervaloHoras: 30, maxProdutos: 4 },
+    config: { intervaloHoras: 30, maxProdutos: 4, melhorHorario: true },
     assunto: "🏷️ {{nombre}}, ofertas en {{categoria}} para tu tractor",
     preheader: "Repuestos de {{categoria}} con el mejor precio en AGRO PARTS.",
     conteudo: base({

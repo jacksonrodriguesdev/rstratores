@@ -467,6 +467,11 @@ async function gatilho(
       select: { created_at: true },
     });
     if (ultimo && agora - ultimo.created_at.getTime() < intervalo) return { envios: [] };
+    // Melhor horário: passada a cadência, espera cair numa hora de pico de abertura para disparar
+    if (cfg.melhorHorario !== false) {
+      const { bomMomentoEnvio } = await import("./horario-envio.server");
+      if (!(await bomMomentoEnvio(agora))) return { envios: [] };
+    }
 
     const cats = await categoriasParaOfertas();
     if (!cats.length) return { envios: [] };
