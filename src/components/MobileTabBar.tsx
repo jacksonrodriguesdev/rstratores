@@ -16,6 +16,7 @@ import {
   Bell,
   UserCircle,
   BookOpen,
+  Ticket,
 } from "lucide-react";
 import { caminhoesAtivaFn } from "@/lib/caminhoes";
 import { abrirFotoPieza } from "@/components/FotoPieza";
@@ -242,6 +243,9 @@ export function MobileTabBar() {
             </ItemConta>
             <ItemConta to="/favoritos" icon={Heart} onClose={() => setSheet(null)}>
               {t("Mis favoritos", "Meus favoritos")}
+            </ItemConta>
+            <ItemConta to="/cupones" icon={Ticket} onClose={() => setSheet(null)}>
+              {t("Mis cupones", "Meus cupons")}
             </ItemConta>
 
             <div className="my-1 h-px bg-zinc-200/70" />

@@ -23,6 +23,7 @@ import {
   BookOpen,
   UserCircle,
   Wheat,
+  Ticket,
 } from "lucide-react";
 import { whatsappContactUrl, PHONE_DISPLAY } from "@/lib/whatsapp";
 import {
@@ -364,6 +365,12 @@ export function SiteHeader() {
                     <Link to="/favoritos" className="flex items-center gap-2.5">
                       <Heart className="h-4 w-4 text-muted-foreground" />
                       {t("Mis favoritos", "Meus favoritos")}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link to="/cupones" className="flex items-center gap-2.5">
+                      <Ticket className="h-4 w-4 text-muted-foreground" />
+                      {t("Mis cupones", "Meus cupons")}
                     </Link>
                   </DropdownMenuItem>
 

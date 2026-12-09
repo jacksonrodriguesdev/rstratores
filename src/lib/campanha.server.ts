@@ -479,6 +479,25 @@ export async function avisarCupomDaBase(cupomId: number) {
   } catch (e) {
     console.error("cupom push:", e);
   }
+
+  // Sininho (clientes com conta): cai na mesma caixa das novidades de pedido, com link p/ /cupones
+  try {
+    const titulo = (
+      pt ? `🎟️ Cupom ${c.codigo} (${valorTxt})` : `🎟️ Cupón ${c.codigo} (${valorTxt})`
+    ).slice(0, 200);
+    const texto =
+      desc || validade || (pt ? "Toque para ver seus cupons" : "Tocá para ver tus cupones");
+    const ids = await prisma.users.findMany({ select: { id: true } });
+    for (let i = 0; i < ids.length; i += 500) {
+      await prisma.notificacoes.createMany({
+        data: ids
+          .slice(i, i + 500)
+          .map((u) => ({ user_id: u.id, titulo, texto, link: "/cupones" })),
+      });
+    }
+  } catch (e) {
+    console.error("cupom sininho:", e);
+  }
   return { ok: true as const };
 }
 
