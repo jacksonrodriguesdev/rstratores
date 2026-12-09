@@ -1,0 +1,133 @@
+// Padrão comercial de SEO (ver docs/SEO_PADRAO_COMERCIAL.md). Fonte única de verdade para os
+// hubs de marca em espanhol (foco Uruguai): fórmulas de título/descrição, taxonomia de
+// palavras-chave e um montador de <head>. Puro (sem dependências de servidor): importável em
+// qualquer rota/componente.
+import { SITE_URL } from "./site";
+
+const nf = (n: number) => n.toLocaleString("es-UY");
+
+// ---------------------------------------------------------------- Taxonomia de palavras-chave
+// Modificadores de intenção (anexar ao long-tail quando fizer sentido).
+export const MODIFICADORES_INTENCION = [
+  "precio",
+  "comprar",
+  "original",
+  "compatible",
+  "código",
+  "usado",
+  "oferta",
+  "dónde comprar",
+  "cotización",
+];
+
+// Tipos de peça mais buscados (long-tail transacional) — comum a tratores de qualquer marca.
+export const PIEZAS_TRACTOR = [
+  "kit de junta de motor",
+  "bomba hidráulica",
+  "filtro de aceite",
+  "filtro de combustible",
+  "disco de embrague",
+  "retén de cigüeñal",
+  "bomba de agua",
+  "turbina / turbo",
+  "pistón y camisa",
+  "corona y piñón",
+  "cardán",
+  "alternador",
+];
+
+// Cidades-polo agrícolas do Uruguai (slugs em locais-seo.ts) para links internos.
+export const CIUDADES_POLO = [
+  "montevideo",
+  "canelones",
+  "san-jose-de-mayo",
+  "colonia-del-sacramento",
+  "mercedes",
+  "fray-bentos",
+  "paysandu",
+  "salto",
+  "young",
+  "durazno",
+  "florida",
+  "tacuarembo",
+  "melo",
+  "treinta-y-tres",
+];
+
+// ---------------------------------------------------------------- Fórmulas de título/descrição
+const SUFIXO = " | AGRO PARTS";
+
+export const tituloHubMarca = (marca: string) =>
+  `Repuestos ${marca} en Uruguay — toda la línea${SUFIXO}`;
+export const descHubMarca = (marca: string, n: number) =>
+  `Más de ${nf(n)} repuestos ${marca} con código original: motor, transmisión, hidráulica, frenos y filtros. Series y modelos. Envíos a todo Uruguay y cotización por WhatsApp.`;
+
+export const tituloSerie = (marca: string, serie: string) =>
+  `Repuestos ${marca} ${serie} en Uruguay${SUFIXO}`;
+
+export const tituloModelo = (marca: string, modelo: string) =>
+  `Repuestos ${marca} ${modelo} en Uruguay${SUFIXO}`;
+export const descModelo = (marca: string, modelo: string, hp?: string) =>
+  `Repuestos para el tractor ${marca} ${modelo}${hp ? ` (${hp})` : ""}: motor, transmisión, tracción, hidráulica, frenos, embrague y filtros con código original. Cotizá por WhatsApp. Envíos a todo Uruguay.`;
+
+export const tituloComponente = (marca: string, componente: string) =>
+  `${componente} ${marca} en Uruguay${SUFIXO}`;
+export const descComponente = (marca: string, componente: string, n: number) =>
+  `${nf(n)} repuestos de ${componente.toLowerCase()} ${marca} con código original y compatibilidad. Envíos a todo Uruguay y cotización por WhatsApp.`;
+
+// ---------------------------------------------------------------- Montador de <head>
+// Reduz o boilerplate das rotas: title + description + Open Graph + canonical + JSON-LD.
+export function cabecalhoSEO(opts: {
+  path: string; // caminho a partir da raiz, ex.: "/repuestos-john-deere"
+  title: string;
+  description: string;
+  jsonld?: unknown[];
+}) {
+  const url = `${SITE_URL}${opts.path}`;
+  return {
+    links: [{ rel: "canonical", href: url }],
+    meta: [
+      { title: opts.title },
+      { name: "description", content: opts.description },
+      { property: "og:url", content: url },
+      { property: "og:title", content: opts.title },
+      { property: "og:description", content: opts.description },
+      { property: "og:type", content: "website" },
+    ],
+    scripts: (opts.jsonld ?? []).map((ld) => ({
+      type: "application/ld+json",
+      children: JSON.stringify(ld),
+    })),
+  };
+}
+
+// JSON-LD de loja/oferta padrão para páginas comerciais de marca.
+export function ldStoreMarca(opts: {
+  url: string;
+  nome: string;
+  marca: string;
+  total?: number;
+  categoriaProduto?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    name: `AGRO PARTS — ${opts.nome}`,
+    description: `${opts.nome} en Uruguay, con código original. Envíos a todo el país.`,
+    url: opts.url,
+    brand: { "@type": "Brand", name: opts.marca },
+    areaServed: "Uruguay",
+    ...(opts.total && opts.total > 0
+      ? {
+          makesOffer: {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Product",
+              category: opts.categoriaProduto ?? "Repuestos agrícolas",
+              name: opts.nome,
+            },
+          },
+        }
+      : {}),
+  };
+}
