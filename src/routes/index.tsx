@@ -39,6 +39,7 @@ import { listActiveBanners } from "@/lib/banners";
 import { HeroCampanhaHome } from "@/components/campanha/Campanha";
 import { guiaInicio, ldPerguntas } from "@/lib/seo-guias";
 import { GuiaSeoBloco, linksBuscasPrincipais, PerguntasBloco } from "@/components/GuiaSeo";
+import { AvisoCaminhoes, VitrineCaminhoes } from "@/components/home/CaminhoesHome";
 
 // Dados estruturados da loja: nome, logo, contato e a caixa de busca nos resultados do Google
 // Loja online, sem atendimento ao público em endereço fixo. Cada versão fala do seu país:
@@ -341,6 +342,10 @@ function HomePage() {
         <VitrineColheitadeiras />
 
         <VitrineDiesel />
+
+        <AvisoCaminhoes />
+
+        <VitrineCaminhoes />
 
         <ConviteImportacao />
 

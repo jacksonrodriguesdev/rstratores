@@ -28,3 +28,40 @@ export async function contagemCaminhoes(): Promise<{ total: number; montadoras: 
   );
   return { total: Number(r[0]?.total || 0), montadoras: Number(r[0]?.montadoras || 0) };
 }
+
+// Resumo para as páginas de SEO: total + peças por montadora e por grupo/categoria.
+// Fica em cache de memória (muda pouco) por alguns minutos.
+type ResumoCamiones = {
+  total: number;
+  comFoto: number;
+  porMarca: Record<string, number>;
+  porCategoria: Record<string, number>;
+};
+let cacheResumo: { quando: number; dados: ResumoCamiones } | null = null;
+export async function resumoCamiones(): Promise<ResumoCamiones> {
+  if (cacheResumo && Date.now() - cacheResumo.quando < 10 * 60_000) return cacheResumo.dados;
+  const { prisma } = await import("./prisma");
+  const [tot, marcas, cats] = await Promise.all([
+    prisma.$queryRawUnsafe<{ total: bigint; comFoto: bigint }[]>(
+      `SELECT COUNT(*) AS total, SUM(imagem_principal IS NOT NULL) AS comFoto FROM products WHERE linha='CAMINHOES'`,
+    ),
+    prisma.$queryRawUnsafe<{ marca: string | null; c: bigint }[]>(
+      `SELECT marca, COUNT(*) AS c FROM products WHERE linha='CAMINHOES' GROUP BY marca`,
+    ),
+    prisma.$queryRawUnsafe<{ categoria: string | null; c: bigint }[]>(
+      `SELECT categoria, COUNT(*) AS c FROM products WHERE linha='CAMINHOES' GROUP BY categoria`,
+    ),
+  ]);
+  const porMarca: Record<string, number> = {};
+  for (const r of marcas) if (r.marca) porMarca[r.marca] = Number(r.c);
+  const porCategoria: Record<string, number> = {};
+  for (const r of cats) if (r.categoria) porCategoria[r.categoria] = Number(r.c);
+  const dados: ResumoCamiones = {
+    total: Number(tot[0]?.total || 0),
+    comFoto: Number(tot[0]?.comFoto || 0),
+    porMarca,
+    porCategoria,
+  };
+  cacheResumo = { quando: Date.now(), dados };
+  return dados;
+}

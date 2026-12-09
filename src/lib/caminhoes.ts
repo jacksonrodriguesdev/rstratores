@@ -21,6 +21,24 @@ export const infoCamionesFn = createServerFn({ method: "GET" }).handler(async ()
   return { ativa: true, total: c.total };
 });
 
+export type ResumoCamionesPublico = {
+  ativa: boolean;
+  total: number;
+  comFoto: number;
+  porMarca: Record<string, number>;
+  porCategoria: Record<string, number>;
+};
+// Público: resumo completo (total + peças por montadora e por grupo) para o hub e as páginas de SEO.
+export const resumoCamionesFn = createServerFn({ method: "GET" }).handler(
+  async (): Promise<ResumoCamionesPublico> => {
+    const { linhaCaminhoesAtiva, resumoCamiones } = await import("./caminhoes.server");
+    if (!(await linhaCaminhoesAtiva()))
+      return { ativa: false, total: 0, comFoto: 0, porMarca: {}, porCategoria: {} };
+    const r = await resumoCamiones();
+    return { ativa: true, ...r };
+  },
+);
+
 // Admin: status com contagem.
 export const statusCaminhoesFn = createServerFn({ method: "GET" }).handler(async () => {
   await admin();

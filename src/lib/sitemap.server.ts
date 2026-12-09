@@ -108,15 +108,47 @@ export async function sitemapParte(arquivo: string): Promise<string | null> {
             "<changefreq>monthly</changefreq><priority>0.6</priority>",
           ),
         ),
-      // Repuestos de camiones por ciudad do Uruguai (espanhol), só quando a linha está ligada
+      // Linha de caminhões (espanhol), só quando a linha está ligada: hub, cidades, montadoras,
+      // sistemas/grupos e frotas/modelos.
       ...((await (await import("./caminhoes.server")).linhaCaminhoesAtiva())
-        ? (await import("./seo-camiones")).LOCAIS_CAMION.map((l) =>
-            urlUnica(
-              `/repuestos-camiones/${l.slug}`,
-              "es",
-              "<changefreq>weekly</changefreq><priority>0.8</priority>",
-            ),
-          )
+        ? await (async () => {
+            const sc = await import("./seo-camiones");
+            return [
+              urlUnica(
+                "/repuestos-camiones",
+                "es",
+                "<changefreq>weekly</changefreq><priority>0.9</priority>",
+              ),
+              ...sc.LOCAIS_CAMION.map((l) =>
+                urlUnica(
+                  `/repuestos-camiones/${l.slug}`,
+                  "es",
+                  "<changefreq>weekly</changefreq><priority>0.8</priority>",
+                ),
+              ),
+              ...sc.MONTADORAS_CAMION.map((m) =>
+                urlUnica(
+                  `/repuestos-camiones/marca/${sc.slugMontadora(m.marca)}`,
+                  "es",
+                  "<changefreq>weekly</changefreq><priority>0.8</priority>",
+                ),
+              ),
+              ...sc.GRUPOS_CAMION.map((g) =>
+                urlUnica(
+                  `/repuestos-camiones/sistema/${sc.slugGrupo(g.cat)}`,
+                  "es",
+                  "<changefreq>weekly</changefreq><priority>0.7</priority>",
+                ),
+              ),
+              ...sc.FROTAS_CAMION.map((f) =>
+                urlUnica(
+                  `/repuestos-camiones/flota/${f.slug}`,
+                  "es",
+                  "<changefreq>weekly</changefreq><priority>0.6</priority>",
+                ),
+              ),
+            ];
+          })()
         : []),
       // Exportação ao Uruguai: pilar + máquina + máquina×cidade (só espanhol)
       ...(await (async () => {

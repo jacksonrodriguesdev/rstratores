@@ -2,6 +2,7 @@
 // com frases-chave de montadora × grupo × peça × cidade. Reaproveita as cidades do Uruguai de
 // locais-seo.ts e manda o tráfego para a loja integrada (/loja?linha=CAMINHOES).
 import { LOCAIS_SEO, type LocalSeo } from "./locais-seo";
+import { slugify } from "./seo-paginas";
 
 // Cidades/departamentos do Uruguai (as mesmas da linha agrícola).
 export const LOCAIS_CAMION: LocalSeo[] = LOCAIS_SEO.filter((l) => l.pais === "UY");
@@ -126,9 +127,101 @@ export function descripcionCamion(l: LocalSeo, total: number): string {
 }
 
 // Link para a loja já filtrada na linha de caminhões.
-export const urlCamion = (p?: { marca?: string; categoria?: string }) => {
+export const urlCamion = (p?: { marca?: string; categoria?: string; q?: string }) => {
   const qs = new URLSearchParams({ linha: "CAMINHOES" });
   if (p?.marca) qs.set("marca", p.marca);
   if (p?.categoria) qs.set("categoria", p.categoria);
+  if (p?.q) qs.set("q", p.q);
   return `/loja?${qs.toString()}`;
 };
+
+// ---------------------------------------------------------------- slugs e lookups
+export const slugMontadora = (marca: string) => slugify(marca.replace(/\s*\/\/\s*/g, "-"));
+export const slugGrupo = (cat: string) => slugify(cat);
+
+export const montadoraPorSlug = (s: string) =>
+  MONTADORAS_CAMION.find((m) => slugMontadora(m.marca) === s) ?? null;
+export const grupoPorSlug = (s: string) =>
+  GRUPOS_CAMION.find((g) => slugGrupo(g.cat) === s) ?? null;
+
+// ---------------------------------------------------------------- frotas (modelos)
+// As peças de caminhão ainda não têm aplicação por modelo no banco, então os modelos abaixo são
+// uma lista curada dos mais buscados no Uruguai por montadora (valor real de SEO long-tail).
+const MODELOS: Record<string, string[]> = {
+  "MERCEDES-BENZ": [
+    "1113",
+    "1313",
+    "1518",
+    "1620",
+    "1621",
+    "1634",
+    "1720",
+    "1721",
+    "1933",
+    "2831",
+    "Atego 1419",
+    "Atego 1719",
+    "Atego 2426",
+    "Axor 2536",
+    "Axor 2644",
+    "Accelo 1016",
+    "Actros",
+  ],
+  SCANIA: [
+    "111",
+    "112",
+    "113",
+    "124",
+    "142",
+    "P94",
+    "P114",
+    "P124",
+    "R112",
+    "R113",
+    "R124",
+    "R440",
+    "R450",
+    "G380",
+    "G420",
+  ],
+  VOLVO: ["N10", "N12", "NL10", "NL12", "NH12", "FH", "FH12", "FH440", "FH460", "FM", "VM"],
+  "VOLKSWAGEN // MAN": [
+    "8150",
+    "13180",
+    "15180",
+    "17210",
+    "17220",
+    "24220",
+    "24250",
+    "26260",
+    "Constellation",
+    "Worker",
+    "TGX",
+  ],
+  IVECO: ["Tector", "Stralis", "Daily", "Cursor", "EuroCargo", "Trakker"],
+  FORD: [
+    "Cargo 1317",
+    "Cargo 1517",
+    "Cargo 1719",
+    "Cargo 1721",
+    "Cargo 1723",
+    "Cargo 2429",
+    "Cargo 2628",
+    "F-4000",
+    "F-14000",
+  ],
+  DAF: ["XF", "CF", "XF105", "CF85"],
+  AGRALE: ["8500", "10000", "14000", "Marruá"],
+};
+
+export type FrotaCamion = { slug: string; marca: string; rotuloMarca: string; modelo: string };
+export const FROTAS_CAMION: FrotaCamion[] = MONTADORAS_CAMION.flatMap((m) =>
+  (MODELOS[m.marca] ?? []).map((modelo) => ({
+    slug: slugify(`${m.rotulo}-${modelo}`),
+    marca: m.marca,
+    rotuloMarca: m.rotulo,
+    modelo,
+  })),
+);
+export const frotaPorSlug = (s: string) => FROTAS_CAMION.find((f) => f.slug === s) ?? null;
+export const frotasDaMarca = (marca: string) => FROTAS_CAMION.filter((f) => f.marca === marca);
