@@ -113,7 +113,11 @@ import { Route as RepuestosAgricolasIndexRouteImport } from './routes/repuestos-
 import { Route as RepuestosAgricolasLocalRouteImport } from './routes/repuestos-agricolas.$local'
 import { Route as RepuestosCamionesIndexRouteImport } from './routes/repuestos-camiones.index'
 import { Route as RepuestosCamionesLocalRouteImport } from './routes/repuestos-camiones.$local'
+import { Route as RepuestosCaseIhIndexRouteImport } from './routes/repuestos-case-ih.index'
 import { Route as RepuestosJohnDeereIndexRouteImport } from './routes/repuestos-john-deere.index'
+import { Route as RepuestosMasseyFergusonIndexRouteImport } from './routes/repuestos-massey-ferguson.index'
+import { Route as RepuestosNewHollandIndexRouteImport } from './routes/repuestos-new-holland.index'
+import { Route as RepuestosValtraIndexRouteImport } from './routes/repuestos-valtra.index'
 import { Route as RepuestosIndexRouteImport } from './routes/repuestos.index'
 import { Route as RepuestosSlugRouteImport } from './routes/repuestos.$slug'
 import { Route as SitemapsArquivoRouteImport } from './routes/sitemaps.$arquivo'
@@ -166,10 +170,26 @@ import { Route as MaquinasTipoCiudadRouteImport } from './routes/maquinas.$tipo_
 import { Route as RepuestosCamionesFlotaModeloRouteImport } from './routes/repuestos-camiones.flota.$modelo'
 import { Route as RepuestosCamionesMarcaMontadoraRouteImport } from './routes/repuestos-camiones.marca.$montadora'
 import { Route as RepuestosCamionesSistemaGrupoRouteImport } from './routes/repuestos-camiones.sistema.$grupo'
+import { Route as RepuestosCaseIhComponenteSistemaRouteImport } from './routes/repuestos-case-ih.componente.$sistema'
+import { Route as RepuestosCaseIhMantenimientoTemaRouteImport } from './routes/repuestos-case-ih.mantenimiento.$tema'
+import { Route as RepuestosCaseIhModeloModeloRouteImport } from './routes/repuestos-case-ih.modelo.$modelo'
+import { Route as RepuestosCaseIhSerieSerieRouteImport } from './routes/repuestos-case-ih.serie.$serie'
 import { Route as RepuestosJohnDeereComponenteSistemaRouteImport } from './routes/repuestos-john-deere.componente.$sistema'
 import { Route as RepuestosJohnDeereMantenimientoTemaRouteImport } from './routes/repuestos-john-deere.mantenimiento.$tema'
 import { Route as RepuestosJohnDeereModeloModeloRouteImport } from './routes/repuestos-john-deere.modelo.$modelo'
 import { Route as RepuestosJohnDeereSerieSerieRouteImport } from './routes/repuestos-john-deere.serie.$serie'
+import { Route as RepuestosMasseyFergusonComponenteSistemaRouteImport } from './routes/repuestos-massey-ferguson.componente.$sistema'
+import { Route as RepuestosMasseyFergusonMantenimientoTemaRouteImport } from './routes/repuestos-massey-ferguson.mantenimiento.$tema'
+import { Route as RepuestosMasseyFergusonModeloModeloRouteImport } from './routes/repuestos-massey-ferguson.modelo.$modelo'
+import { Route as RepuestosMasseyFergusonSerieSerieRouteImport } from './routes/repuestos-massey-ferguson.serie.$serie'
+import { Route as RepuestosNewHollandComponenteSistemaRouteImport } from './routes/repuestos-new-holland.componente.$sistema'
+import { Route as RepuestosNewHollandMantenimientoTemaRouteImport } from './routes/repuestos-new-holland.mantenimiento.$tema'
+import { Route as RepuestosNewHollandModeloModeloRouteImport } from './routes/repuestos-new-holland.modelo.$modelo'
+import { Route as RepuestosNewHollandSerieSerieRouteImport } from './routes/repuestos-new-holland.serie.$serie'
+import { Route as RepuestosValtraComponenteSistemaRouteImport } from './routes/repuestos-valtra.componente.$sistema'
+import { Route as RepuestosValtraMantenimientoTemaRouteImport } from './routes/repuestos-valtra.mantenimiento.$tema'
+import { Route as RepuestosValtraModeloModeloRouteImport } from './routes/repuestos-valtra.modelo.$modelo'
+import { Route as RepuestosValtraSerieSerieRouteImport } from './routes/repuestos-valtra.serie.$serie'
 import { Route as RepuestosSlugSubRouteImport } from './routes/repuestos.$slug_.$sub'
 import { Route as ApiAdminAduanaArquivoRouteImport } from './routes/api/admin/aduana.arquivo'
 import { Route as ApiAdminBannersIdRouteImport } from './routes/api/admin/banners.$id'
@@ -723,9 +743,31 @@ const RepuestosCamionesLocalRoute = RepuestosCamionesLocalRouteImport.update({
   path: '/repuestos-camiones/$local',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RepuestosCaseIhIndexRoute = RepuestosCaseIhIndexRouteImport.update({
+  id: '/repuestos-case-ih/',
+  path: '/repuestos-case-ih/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RepuestosJohnDeereIndexRoute = RepuestosJohnDeereIndexRouteImport.update({
   id: '/repuestos-john-deere/',
   path: '/repuestos-john-deere/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepuestosMasseyFergusonIndexRoute =
+  RepuestosMasseyFergusonIndexRouteImport.update({
+    id: '/repuestos-massey-ferguson/',
+    path: '/repuestos-massey-ferguson/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosNewHollandIndexRoute =
+  RepuestosNewHollandIndexRouteImport.update({
+    id: '/repuestos-new-holland/',
+    path: '/repuestos-new-holland/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosValtraIndexRoute = RepuestosValtraIndexRouteImport.update({
+  id: '/repuestos-valtra/',
+  path: '/repuestos-valtra/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RepuestosIndexRoute = RepuestosIndexRouteImport.update({
@@ -996,6 +1038,30 @@ const RepuestosCamionesSistemaGrupoRoute =
     path: '/repuestos-camiones/sistema/$grupo',
     getParentRoute: () => rootRouteImport,
   } as any)
+const RepuestosCaseIhComponenteSistemaRoute =
+  RepuestosCaseIhComponenteSistemaRouteImport.update({
+    id: '/repuestos-case-ih/componente/$sistema',
+    path: '/repuestos-case-ih/componente/$sistema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosCaseIhMantenimientoTemaRoute =
+  RepuestosCaseIhMantenimientoTemaRouteImport.update({
+    id: '/repuestos-case-ih/mantenimiento/$tema',
+    path: '/repuestos-case-ih/mantenimiento/$tema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosCaseIhModeloModeloRoute =
+  RepuestosCaseIhModeloModeloRouteImport.update({
+    id: '/repuestos-case-ih/modelo/$modelo',
+    path: '/repuestos-case-ih/modelo/$modelo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosCaseIhSerieSerieRoute =
+  RepuestosCaseIhSerieSerieRouteImport.update({
+    id: '/repuestos-case-ih/serie/$serie',
+    path: '/repuestos-case-ih/serie/$serie',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RepuestosJohnDeereComponenteSistemaRoute =
   RepuestosJohnDeereComponenteSistemaRouteImport.update({
     id: '/repuestos-john-deere/componente/$sistema',
@@ -1018,6 +1084,78 @@ const RepuestosJohnDeereSerieSerieRoute =
   RepuestosJohnDeereSerieSerieRouteImport.update({
     id: '/repuestos-john-deere/serie/$serie',
     path: '/repuestos-john-deere/serie/$serie',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosMasseyFergusonComponenteSistemaRoute =
+  RepuestosMasseyFergusonComponenteSistemaRouteImport.update({
+    id: '/repuestos-massey-ferguson/componente/$sistema',
+    path: '/repuestos-massey-ferguson/componente/$sistema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosMasseyFergusonMantenimientoTemaRoute =
+  RepuestosMasseyFergusonMantenimientoTemaRouteImport.update({
+    id: '/repuestos-massey-ferguson/mantenimiento/$tema',
+    path: '/repuestos-massey-ferguson/mantenimiento/$tema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosMasseyFergusonModeloModeloRoute =
+  RepuestosMasseyFergusonModeloModeloRouteImport.update({
+    id: '/repuestos-massey-ferguson/modelo/$modelo',
+    path: '/repuestos-massey-ferguson/modelo/$modelo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosMasseyFergusonSerieSerieRoute =
+  RepuestosMasseyFergusonSerieSerieRouteImport.update({
+    id: '/repuestos-massey-ferguson/serie/$serie',
+    path: '/repuestos-massey-ferguson/serie/$serie',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosNewHollandComponenteSistemaRoute =
+  RepuestosNewHollandComponenteSistemaRouteImport.update({
+    id: '/repuestos-new-holland/componente/$sistema',
+    path: '/repuestos-new-holland/componente/$sistema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosNewHollandMantenimientoTemaRoute =
+  RepuestosNewHollandMantenimientoTemaRouteImport.update({
+    id: '/repuestos-new-holland/mantenimiento/$tema',
+    path: '/repuestos-new-holland/mantenimiento/$tema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosNewHollandModeloModeloRoute =
+  RepuestosNewHollandModeloModeloRouteImport.update({
+    id: '/repuestos-new-holland/modelo/$modelo',
+    path: '/repuestos-new-holland/modelo/$modelo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosNewHollandSerieSerieRoute =
+  RepuestosNewHollandSerieSerieRouteImport.update({
+    id: '/repuestos-new-holland/serie/$serie',
+    path: '/repuestos-new-holland/serie/$serie',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosValtraComponenteSistemaRoute =
+  RepuestosValtraComponenteSistemaRouteImport.update({
+    id: '/repuestos-valtra/componente/$sistema',
+    path: '/repuestos-valtra/componente/$sistema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosValtraMantenimientoTemaRoute =
+  RepuestosValtraMantenimientoTemaRouteImport.update({
+    id: '/repuestos-valtra/mantenimiento/$tema',
+    path: '/repuestos-valtra/mantenimiento/$tema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosValtraModeloModeloRoute =
+  RepuestosValtraModeloModeloRouteImport.update({
+    id: '/repuestos-valtra/modelo/$modelo',
+    path: '/repuestos-valtra/modelo/$modelo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosValtraSerieSerieRoute =
+  RepuestosValtraSerieSerieRouteImport.update({
+    id: '/repuestos-valtra/serie/$serie',
+    path: '/repuestos-valtra/serie/$serie',
     getParentRoute: () => rootRouteImport,
   } as any)
 const RepuestosSlugSubRoute = RepuestosSlugSubRouteImport.update({
@@ -1297,7 +1435,11 @@ export interface FileRoutesByFullPath {
   '/panel/': typeof PanelIndexRoute
   '/repuestos-agricolas/': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones/': typeof RepuestosCamionesIndexRoute
+  '/repuestos-case-ih/': typeof RepuestosCaseIhIndexRoute
   '/repuestos-john-deere/': typeof RepuestosJohnDeereIndexRoute
+  '/repuestos-massey-ferguson/': typeof RepuestosMasseyFergusonIndexRoute
+  '/repuestos-new-holland/': typeof RepuestosNewHollandIndexRoute
+  '/repuestos-valtra/': typeof RepuestosValtraIndexRoute
   '/repuestos/': typeof RepuestosIndexRoute
   '/admin/automacoes/$id': typeof AdminAutomacoesIdRoute
   '/admin/emails/$id': typeof AdminEmailsIdRoute
@@ -1344,10 +1486,26 @@ export interface FileRoutesByFullPath {
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
+  '/repuestos-case-ih/componente/$sistema': typeof RepuestosCaseIhComponenteSistemaRoute
+  '/repuestos-case-ih/mantenimiento/$tema': typeof RepuestosCaseIhMantenimientoTemaRoute
+  '/repuestos-case-ih/modelo/$modelo': typeof RepuestosCaseIhModeloModeloRoute
+  '/repuestos-case-ih/serie/$serie': typeof RepuestosCaseIhSerieSerieRoute
   '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
   '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
   '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
   '/repuestos-john-deere/serie/$serie': typeof RepuestosJohnDeereSerieSerieRoute
+  '/repuestos-massey-ferguson/componente/$sistema': typeof RepuestosMasseyFergusonComponenteSistemaRoute
+  '/repuestos-massey-ferguson/mantenimiento/$tema': typeof RepuestosMasseyFergusonMantenimientoTemaRoute
+  '/repuestos-massey-ferguson/modelo/$modelo': typeof RepuestosMasseyFergusonModeloModeloRoute
+  '/repuestos-massey-ferguson/serie/$serie': typeof RepuestosMasseyFergusonSerieSerieRoute
+  '/repuestos-new-holland/componente/$sistema': typeof RepuestosNewHollandComponenteSistemaRoute
+  '/repuestos-new-holland/mantenimiento/$tema': typeof RepuestosNewHollandMantenimientoTemaRoute
+  '/repuestos-new-holland/modelo/$modelo': typeof RepuestosNewHollandModeloModeloRoute
+  '/repuestos-new-holland/serie/$serie': typeof RepuestosNewHollandSerieSerieRoute
+  '/repuestos-valtra/componente/$sistema': typeof RepuestosValtraComponenteSistemaRoute
+  '/repuestos-valtra/mantenimiento/$tema': typeof RepuestosValtraMantenimientoTemaRoute
+  '/repuestos-valtra/modelo/$modelo': typeof RepuestosValtraModeloModeloRoute
+  '/repuestos-valtra/serie/$serie': typeof RepuestosValtraSerieSerieRoute
   '/repuestos/$slug/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes/': typeof AdminAutomacoesIndexRoute
   '/admin/emails/': typeof AdminEmailsIndexRoute
@@ -1490,7 +1648,11 @@ export interface FileRoutesByTo {
   '/panel': typeof PanelIndexRoute
   '/repuestos-agricolas': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones': typeof RepuestosCamionesIndexRoute
+  '/repuestos-case-ih': typeof RepuestosCaseIhIndexRoute
   '/repuestos-john-deere': typeof RepuestosJohnDeereIndexRoute
+  '/repuestos-massey-ferguson': typeof RepuestosMasseyFergusonIndexRoute
+  '/repuestos-new-holland': typeof RepuestosNewHollandIndexRoute
+  '/repuestos-valtra': typeof RepuestosValtraIndexRoute
   '/repuestos': typeof RepuestosIndexRoute
   '/admin/automacoes/$id': typeof AdminAutomacoesIdRoute
   '/admin/emails/$id': typeof AdminEmailsIdRoute
@@ -1537,10 +1699,26 @@ export interface FileRoutesByTo {
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
+  '/repuestos-case-ih/componente/$sistema': typeof RepuestosCaseIhComponenteSistemaRoute
+  '/repuestos-case-ih/mantenimiento/$tema': typeof RepuestosCaseIhMantenimientoTemaRoute
+  '/repuestos-case-ih/modelo/$modelo': typeof RepuestosCaseIhModeloModeloRoute
+  '/repuestos-case-ih/serie/$serie': typeof RepuestosCaseIhSerieSerieRoute
   '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
   '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
   '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
   '/repuestos-john-deere/serie/$serie': typeof RepuestosJohnDeereSerieSerieRoute
+  '/repuestos-massey-ferguson/componente/$sistema': typeof RepuestosMasseyFergusonComponenteSistemaRoute
+  '/repuestos-massey-ferguson/mantenimiento/$tema': typeof RepuestosMasseyFergusonMantenimientoTemaRoute
+  '/repuestos-massey-ferguson/modelo/$modelo': typeof RepuestosMasseyFergusonModeloModeloRoute
+  '/repuestos-massey-ferguson/serie/$serie': typeof RepuestosMasseyFergusonSerieSerieRoute
+  '/repuestos-new-holland/componente/$sistema': typeof RepuestosNewHollandComponenteSistemaRoute
+  '/repuestos-new-holland/mantenimiento/$tema': typeof RepuestosNewHollandMantenimientoTemaRoute
+  '/repuestos-new-holland/modelo/$modelo': typeof RepuestosNewHollandModeloModeloRoute
+  '/repuestos-new-holland/serie/$serie': typeof RepuestosNewHollandSerieSerieRoute
+  '/repuestos-valtra/componente/$sistema': typeof RepuestosValtraComponenteSistemaRoute
+  '/repuestos-valtra/mantenimiento/$tema': typeof RepuestosValtraMantenimientoTemaRoute
+  '/repuestos-valtra/modelo/$modelo': typeof RepuestosValtraModeloModeloRoute
+  '/repuestos-valtra/serie/$serie': typeof RepuestosValtraSerieSerieRoute
   '/repuestos/$slug/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes': typeof AdminAutomacoesIndexRoute
   '/admin/emails': typeof AdminEmailsIndexRoute
@@ -1686,7 +1864,11 @@ export interface FileRoutesById {
   '/panel/': typeof PanelIndexRoute
   '/repuestos-agricolas/': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones/': typeof RepuestosCamionesIndexRoute
+  '/repuestos-case-ih/': typeof RepuestosCaseIhIndexRoute
   '/repuestos-john-deere/': typeof RepuestosJohnDeereIndexRoute
+  '/repuestos-massey-ferguson/': typeof RepuestosMasseyFergusonIndexRoute
+  '/repuestos-new-holland/': typeof RepuestosNewHollandIndexRoute
+  '/repuestos-valtra/': typeof RepuestosValtraIndexRoute
   '/repuestos/': typeof RepuestosIndexRoute
   '/admin/automacoes/$id': typeof AdminAutomacoesIdRoute
   '/admin/emails/$id': typeof AdminEmailsIdRoute
@@ -1733,10 +1915,26 @@ export interface FileRoutesById {
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
+  '/repuestos-case-ih/componente/$sistema': typeof RepuestosCaseIhComponenteSistemaRoute
+  '/repuestos-case-ih/mantenimiento/$tema': typeof RepuestosCaseIhMantenimientoTemaRoute
+  '/repuestos-case-ih/modelo/$modelo': typeof RepuestosCaseIhModeloModeloRoute
+  '/repuestos-case-ih/serie/$serie': typeof RepuestosCaseIhSerieSerieRoute
   '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
   '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
   '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
   '/repuestos-john-deere/serie/$serie': typeof RepuestosJohnDeereSerieSerieRoute
+  '/repuestos-massey-ferguson/componente/$sistema': typeof RepuestosMasseyFergusonComponenteSistemaRoute
+  '/repuestos-massey-ferguson/mantenimiento/$tema': typeof RepuestosMasseyFergusonMantenimientoTemaRoute
+  '/repuestos-massey-ferguson/modelo/$modelo': typeof RepuestosMasseyFergusonModeloModeloRoute
+  '/repuestos-massey-ferguson/serie/$serie': typeof RepuestosMasseyFergusonSerieSerieRoute
+  '/repuestos-new-holland/componente/$sistema': typeof RepuestosNewHollandComponenteSistemaRoute
+  '/repuestos-new-holland/mantenimiento/$tema': typeof RepuestosNewHollandMantenimientoTemaRoute
+  '/repuestos-new-holland/modelo/$modelo': typeof RepuestosNewHollandModeloModeloRoute
+  '/repuestos-new-holland/serie/$serie': typeof RepuestosNewHollandSerieSerieRoute
+  '/repuestos-valtra/componente/$sistema': typeof RepuestosValtraComponenteSistemaRoute
+  '/repuestos-valtra/mantenimiento/$tema': typeof RepuestosValtraMantenimientoTemaRoute
+  '/repuestos-valtra/modelo/$modelo': typeof RepuestosValtraModeloModeloRoute
+  '/repuestos-valtra/serie/$serie': typeof RepuestosValtraSerieSerieRoute
   '/repuestos/$slug_/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes/': typeof AdminAutomacoesIndexRoute
   '/admin/emails/': typeof AdminEmailsIndexRoute
@@ -1883,7 +2081,11 @@ export interface FileRouteTypes {
     | '/panel/'
     | '/repuestos-agricolas/'
     | '/repuestos-camiones/'
+    | '/repuestos-case-ih/'
     | '/repuestos-john-deere/'
+    | '/repuestos-massey-ferguson/'
+    | '/repuestos-new-holland/'
+    | '/repuestos-valtra/'
     | '/repuestos/'
     | '/admin/automacoes/$id'
     | '/admin/emails/$id'
@@ -1930,10 +2132,26 @@ export interface FileRouteTypes {
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
+    | '/repuestos-case-ih/componente/$sistema'
+    | '/repuestos-case-ih/mantenimiento/$tema'
+    | '/repuestos-case-ih/modelo/$modelo'
+    | '/repuestos-case-ih/serie/$serie'
     | '/repuestos-john-deere/componente/$sistema'
     | '/repuestos-john-deere/mantenimiento/$tema'
     | '/repuestos-john-deere/modelo/$modelo'
     | '/repuestos-john-deere/serie/$serie'
+    | '/repuestos-massey-ferguson/componente/$sistema'
+    | '/repuestos-massey-ferguson/mantenimiento/$tema'
+    | '/repuestos-massey-ferguson/modelo/$modelo'
+    | '/repuestos-massey-ferguson/serie/$serie'
+    | '/repuestos-new-holland/componente/$sistema'
+    | '/repuestos-new-holland/mantenimiento/$tema'
+    | '/repuestos-new-holland/modelo/$modelo'
+    | '/repuestos-new-holland/serie/$serie'
+    | '/repuestos-valtra/componente/$sistema'
+    | '/repuestos-valtra/mantenimiento/$tema'
+    | '/repuestos-valtra/modelo/$modelo'
+    | '/repuestos-valtra/serie/$serie'
     | '/repuestos/$slug/$sub'
     | '/admin/automacoes/'
     | '/admin/emails/'
@@ -2076,7 +2294,11 @@ export interface FileRouteTypes {
     | '/panel'
     | '/repuestos-agricolas'
     | '/repuestos-camiones'
+    | '/repuestos-case-ih'
     | '/repuestos-john-deere'
+    | '/repuestos-massey-ferguson'
+    | '/repuestos-new-holland'
+    | '/repuestos-valtra'
     | '/repuestos'
     | '/admin/automacoes/$id'
     | '/admin/emails/$id'
@@ -2123,10 +2345,26 @@ export interface FileRouteTypes {
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
+    | '/repuestos-case-ih/componente/$sistema'
+    | '/repuestos-case-ih/mantenimiento/$tema'
+    | '/repuestos-case-ih/modelo/$modelo'
+    | '/repuestos-case-ih/serie/$serie'
     | '/repuestos-john-deere/componente/$sistema'
     | '/repuestos-john-deere/mantenimiento/$tema'
     | '/repuestos-john-deere/modelo/$modelo'
     | '/repuestos-john-deere/serie/$serie'
+    | '/repuestos-massey-ferguson/componente/$sistema'
+    | '/repuestos-massey-ferguson/mantenimiento/$tema'
+    | '/repuestos-massey-ferguson/modelo/$modelo'
+    | '/repuestos-massey-ferguson/serie/$serie'
+    | '/repuestos-new-holland/componente/$sistema'
+    | '/repuestos-new-holland/mantenimiento/$tema'
+    | '/repuestos-new-holland/modelo/$modelo'
+    | '/repuestos-new-holland/serie/$serie'
+    | '/repuestos-valtra/componente/$sistema'
+    | '/repuestos-valtra/mantenimiento/$tema'
+    | '/repuestos-valtra/modelo/$modelo'
+    | '/repuestos-valtra/serie/$serie'
     | '/repuestos/$slug/$sub'
     | '/admin/automacoes'
     | '/admin/emails'
@@ -2271,7 +2509,11 @@ export interface FileRouteTypes {
     | '/panel/'
     | '/repuestos-agricolas/'
     | '/repuestos-camiones/'
+    | '/repuestos-case-ih/'
     | '/repuestos-john-deere/'
+    | '/repuestos-massey-ferguson/'
+    | '/repuestos-new-holland/'
+    | '/repuestos-valtra/'
     | '/repuestos/'
     | '/admin/automacoes/$id'
     | '/admin/emails/$id'
@@ -2318,10 +2560,26 @@ export interface FileRouteTypes {
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
+    | '/repuestos-case-ih/componente/$sistema'
+    | '/repuestos-case-ih/mantenimiento/$tema'
+    | '/repuestos-case-ih/modelo/$modelo'
+    | '/repuestos-case-ih/serie/$serie'
     | '/repuestos-john-deere/componente/$sistema'
     | '/repuestos-john-deere/mantenimiento/$tema'
     | '/repuestos-john-deere/modelo/$modelo'
     | '/repuestos-john-deere/serie/$serie'
+    | '/repuestos-massey-ferguson/componente/$sistema'
+    | '/repuestos-massey-ferguson/mantenimiento/$tema'
+    | '/repuestos-massey-ferguson/modelo/$modelo'
+    | '/repuestos-massey-ferguson/serie/$serie'
+    | '/repuestos-new-holland/componente/$sistema'
+    | '/repuestos-new-holland/mantenimiento/$tema'
+    | '/repuestos-new-holland/modelo/$modelo'
+    | '/repuestos-new-holland/serie/$serie'
+    | '/repuestos-valtra/componente/$sistema'
+    | '/repuestos-valtra/mantenimiento/$tema'
+    | '/repuestos-valtra/modelo/$modelo'
+    | '/repuestos-valtra/serie/$serie'
     | '/repuestos/$slug_/$sub'
     | '/admin/automacoes/'
     | '/admin/emails/'
@@ -2416,7 +2674,11 @@ export interface RootRouteChildren {
   PanelIndexRoute: typeof PanelIndexRoute
   RepuestosAgricolasIndexRoute: typeof RepuestosAgricolasIndexRoute
   RepuestosCamionesIndexRoute: typeof RepuestosCamionesIndexRoute
+  RepuestosCaseIhIndexRoute: typeof RepuestosCaseIhIndexRoute
   RepuestosJohnDeereIndexRoute: typeof RepuestosJohnDeereIndexRoute
+  RepuestosMasseyFergusonIndexRoute: typeof RepuestosMasseyFergusonIndexRoute
+  RepuestosNewHollandIndexRoute: typeof RepuestosNewHollandIndexRoute
+  RepuestosValtraIndexRoute: typeof RepuestosValtraIndexRoute
   RepuestosIndexRoute: typeof RepuestosIndexRoute
   ApiAdminBannersRoute: typeof ApiAdminBannersRouteWithChildren
   ApiAdminCategoriesRoute: typeof ApiAdminCategoriesRouteWithChildren
@@ -2454,10 +2716,26 @@ export interface RootRouteChildren {
   RepuestosCamionesFlotaModeloRoute: typeof RepuestosCamionesFlotaModeloRoute
   RepuestosCamionesMarcaMontadoraRoute: typeof RepuestosCamionesMarcaMontadoraRoute
   RepuestosCamionesSistemaGrupoRoute: typeof RepuestosCamionesSistemaGrupoRoute
+  RepuestosCaseIhComponenteSistemaRoute: typeof RepuestosCaseIhComponenteSistemaRoute
+  RepuestosCaseIhMantenimientoTemaRoute: typeof RepuestosCaseIhMantenimientoTemaRoute
+  RepuestosCaseIhModeloModeloRoute: typeof RepuestosCaseIhModeloModeloRoute
+  RepuestosCaseIhSerieSerieRoute: typeof RepuestosCaseIhSerieSerieRoute
   RepuestosJohnDeereComponenteSistemaRoute: typeof RepuestosJohnDeereComponenteSistemaRoute
   RepuestosJohnDeereMantenimientoTemaRoute: typeof RepuestosJohnDeereMantenimientoTemaRoute
   RepuestosJohnDeereModeloModeloRoute: typeof RepuestosJohnDeereModeloModeloRoute
   RepuestosJohnDeereSerieSerieRoute: typeof RepuestosJohnDeereSerieSerieRoute
+  RepuestosMasseyFergusonComponenteSistemaRoute: typeof RepuestosMasseyFergusonComponenteSistemaRoute
+  RepuestosMasseyFergusonMantenimientoTemaRoute: typeof RepuestosMasseyFergusonMantenimientoTemaRoute
+  RepuestosMasseyFergusonModeloModeloRoute: typeof RepuestosMasseyFergusonModeloModeloRoute
+  RepuestosMasseyFergusonSerieSerieRoute: typeof RepuestosMasseyFergusonSerieSerieRoute
+  RepuestosNewHollandComponenteSistemaRoute: typeof RepuestosNewHollandComponenteSistemaRoute
+  RepuestosNewHollandMantenimientoTemaRoute: typeof RepuestosNewHollandMantenimientoTemaRoute
+  RepuestosNewHollandModeloModeloRoute: typeof RepuestosNewHollandModeloModeloRoute
+  RepuestosNewHollandSerieSerieRoute: typeof RepuestosNewHollandSerieSerieRoute
+  RepuestosValtraComponenteSistemaRoute: typeof RepuestosValtraComponenteSistemaRoute
+  RepuestosValtraMantenimientoTemaRoute: typeof RepuestosValtraMantenimientoTemaRoute
+  RepuestosValtraModeloModeloRoute: typeof RepuestosValtraModeloModeloRoute
+  RepuestosValtraSerieSerieRoute: typeof RepuestosValtraSerieSerieRoute
   RepuestosSlugSubRoute: typeof RepuestosSlugSubRoute
   ApiAdminAduanaArquivoRoute: typeof ApiAdminAduanaArquivoRoute
   ApiAdminCatalogosUploadRoute: typeof ApiAdminCatalogosUploadRoute
@@ -3211,11 +3489,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepuestosCamionesLocalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-case-ih/': {
+      id: '/repuestos-case-ih/'
+      path: '/repuestos-case-ih'
+      fullPath: '/repuestos-case-ih/'
+      preLoaderRoute: typeof RepuestosCaseIhIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-john-deere/': {
       id: '/repuestos-john-deere/'
       path: '/repuestos-john-deere'
       fullPath: '/repuestos-john-deere/'
       preLoaderRoute: typeof RepuestosJohnDeereIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-massey-ferguson/': {
+      id: '/repuestos-massey-ferguson/'
+      path: '/repuestos-massey-ferguson'
+      fullPath: '/repuestos-massey-ferguson/'
+      preLoaderRoute: typeof RepuestosMasseyFergusonIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-new-holland/': {
+      id: '/repuestos-new-holland/'
+      path: '/repuestos-new-holland'
+      fullPath: '/repuestos-new-holland/'
+      preLoaderRoute: typeof RepuestosNewHollandIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-valtra/': {
+      id: '/repuestos-valtra/'
+      path: '/repuestos-valtra'
+      fullPath: '/repuestos-valtra/'
+      preLoaderRoute: typeof RepuestosValtraIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos/': {
@@ -3582,6 +3888,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepuestosCamionesSistemaGrupoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-case-ih/componente/$sistema': {
+      id: '/repuestos-case-ih/componente/$sistema'
+      path: '/repuestos-case-ih/componente/$sistema'
+      fullPath: '/repuestos-case-ih/componente/$sistema'
+      preLoaderRoute: typeof RepuestosCaseIhComponenteSistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-case-ih/mantenimiento/$tema': {
+      id: '/repuestos-case-ih/mantenimiento/$tema'
+      path: '/repuestos-case-ih/mantenimiento/$tema'
+      fullPath: '/repuestos-case-ih/mantenimiento/$tema'
+      preLoaderRoute: typeof RepuestosCaseIhMantenimientoTemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-case-ih/modelo/$modelo': {
+      id: '/repuestos-case-ih/modelo/$modelo'
+      path: '/repuestos-case-ih/modelo/$modelo'
+      fullPath: '/repuestos-case-ih/modelo/$modelo'
+      preLoaderRoute: typeof RepuestosCaseIhModeloModeloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-case-ih/serie/$serie': {
+      id: '/repuestos-case-ih/serie/$serie'
+      path: '/repuestos-case-ih/serie/$serie'
+      fullPath: '/repuestos-case-ih/serie/$serie'
+      preLoaderRoute: typeof RepuestosCaseIhSerieSerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-john-deere/componente/$sistema': {
       id: '/repuestos-john-deere/componente/$sistema'
       path: '/repuestos-john-deere/componente/$sistema'
@@ -3608,6 +3942,90 @@ declare module '@tanstack/react-router' {
       path: '/repuestos-john-deere/serie/$serie'
       fullPath: '/repuestos-john-deere/serie/$serie'
       preLoaderRoute: typeof RepuestosJohnDeereSerieSerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-massey-ferguson/componente/$sistema': {
+      id: '/repuestos-massey-ferguson/componente/$sistema'
+      path: '/repuestos-massey-ferguson/componente/$sistema'
+      fullPath: '/repuestos-massey-ferguson/componente/$sistema'
+      preLoaderRoute: typeof RepuestosMasseyFergusonComponenteSistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-massey-ferguson/mantenimiento/$tema': {
+      id: '/repuestos-massey-ferguson/mantenimiento/$tema'
+      path: '/repuestos-massey-ferguson/mantenimiento/$tema'
+      fullPath: '/repuestos-massey-ferguson/mantenimiento/$tema'
+      preLoaderRoute: typeof RepuestosMasseyFergusonMantenimientoTemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-massey-ferguson/modelo/$modelo': {
+      id: '/repuestos-massey-ferguson/modelo/$modelo'
+      path: '/repuestos-massey-ferguson/modelo/$modelo'
+      fullPath: '/repuestos-massey-ferguson/modelo/$modelo'
+      preLoaderRoute: typeof RepuestosMasseyFergusonModeloModeloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-massey-ferguson/serie/$serie': {
+      id: '/repuestos-massey-ferguson/serie/$serie'
+      path: '/repuestos-massey-ferguson/serie/$serie'
+      fullPath: '/repuestos-massey-ferguson/serie/$serie'
+      preLoaderRoute: typeof RepuestosMasseyFergusonSerieSerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-new-holland/componente/$sistema': {
+      id: '/repuestos-new-holland/componente/$sistema'
+      path: '/repuestos-new-holland/componente/$sistema'
+      fullPath: '/repuestos-new-holland/componente/$sistema'
+      preLoaderRoute: typeof RepuestosNewHollandComponenteSistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-new-holland/mantenimiento/$tema': {
+      id: '/repuestos-new-holland/mantenimiento/$tema'
+      path: '/repuestos-new-holland/mantenimiento/$tema'
+      fullPath: '/repuestos-new-holland/mantenimiento/$tema'
+      preLoaderRoute: typeof RepuestosNewHollandMantenimientoTemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-new-holland/modelo/$modelo': {
+      id: '/repuestos-new-holland/modelo/$modelo'
+      path: '/repuestos-new-holland/modelo/$modelo'
+      fullPath: '/repuestos-new-holland/modelo/$modelo'
+      preLoaderRoute: typeof RepuestosNewHollandModeloModeloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-new-holland/serie/$serie': {
+      id: '/repuestos-new-holland/serie/$serie'
+      path: '/repuestos-new-holland/serie/$serie'
+      fullPath: '/repuestos-new-holland/serie/$serie'
+      preLoaderRoute: typeof RepuestosNewHollandSerieSerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-valtra/componente/$sistema': {
+      id: '/repuestos-valtra/componente/$sistema'
+      path: '/repuestos-valtra/componente/$sistema'
+      fullPath: '/repuestos-valtra/componente/$sistema'
+      preLoaderRoute: typeof RepuestosValtraComponenteSistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-valtra/mantenimiento/$tema': {
+      id: '/repuestos-valtra/mantenimiento/$tema'
+      path: '/repuestos-valtra/mantenimiento/$tema'
+      fullPath: '/repuestos-valtra/mantenimiento/$tema'
+      preLoaderRoute: typeof RepuestosValtraMantenimientoTemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-valtra/modelo/$modelo': {
+      id: '/repuestos-valtra/modelo/$modelo'
+      path: '/repuestos-valtra/modelo/$modelo'
+      fullPath: '/repuestos-valtra/modelo/$modelo'
+      preLoaderRoute: typeof RepuestosValtraModeloModeloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-valtra/serie/$serie': {
+      id: '/repuestos-valtra/serie/$serie'
+      path: '/repuestos-valtra/serie/$serie'
+      fullPath: '/repuestos-valtra/serie/$serie'
+      preLoaderRoute: typeof RepuestosValtraSerieSerieRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos/$slug_/$sub': {
@@ -4118,7 +4536,11 @@ const rootRouteChildren: RootRouteChildren = {
   PanelIndexRoute: PanelIndexRoute,
   RepuestosAgricolasIndexRoute: RepuestosAgricolasIndexRoute,
   RepuestosCamionesIndexRoute: RepuestosCamionesIndexRoute,
+  RepuestosCaseIhIndexRoute: RepuestosCaseIhIndexRoute,
   RepuestosJohnDeereIndexRoute: RepuestosJohnDeereIndexRoute,
+  RepuestosMasseyFergusonIndexRoute: RepuestosMasseyFergusonIndexRoute,
+  RepuestosNewHollandIndexRoute: RepuestosNewHollandIndexRoute,
+  RepuestosValtraIndexRoute: RepuestosValtraIndexRoute,
   RepuestosIndexRoute: RepuestosIndexRoute,
   ApiAdminBannersRoute: ApiAdminBannersRouteWithChildren,
   ApiAdminCategoriesRoute: ApiAdminCategoriesRouteWithChildren,
@@ -4156,12 +4578,34 @@ const rootRouteChildren: RootRouteChildren = {
   RepuestosCamionesFlotaModeloRoute: RepuestosCamionesFlotaModeloRoute,
   RepuestosCamionesMarcaMontadoraRoute: RepuestosCamionesMarcaMontadoraRoute,
   RepuestosCamionesSistemaGrupoRoute: RepuestosCamionesSistemaGrupoRoute,
+  RepuestosCaseIhComponenteSistemaRoute: RepuestosCaseIhComponenteSistemaRoute,
+  RepuestosCaseIhMantenimientoTemaRoute: RepuestosCaseIhMantenimientoTemaRoute,
+  RepuestosCaseIhModeloModeloRoute: RepuestosCaseIhModeloModeloRoute,
+  RepuestosCaseIhSerieSerieRoute: RepuestosCaseIhSerieSerieRoute,
   RepuestosJohnDeereComponenteSistemaRoute:
     RepuestosJohnDeereComponenteSistemaRoute,
   RepuestosJohnDeereMantenimientoTemaRoute:
     RepuestosJohnDeereMantenimientoTemaRoute,
   RepuestosJohnDeereModeloModeloRoute: RepuestosJohnDeereModeloModeloRoute,
   RepuestosJohnDeereSerieSerieRoute: RepuestosJohnDeereSerieSerieRoute,
+  RepuestosMasseyFergusonComponenteSistemaRoute:
+    RepuestosMasseyFergusonComponenteSistemaRoute,
+  RepuestosMasseyFergusonMantenimientoTemaRoute:
+    RepuestosMasseyFergusonMantenimientoTemaRoute,
+  RepuestosMasseyFergusonModeloModeloRoute:
+    RepuestosMasseyFergusonModeloModeloRoute,
+  RepuestosMasseyFergusonSerieSerieRoute:
+    RepuestosMasseyFergusonSerieSerieRoute,
+  RepuestosNewHollandComponenteSistemaRoute:
+    RepuestosNewHollandComponenteSistemaRoute,
+  RepuestosNewHollandMantenimientoTemaRoute:
+    RepuestosNewHollandMantenimientoTemaRoute,
+  RepuestosNewHollandModeloModeloRoute: RepuestosNewHollandModeloModeloRoute,
+  RepuestosNewHollandSerieSerieRoute: RepuestosNewHollandSerieSerieRoute,
+  RepuestosValtraComponenteSistemaRoute: RepuestosValtraComponenteSistemaRoute,
+  RepuestosValtraMantenimientoTemaRoute: RepuestosValtraMantenimientoTemaRoute,
+  RepuestosValtraModeloModeloRoute: RepuestosValtraModeloModeloRoute,
+  RepuestosValtraSerieSerieRoute: RepuestosValtraSerieSerieRoute,
   RepuestosSlugSubRoute: RepuestosSlugSubRoute,
   ApiAdminAduanaArquivoRoute: ApiAdminAduanaArquivoRoute,
   ApiAdminCatalogosUploadRoute: ApiAdminCatalogosUploadRoute,

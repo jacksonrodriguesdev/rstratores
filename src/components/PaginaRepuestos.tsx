@@ -20,6 +20,7 @@ import {
   type MarcaSeo,
   type CategoriaSeo,
 } from "@/lib/seo-paginas";
+import { marcaPorSlug } from "@/lib/marcas";
 import { guiaDaPagina, ldPerguntas, perguntasDaPagina } from "@/lib/seo-guias";
 import { GuiaSeoBloco, linksBuscasPrincipais, PerguntasBloco } from "@/components/GuiaSeo";
 import type { PaginaRepuestos as Dados } from "@/lib/repuestos";
@@ -269,33 +270,41 @@ export function PaginaRepuestos({ marca, categoria, dados }: Props) {
         </section>
 
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 md:py-12">
-          {/* Cross-link ao hub profundo de John Deere (SEO por série, modelo, componente e
-              manutenção). O hub é só em espanhol, por isso o link vai sem o prefixo /pt. */}
-          {marca?.marca === "John Deere" && !categoria && (
-            <a
-              href="/repuestos-john-deere"
-              className="group flex flex-col gap-3 rounded-2xl bg-[#2d6a1e] p-5 text-white ring-1 ring-black/10 transition hover:ring-primary/40 md:flex-row md:items-center md:gap-5"
-            >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10">
-                <Tractor className="h-6 w-6" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-lg font-extrabold leading-tight">
-                  {t("Explorá toda la línea John Deere", "Explore toda a linha John Deere")}
-                </p>
-                <p className="mt-0.5 text-sm text-white/85">
-                  {t(
-                    "Repuestos por serie y modelo (4000, 6J, 7J, 8R, 9R), por componente y guías de mantenimiento.",
-                    "Peças por série e modelo (4000, 6J, 7J, 8R, 9R), por componente e guias de manutenção.",
-                  )}
-                </p>
-              </div>
-              <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 font-bold text-[#2d6a1e]">
-                {t("Ver", "Ver")}{" "}
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-              </span>
-            </a>
-          )}
+          {/* Cross-link ao hub profundo da marca (SEO por série, modelo, componente e manutenção),
+              quando a marca tem hub. O hub é só em espanhol, por isso o link vai sem o prefixo /pt. */}
+          {(() => {
+            const hub = marca && !categoria ? marcaPorSlug(marca.slug) : null;
+            if (!hub) return null;
+            return (
+              <a
+                href={`/repuestos-${hub.slug}`}
+                className="group flex flex-col gap-3 rounded-2xl p-5 text-white ring-1 ring-black/10 transition hover:ring-primary/40 md:flex-row md:items-center md:gap-5"
+                style={{ backgroundColor: hub.cor }}
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10">
+                  <Tractor className="h-6 w-6" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-lg font-extrabold leading-tight">
+                    {t(`Explorá toda la línea ${hub.marca}`, `Explore toda a linha ${hub.marca}`)}
+                  </p>
+                  <p className="mt-0.5 text-sm text-white/85">
+                    {t(
+                      "Repuestos por serie y modelo, por componente y guías de mantenimiento.",
+                      "Peças por série e modelo, por componente e guias de manutenção.",
+                    )}
+                  </p>
+                </div>
+                <span
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 font-bold"
+                  style={{ color: hub.cor }}
+                >
+                  {t("Ver", "Ver")}{" "}
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                </span>
+              </a>
+            );
+          })()}
 
           {/* Combinações: categorias da marca, ou marcas da categoria */}
           {dados.facetas.length > 0 && (
