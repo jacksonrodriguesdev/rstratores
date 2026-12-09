@@ -150,6 +150,45 @@ export async function sitemapParte(arquivo: string): Promise<string | null> {
             ];
           })()
         : []),
+      // SEO John Deere (espanhol): hub, séries, modelos, componentes e artigos de manutenção.
+      ...(await (async () => {
+        const sjd = await import("./seo-john-deere");
+        return [
+          urlUnica(
+            "/repuestos-john-deere",
+            "es",
+            "<changefreq>weekly</changefreq><priority>0.9</priority>",
+          ),
+          ...sjd.SERIES_JD.map((s) =>
+            urlUnica(
+              `/repuestos-john-deere/serie/${s.slug}`,
+              "es",
+              "<changefreq>weekly</changefreq><priority>0.8</priority>",
+            ),
+          ),
+          ...sjd.SISTEMAS_JD.map((s) =>
+            urlUnica(
+              `/repuestos-john-deere/componente/${s.slug}`,
+              "es",
+              "<changefreq>weekly</changefreq><priority>0.8</priority>",
+            ),
+          ),
+          ...sjd.MODELOS_JD.map((m) =>
+            urlUnica(
+              `/repuestos-john-deere/modelo/${m.slug}`,
+              "es",
+              "<changefreq>weekly</changefreq><priority>0.7</priority>",
+            ),
+          ),
+          ...sjd.MANTENIMIENTO_JD.map((a) =>
+            urlUnica(
+              `/repuestos-john-deere/mantenimiento/${a.slug}`,
+              "es",
+              "<changefreq>monthly</changefreq><priority>0.7</priority>",
+            ),
+          ),
+        ];
+      })()),
       // Exportação ao Uruguai: pilar + máquina + máquina×cidade (só espanhol)
       ...(await (async () => {
         const { MAQUINAS_EXPORT, CIUDADES_EXPORT, TIPOS_PIEZA } = await import("./seo-exportacion");

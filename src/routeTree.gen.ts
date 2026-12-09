@@ -113,6 +113,7 @@ import { Route as RepuestosAgricolasIndexRouteImport } from './routes/repuestos-
 import { Route as RepuestosAgricolasLocalRouteImport } from './routes/repuestos-agricolas.$local'
 import { Route as RepuestosCamionesIndexRouteImport } from './routes/repuestos-camiones.index'
 import { Route as RepuestosCamionesLocalRouteImport } from './routes/repuestos-camiones.$local'
+import { Route as RepuestosJohnDeereIndexRouteImport } from './routes/repuestos-john-deere.index'
 import { Route as RepuestosIndexRouteImport } from './routes/repuestos.index'
 import { Route as RepuestosSlugRouteImport } from './routes/repuestos.$slug'
 import { Route as SitemapsArquivoRouteImport } from './routes/sitemaps.$arquivo'
@@ -165,6 +166,10 @@ import { Route as MaquinasTipoCiudadRouteImport } from './routes/maquinas.$tipo_
 import { Route as RepuestosCamionesFlotaModeloRouteImport } from './routes/repuestos-camiones.flota.$modelo'
 import { Route as RepuestosCamionesMarcaMontadoraRouteImport } from './routes/repuestos-camiones.marca.$montadora'
 import { Route as RepuestosCamionesSistemaGrupoRouteImport } from './routes/repuestos-camiones.sistema.$grupo'
+import { Route as RepuestosJohnDeereComponenteSistemaRouteImport } from './routes/repuestos-john-deere.componente.$sistema'
+import { Route as RepuestosJohnDeereMantenimientoTemaRouteImport } from './routes/repuestos-john-deere.mantenimiento.$tema'
+import { Route as RepuestosJohnDeereModeloModeloRouteImport } from './routes/repuestos-john-deere.modelo.$modelo'
+import { Route as RepuestosJohnDeereSerieSerieRouteImport } from './routes/repuestos-john-deere.serie.$serie'
 import { Route as RepuestosSlugSubRouteImport } from './routes/repuestos.$slug_.$sub'
 import { Route as ApiAdminAduanaArquivoRouteImport } from './routes/api/admin/aduana.arquivo'
 import { Route as ApiAdminBannersIdRouteImport } from './routes/api/admin/banners.$id'
@@ -718,6 +723,11 @@ const RepuestosCamionesLocalRoute = RepuestosCamionesLocalRouteImport.update({
   path: '/repuestos-camiones/$local',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RepuestosJohnDeereIndexRoute = RepuestosJohnDeereIndexRouteImport.update({
+  id: '/repuestos-john-deere/',
+  path: '/repuestos-john-deere/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RepuestosIndexRoute = RepuestosIndexRouteImport.update({
   id: '/repuestos/',
   path: '/repuestos/',
@@ -984,6 +994,30 @@ const RepuestosCamionesSistemaGrupoRoute =
   RepuestosCamionesSistemaGrupoRouteImport.update({
     id: '/repuestos-camiones/sistema/$grupo',
     path: '/repuestos-camiones/sistema/$grupo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosJohnDeereComponenteSistemaRoute =
+  RepuestosJohnDeereComponenteSistemaRouteImport.update({
+    id: '/repuestos-john-deere/componente/$sistema',
+    path: '/repuestos-john-deere/componente/$sistema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosJohnDeereMantenimientoTemaRoute =
+  RepuestosJohnDeereMantenimientoTemaRouteImport.update({
+    id: '/repuestos-john-deere/mantenimiento/$tema',
+    path: '/repuestos-john-deere/mantenimiento/$tema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosJohnDeereModeloModeloRoute =
+  RepuestosJohnDeereModeloModeloRouteImport.update({
+    id: '/repuestos-john-deere/modelo/$modelo',
+    path: '/repuestos-john-deere/modelo/$modelo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosJohnDeereSerieSerieRoute =
+  RepuestosJohnDeereSerieSerieRouteImport.update({
+    id: '/repuestos-john-deere/serie/$serie',
+    path: '/repuestos-john-deere/serie/$serie',
     getParentRoute: () => rootRouteImport,
   } as any)
 const RepuestosSlugSubRoute = RepuestosSlugSubRouteImport.update({
@@ -1263,6 +1297,7 @@ export interface FileRoutesByFullPath {
   '/panel/': typeof PanelIndexRoute
   '/repuestos-agricolas/': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones/': typeof RepuestosCamionesIndexRoute
+  '/repuestos-john-deere/': typeof RepuestosJohnDeereIndexRoute
   '/repuestos/': typeof RepuestosIndexRoute
   '/admin/automacoes/$id': typeof AdminAutomacoesIdRoute
   '/admin/emails/$id': typeof AdminEmailsIdRoute
@@ -1309,6 +1344,10 @@ export interface FileRoutesByFullPath {
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
+  '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
+  '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
+  '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
+  '/repuestos-john-deere/serie/$serie': typeof RepuestosJohnDeereSerieSerieRoute
   '/repuestos/$slug/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes/': typeof AdminAutomacoesIndexRoute
   '/admin/emails/': typeof AdminEmailsIndexRoute
@@ -1451,6 +1490,7 @@ export interface FileRoutesByTo {
   '/panel': typeof PanelIndexRoute
   '/repuestos-agricolas': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones': typeof RepuestosCamionesIndexRoute
+  '/repuestos-john-deere': typeof RepuestosJohnDeereIndexRoute
   '/repuestos': typeof RepuestosIndexRoute
   '/admin/automacoes/$id': typeof AdminAutomacoesIdRoute
   '/admin/emails/$id': typeof AdminEmailsIdRoute
@@ -1497,6 +1537,10 @@ export interface FileRoutesByTo {
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
+  '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
+  '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
+  '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
+  '/repuestos-john-deere/serie/$serie': typeof RepuestosJohnDeereSerieSerieRoute
   '/repuestos/$slug/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes': typeof AdminAutomacoesIndexRoute
   '/admin/emails': typeof AdminEmailsIndexRoute
@@ -1642,6 +1686,7 @@ export interface FileRoutesById {
   '/panel/': typeof PanelIndexRoute
   '/repuestos-agricolas/': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones/': typeof RepuestosCamionesIndexRoute
+  '/repuestos-john-deere/': typeof RepuestosJohnDeereIndexRoute
   '/repuestos/': typeof RepuestosIndexRoute
   '/admin/automacoes/$id': typeof AdminAutomacoesIdRoute
   '/admin/emails/$id': typeof AdminEmailsIdRoute
@@ -1688,6 +1733,10 @@ export interface FileRoutesById {
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
+  '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
+  '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
+  '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
+  '/repuestos-john-deere/serie/$serie': typeof RepuestosJohnDeereSerieSerieRoute
   '/repuestos/$slug_/$sub': typeof RepuestosSlugSubRoute
   '/admin/automacoes/': typeof AdminAutomacoesIndexRoute
   '/admin/emails/': typeof AdminEmailsIndexRoute
@@ -1834,6 +1883,7 @@ export interface FileRouteTypes {
     | '/panel/'
     | '/repuestos-agricolas/'
     | '/repuestos-camiones/'
+    | '/repuestos-john-deere/'
     | '/repuestos/'
     | '/admin/automacoes/$id'
     | '/admin/emails/$id'
@@ -1880,6 +1930,10 @@ export interface FileRouteTypes {
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
+    | '/repuestos-john-deere/componente/$sistema'
+    | '/repuestos-john-deere/mantenimiento/$tema'
+    | '/repuestos-john-deere/modelo/$modelo'
+    | '/repuestos-john-deere/serie/$serie'
     | '/repuestos/$slug/$sub'
     | '/admin/automacoes/'
     | '/admin/emails/'
@@ -2022,6 +2076,7 @@ export interface FileRouteTypes {
     | '/panel'
     | '/repuestos-agricolas'
     | '/repuestos-camiones'
+    | '/repuestos-john-deere'
     | '/repuestos'
     | '/admin/automacoes/$id'
     | '/admin/emails/$id'
@@ -2068,6 +2123,10 @@ export interface FileRouteTypes {
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
+    | '/repuestos-john-deere/componente/$sistema'
+    | '/repuestos-john-deere/mantenimiento/$tema'
+    | '/repuestos-john-deere/modelo/$modelo'
+    | '/repuestos-john-deere/serie/$serie'
     | '/repuestos/$slug/$sub'
     | '/admin/automacoes'
     | '/admin/emails'
@@ -2212,6 +2271,7 @@ export interface FileRouteTypes {
     | '/panel/'
     | '/repuestos-agricolas/'
     | '/repuestos-camiones/'
+    | '/repuestos-john-deere/'
     | '/repuestos/'
     | '/admin/automacoes/$id'
     | '/admin/emails/$id'
@@ -2258,6 +2318,10 @@ export interface FileRouteTypes {
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
+    | '/repuestos-john-deere/componente/$sistema'
+    | '/repuestos-john-deere/mantenimiento/$tema'
+    | '/repuestos-john-deere/modelo/$modelo'
+    | '/repuestos-john-deere/serie/$serie'
     | '/repuestos/$slug_/$sub'
     | '/admin/automacoes/'
     | '/admin/emails/'
@@ -2352,6 +2416,7 @@ export interface RootRouteChildren {
   PanelIndexRoute: typeof PanelIndexRoute
   RepuestosAgricolasIndexRoute: typeof RepuestosAgricolasIndexRoute
   RepuestosCamionesIndexRoute: typeof RepuestosCamionesIndexRoute
+  RepuestosJohnDeereIndexRoute: typeof RepuestosJohnDeereIndexRoute
   RepuestosIndexRoute: typeof RepuestosIndexRoute
   ApiAdminBannersRoute: typeof ApiAdminBannersRouteWithChildren
   ApiAdminCategoriesRoute: typeof ApiAdminCategoriesRouteWithChildren
@@ -2389,6 +2454,10 @@ export interface RootRouteChildren {
   RepuestosCamionesFlotaModeloRoute: typeof RepuestosCamionesFlotaModeloRoute
   RepuestosCamionesMarcaMontadoraRoute: typeof RepuestosCamionesMarcaMontadoraRoute
   RepuestosCamionesSistemaGrupoRoute: typeof RepuestosCamionesSistemaGrupoRoute
+  RepuestosJohnDeereComponenteSistemaRoute: typeof RepuestosJohnDeereComponenteSistemaRoute
+  RepuestosJohnDeereMantenimientoTemaRoute: typeof RepuestosJohnDeereMantenimientoTemaRoute
+  RepuestosJohnDeereModeloModeloRoute: typeof RepuestosJohnDeereModeloModeloRoute
+  RepuestosJohnDeereSerieSerieRoute: typeof RepuestosJohnDeereSerieSerieRoute
   RepuestosSlugSubRoute: typeof RepuestosSlugSubRoute
   ApiAdminAduanaArquivoRoute: typeof ApiAdminAduanaArquivoRoute
   ApiAdminCatalogosUploadRoute: typeof ApiAdminCatalogosUploadRoute
@@ -3142,6 +3211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepuestosCamionesLocalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-john-deere/': {
+      id: '/repuestos-john-deere/'
+      path: '/repuestos-john-deere'
+      fullPath: '/repuestos-john-deere/'
+      preLoaderRoute: typeof RepuestosJohnDeereIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos/': {
       id: '/repuestos/'
       path: '/repuestos'
@@ -3504,6 +3580,34 @@ declare module '@tanstack/react-router' {
       path: '/repuestos-camiones/sistema/$grupo'
       fullPath: '/repuestos-camiones/sistema/$grupo'
       preLoaderRoute: typeof RepuestosCamionesSistemaGrupoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-john-deere/componente/$sistema': {
+      id: '/repuestos-john-deere/componente/$sistema'
+      path: '/repuestos-john-deere/componente/$sistema'
+      fullPath: '/repuestos-john-deere/componente/$sistema'
+      preLoaderRoute: typeof RepuestosJohnDeereComponenteSistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-john-deere/mantenimiento/$tema': {
+      id: '/repuestos-john-deere/mantenimiento/$tema'
+      path: '/repuestos-john-deere/mantenimiento/$tema'
+      fullPath: '/repuestos-john-deere/mantenimiento/$tema'
+      preLoaderRoute: typeof RepuestosJohnDeereMantenimientoTemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-john-deere/modelo/$modelo': {
+      id: '/repuestos-john-deere/modelo/$modelo'
+      path: '/repuestos-john-deere/modelo/$modelo'
+      fullPath: '/repuestos-john-deere/modelo/$modelo'
+      preLoaderRoute: typeof RepuestosJohnDeereModeloModeloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-john-deere/serie/$serie': {
+      id: '/repuestos-john-deere/serie/$serie'
+      path: '/repuestos-john-deere/serie/$serie'
+      fullPath: '/repuestos-john-deere/serie/$serie'
+      preLoaderRoute: typeof RepuestosJohnDeereSerieSerieRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos/$slug_/$sub': {
@@ -4014,6 +4118,7 @@ const rootRouteChildren: RootRouteChildren = {
   PanelIndexRoute: PanelIndexRoute,
   RepuestosAgricolasIndexRoute: RepuestosAgricolasIndexRoute,
   RepuestosCamionesIndexRoute: RepuestosCamionesIndexRoute,
+  RepuestosJohnDeereIndexRoute: RepuestosJohnDeereIndexRoute,
   RepuestosIndexRoute: RepuestosIndexRoute,
   ApiAdminBannersRoute: ApiAdminBannersRouteWithChildren,
   ApiAdminCategoriesRoute: ApiAdminCategoriesRouteWithChildren,
@@ -4051,6 +4156,12 @@ const rootRouteChildren: RootRouteChildren = {
   RepuestosCamionesFlotaModeloRoute: RepuestosCamionesFlotaModeloRoute,
   RepuestosCamionesMarcaMontadoraRoute: RepuestosCamionesMarcaMontadoraRoute,
   RepuestosCamionesSistemaGrupoRoute: RepuestosCamionesSistemaGrupoRoute,
+  RepuestosJohnDeereComponenteSistemaRoute:
+    RepuestosJohnDeereComponenteSistemaRoute,
+  RepuestosJohnDeereMantenimientoTemaRoute:
+    RepuestosJohnDeereMantenimientoTemaRoute,
+  RepuestosJohnDeereModeloModeloRoute: RepuestosJohnDeereModeloModeloRoute,
+  RepuestosJohnDeereSerieSerieRoute: RepuestosJohnDeereSerieSerieRoute,
   RepuestosSlugSubRoute: RepuestosSlugSubRoute,
   ApiAdminAduanaArquivoRoute: ApiAdminAduanaArquivoRoute,
   ApiAdminCatalogosUploadRoute: ApiAdminCatalogosUploadRoute,
