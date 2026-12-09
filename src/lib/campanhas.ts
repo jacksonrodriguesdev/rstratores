@@ -48,6 +48,7 @@ export type CupomPagina = {
   fim: string | null;
   revelar_em: string | null;
   esgotado: boolean;
+  imagem?: string | null; // arte do cupom (oculta no mistério)
   guardado?: boolean; // na carteira do cliente logado
   usado?: boolean; // o cliente já atingiu o limite de usos
 };
@@ -65,6 +66,7 @@ const paraPagina = (c: any): CupomPagina => {
     fim: c.fim?.toISOString() ?? null,
     revelar_em: c.revelar_em?.toISOString() ?? null,
     esgotado: c.max_usos > 0 && c.usos >= c.max_usos,
+    imagem: misterio ? null : (c.imagem ?? null),
   };
 };
 
@@ -468,6 +470,7 @@ export const opcoesRegrasFn = createServerFn({ method: "GET" }).handler(async ()
 });
 
 // ---------- cupons (admin)
+export type EscopoForm = { categorias: string[]; marcas: string[]; skus: string[] };
 export type CupomForm = {
   id?: number;
   codigo: string;
@@ -486,6 +489,17 @@ export type CupomForm = {
   so_primeira_compra: boolean;
   publico: boolean;
   ativo: boolean;
+  // Port Repuestos Avenida
+  max_desconto?: number;
+  escopo?: EscopoForm;
+  imagem?: string | null;
+  email_especifico?: string | null;
+  utm_campaign?: string | null;
+  stackable?: boolean;
+  remarketing?: boolean;
+  resgate_pos_exp?: boolean;
+  resgate_validade_dias?: number | null;
+  notificar?: boolean; // ao salvar: avisa a base (e-mail + push)
 };
 
 export const listarCuponsFn = createServerFn({ method: "GET" }).handler(async () => {
@@ -528,6 +542,16 @@ export const salvarCupomFn = createServerFn({ method: "POST" })
     if (tipo === "PERCENT" && (valor <= 0 || valor > 90))
       throw new Error("Percentual entre 1 e 90.");
     if (tipo === "FIXO" && valor <= 0) throw new Error("Informe o valor do desconto.");
+    const limparLista = (x?: string[]) =>
+      [...new Set((x ?? []).map((v) => String(v).trim()).filter(Boolean))].slice(0, 100);
+    const esc = {
+      categorias: limparLista(data.escopo?.categorias),
+      marcas: limparLista(data.escopo?.marcas),
+      skus: limparLista(data.escopo?.skus),
+    };
+    const temEscopo = esc.categorias.length || esc.marcas.length || esc.skus.length;
+    const remarketing = !!data.remarketing;
+    const rvd = Number(data.resgate_validade_dias);
     const campos = {
       codigo,
       campanha_id: data.campanha_id ? Number(data.campanha_id) : null,
@@ -543,18 +567,39 @@ export const salvarCupomFn = createServerFn({ method: "POST" })
       max_usos: Math.max(0, Math.round(Number(data.max_usos) || 0)),
       por_cliente: Math.max(0, Math.round(Number(data.por_cliente) || 0)),
       so_primeira_compra: !!data.so_primeira_compra,
-      publico: !!data.publico,
+      // Remarketing fica oculto da loja (como no Avenida)
+      publico: remarketing ? false : !!data.publico,
       ativo: !!data.ativo,
+      max_desconto: Math.max(0, Number(data.max_desconto) || 0),
+      escopo: temEscopo ? JSON.stringify(esc) : null,
+      imagem: data.imagem?.trim().slice(0, 300) || null,
+      email_especifico: data.email_especifico?.trim().toLowerCase().slice(0, 191) || null,
+      utm_campaign: data.utm_campaign?.trim().slice(0, 100) || null,
+      stackable: !!data.stackable,
+      remarketing,
+      resgate_pos_exp: !!data.resgate_pos_exp,
+      resgate_validade_dias: Number.isFinite(rvd) && rvd >= 1 ? Math.round(rvd) : null,
     };
+    let id: number;
     try {
       const c = data.id
         ? await prisma.cupons.update({ where: { id: data.id }, data: campos })
         : await prisma.cupons.create({ data: campos });
-      return { id: c.id };
+      id = c.id;
     } catch (e: any) {
       if (e?.code === "P2002") throw new Error(`Já existe um cupom ${codigo}.`);
       throw e;
     }
+    // Avisar a base (e-mail + push) quando pedido, só para cupom público e ativo
+    let notificado = false;
+    if (data.notificar && campos.ativo && campos.publico) {
+      const n = await (await srv()).avisarCupomDaBase(id).catch((e) => {
+        console.error("avisar cupom:", e?.message ?? e);
+        return null;
+      });
+      notificado = !!n;
+    }
+    return { id, notificado };
   });
 
 export const apagarCupomFn = createServerFn({ method: "POST" })
@@ -566,14 +611,42 @@ export const apagarCupomFn = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+// Modelo "datas dobles": cria de uma vez os cupons DUPLO0101…DUPLO1212 do ano que faltarem.
+export const gerarCuponsDatasDoblesFn = createServerFn({ method: "POST" }).handler(async () => {
+  await admin();
+  return (await srv()).gerarCuponsDatasDobles();
+});
+
 // Admin → Pagamentos → novo link: confere o cupom e calcula o desconto
+type ItemLink = {
+  sku?: string | null;
+  codigo?: string | null;
+  preco?: number;
+  quantidade?: number;
+};
 export const validarCupomLinkFn = createServerFn({ method: "POST" })
-  .validator((d: { codigo: string; subtotal: number; moeda: string; email?: string }) => ({
-    codigo: String(d.codigo || "").slice(0, 40),
-    subtotal: Math.max(0, Math.round(Number(d.subtotal) || 0)),
-    moeda: d.moeda === "BRL" ? "BRL" : "UYU",
-    email: d.email ? String(d.email).slice(0, 191) : null,
-  }))
+  .validator(
+    (d: {
+      codigo: string;
+      subtotal: number;
+      moeda: string;
+      email?: string;
+      itens?: ItemLink[];
+    }) => ({
+      codigo: String(d.codigo || "").slice(0, 40),
+      subtotal: Math.max(0, Math.round(Number(d.subtotal) || 0)),
+      moeda: d.moeda === "BRL" ? "BRL" : "UYU",
+      email: d.email ? String(d.email).slice(0, 191) : null,
+      itens: Array.isArray(d.itens)
+        ? d.itens.slice(0, 200).map((i) => ({
+            sku: i.sku ? String(i.sku).slice(0, 120) : null,
+            codigo: i.codigo ? String(i.codigo).slice(0, 120) : null,
+            preco: Math.max(0, Math.round(Number(i.preco) || 0)),
+            quantidade: Math.max(0, Math.round(Number(i.quantidade) || 0)),
+          }))
+        : [],
+    }),
+  )
   .handler(async ({ data }) => {
     await admin();
     const r = await (await srv()).validarCupom(data.codigo, data);

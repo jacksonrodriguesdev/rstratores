@@ -121,7 +121,47 @@ export type CupomBase = {
   max_usos: number;
   usos: number;
   ativo: boolean;
+  max_desconto?: number; // teto do desconto do % (na moeda); 0/undefined = sem teto
 };
+
+// Escopo do cupom: desconta só nos itens que casam. Vazio em tudo = site todo.
+export type EscopoCupom = { categorias: string[]; marcas: string[]; skus: string[] };
+export function lerEscopo(s: string | null | undefined): EscopoCupom {
+  try {
+    const o = s ? JSON.parse(s) : {};
+    const arr = (x: unknown) => (Array.isArray(x) ? x.map((v) => String(v)).filter(Boolean) : []);
+    return { categorias: arr(o.categorias), marcas: arr(o.marcas), skus: arr(o.skus) };
+  } catch {
+    return { categorias: [], marcas: [], skus: [] };
+  }
+}
+export const escopoVazio = (e: EscopoCupom) =>
+  !e.categorias.length && !e.marcas.length && !e.skus.length;
+
+// Soma (na mesma unidade dos itens) só dos itens elegíveis ao escopo. Escopo vazio = tudo.
+export function subtotalElegivel(
+  e: EscopoCupom,
+  itens: Array<{
+    sku?: string | null;
+    codigo?: string | null;
+    categoria?: string | null;
+    marca?: string | null;
+    valor: number; // valor do item (preço × quantidade) na mesma unidade do subtotal
+  }>,
+): number {
+  if (escopoVazio(e)) return itens.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+  const skus = new Set(e.skus.map(norm));
+  const cats = new Set(e.categorias.map(norm));
+  const marcas = new Set(e.marcas.map(norm));
+  return itens.reduce((s, i) => {
+    const vale =
+      (!!i.sku && skus.has(norm(i.sku))) ||
+      (!!i.codigo && skus.has(norm(i.codigo))) ||
+      (!!i.categoria && cats.has(norm(i.categoria))) ||
+      (!!i.marca && marcas.has(norm(i.marca)));
+    return vale ? s + (Number(i.valor) || 0) : s;
+  }, 0);
+}
 
 export type MotivoCupom =
   | "inativo"
@@ -162,11 +202,14 @@ export function aplicarCupom(
   if (c.tipo !== "PERCENT" && c.moeda !== moeda) return { ok: false, motivo: "moeda" };
   if (c.minimo > 0 && subtotal < Math.round(c.minimo * 100)) return { ok: false, motivo: "minimo" };
   if (c.tipo === "FRETE") return { ok: true, desconto: 0, freteGratis: true };
-  const desconto =
+  let desconto =
     c.tipo === "PERCENT"
       ? Math.round((subtotal * Math.min(Math.max(c.valor, 0), 90)) / 100)
       : Math.min(Math.round(c.valor * 100), subtotal);
-  return { ok: true, desconto, freteGratis: false };
+  // Teto do desconto do % (na moeda → centavos)
+  if (c.tipo === "PERCENT" && c.max_desconto && c.max_desconto > 0)
+    desconto = Math.min(desconto, Math.round(c.max_desconto * 100));
+  return { ok: true, desconto: Math.min(desconto, subtotal), freteGratis: false };
 }
 
 // Na página de cupons: antes de "revelar_em" o cupom aparece como mistério (sem código nem valor)

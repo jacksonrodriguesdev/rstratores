@@ -35,10 +35,12 @@ import {
   salvarCupomFn,
   apagarCupomFn,
   avisarCampanhaAgoraFn,
+  gerarCuponsDatasDoblesFn,
   type CampanhaForm,
   type CupomForm,
   type RegraForm,
 } from "@/lib/campanhas";
+import { enviarImagemEmail } from "@/components/admin/EmailConstrutor";
 import { contarPublicoFn } from "@/lib/emails";
 import { CONFIG_PADRAO, faseDe } from "@/lib/campanha-comum";
 import { cn } from "@/lib/utils";
@@ -710,7 +712,107 @@ const CUPOM_VAZIO: CupomForm = {
   so_primeira_compra: false,
   publico: true,
   ativo: true,
+  max_desconto: 0,
+  escopo: { categorias: [], marcas: [], skus: [] },
+  imagem: null,
+  email_especifico: null,
+  utm_campaign: null,
+  stackable: false,
+  remarketing: false,
+  resgate_pos_exp: false,
+  resgate_validade_dias: null,
+  notificar: false,
 };
+
+// Modelos rápidos de cupom (plantillas), no estilo do Repuestos Avenida
+const MODELOS_CUPOM: Array<{
+  id: string;
+  rotulo: string;
+  aplicar: (ano: number) => Partial<CupomForm>;
+}> = [
+  {
+    id: "dia_cliente",
+    rotulo: "🤝 Dia do Cliente",
+    aplicar: (a) => ({
+      codigo: `CLIENTE${a}`,
+      tipo: "FRETE",
+      valor: 0,
+      por_cliente: 1,
+      descricao: "Envío gratis en el Día del Cliente",
+      descricao_pt: "Frete grátis no Dia do Cliente",
+      inicio: new Date(`${a}-09-01T00:00`).toISOString(),
+      fim: new Date(`${a}-09-15T23:59`).toISOString(),
+    }),
+  },
+  {
+    id: "black_friday",
+    rotulo: "🖤 Black Friday",
+    aplicar: (a) => ({
+      codigo: `BF${a}`,
+      tipo: "PERCENT",
+      valor: 25,
+      max_desconto: 5000,
+      por_cliente: 1,
+      descricao: "Black Friday: 25% OFF",
+      descricao_pt: "Black Friday: 25% OFF",
+      inicio: new Date(`${a}-11-20T00:00`).toISOString(),
+      fim: new Date(`${a}-11-30T23:59`).toISOString(),
+    }),
+  },
+  {
+    id: "natal",
+    rotulo: "🎅 Natal",
+    aplicar: (a) => ({
+      codigo: `NAVIDAD${a}`,
+      tipo: "PERCENT",
+      valor: 15,
+      max_desconto: 3000,
+      por_cliente: 1,
+      descricao: "Navidad: 15% OFF",
+      descricao_pt: "Natal: 15% OFF",
+      inicio: new Date(`${a}-12-01T00:00`).toISOString(),
+      fim: new Date(`${a}-12-25T23:59`).toISOString(),
+    }),
+  },
+  {
+    id: "ano_novo",
+    rotulo: "🎆 Ano Novo",
+    aplicar: (a) => ({
+      codigo: `ANONUEVO${a}`,
+      tipo: "FIXO",
+      valor: 500,
+      por_cliente: 1,
+      descricao: "Año Nuevo: $500 OFF",
+      descricao_pt: "Ano Novo: descuento fijo",
+      inicio: new Date(`${a}-12-26T00:00`).toISOString(),
+      fim: new Date(`${a + 1}-01-05T23:59`).toISOString(),
+    }),
+  },
+];
+
+// Cupom da lista (do banco) → formulário (parseia o escopo JSON)
+function cupomParaForm(c: any): CupomForm {
+  let escopo = { categorias: [] as string[], marcas: [] as string[], skus: [] as string[] };
+  try {
+    if (c.escopo) {
+      const o = JSON.parse(c.escopo);
+      escopo = {
+        categorias: Array.isArray(o.categorias) ? o.categorias : [],
+        marcas: Array.isArray(o.marcas) ? o.marcas : [],
+        skus: Array.isArray(o.skus) ? o.skus : [],
+      };
+    }
+  } catch {
+    /* escopo inválido: trata como vazio */
+  }
+  return {
+    ...c,
+    descricao: c.descricao ?? "",
+    descricao_pt: c.descricao_pt ?? "",
+    escopo,
+    notificar: false,
+  };
+}
 
 function AbaCupons() {
   const qc = useQueryClient();
@@ -723,7 +825,21 @@ function AbaCupons() {
     queryFn: () => listarCampanhasFn(),
   });
   const [form, setForm] = useState<CupomForm | null>(null);
+  const [gerando, setGerando] = useState(false);
   const recarregar = () => qc.invalidateQueries({ queryKey: ["admin-cupons"] });
+  const gerarDobles = async () => {
+    if (!confirm("Criar os cupons de datas dobles (DUPLO0101…DUPLO1212) deste ano?")) return;
+    setGerando(true);
+    try {
+      const r = await gerarCuponsDatasDoblesFn();
+      toast.success(`${r.criados} cupom(ns) de datas dobles criado(s).`);
+      recarregar();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setGerando(false);
+    }
+  };
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
@@ -750,6 +866,14 @@ function AbaCupons() {
           }}
         >
           <Sparkles className="h-4 w-4" /> Cupom mistério da Black
+        </Button>
+        <Button variant="outline" className="gap-1.5" onClick={gerarDobles} disabled={gerando}>
+          {gerando ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Sparkles className="h-4 w-4" />
+          )}{" "}
+          Datas dobles (01/01…12/12)
         </Button>
         <a href="/cupones" target="_blank" rel="noreferrer">
           <Button variant="ghost" className="gap-1.5">
@@ -813,13 +937,7 @@ function AbaCupons() {
                   </td>
                   <td className="pr-3 text-right">
                     <button
-                      onClick={() =>
-                        setForm({
-                          ...c,
-                          descricao: c.descricao ?? "",
-                          descricao_pt: c.descricao_pt ?? "",
-                        })
-                      }
+                      onClick={() => setForm(cupomParaForm(c))}
                       className="text-primary hover:underline"
                     >
                       editar
@@ -846,6 +964,43 @@ function AbaCupons() {
   );
 }
 
+// Caixa de seleção múltipla por chips (categorias / marcas do escopo)
+function CaixaMulti({
+  opcoes,
+  sel,
+  onChange,
+  vazio,
+}: {
+  opcoes: string[];
+  sel: string[];
+  onChange: (v: string[]) => void;
+  vazio: string;
+}) {
+  if (!opcoes.length) return <p className="text-xs text-zinc-400">{vazio}</p>;
+  return (
+    <div className="mt-1 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto rounded-md border bg-white p-2">
+      {opcoes.map((o) => {
+        const on = sel.includes(o);
+        return (
+          <button
+            type="button"
+            key={o}
+            onClick={() => onChange(on ? sel.filter((x) => x !== o) : [...sel, o])}
+            className={cn(
+              "rounded-full border px-2.5 py-0.5 text-xs font-medium transition",
+              on
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-zinc-300 bg-white text-zinc-600 hover:border-primary/60",
+            )}
+          >
+            {o}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function EditorCupom({
   inicial,
   campanhas,
@@ -859,12 +1014,34 @@ function EditorCupom({
 }) {
   const [f, setF] = useState<CupomForm>(inicial);
   const [salvando, setSalvando] = useState(false);
+  const [subindo, setSubindo] = useState(false);
+  const { data: opcoes } = useQuery({
+    queryKey: ["opcoes-regras"],
+    queryFn: () => opcoesRegrasFn(),
+  });
   const set = (k: keyof CupomForm, v: unknown) => setF((o) => ({ ...o, [k]: v }));
+  const setEsc = (k: "categorias" | "marcas" | "skus", v: string[]) =>
+    setF((o) => ({
+      ...o,
+      escopo: { categorias: [], marcas: [], skus: [], ...o.escopo, [k]: v },
+    }));
+  const esc = f.escopo ?? { categorias: [], marcas: [], skus: [] };
+  const subirImagem = async (arq?: File | null) => {
+    if (!arq) return;
+    setSubindo(true);
+    try {
+      set("imagem", await enviarImagemEmail(arq));
+    } catch (e: any) {
+      toast.error(e.message || "Falha ao enviar a imagem");
+    } finally {
+      setSubindo(false);
+    }
+  };
   const salvar = async () => {
     setSalvando(true);
     try {
-      await salvarCupomFn({ data: f });
-      toast.success("Cupom salvo");
+      const r = await salvarCupomFn({ data: f });
+      toast.success(r.notificado ? "Cupom salvo e base avisada (e-mail + push)" : "Cupom salvo");
       aoSalvar();
     } catch (e: any) {
       toast.error(e.message);
@@ -878,6 +1055,28 @@ function EditorCupom({
         <DialogHeader>
           <DialogTitle>{f.id ? `Cupom ${f.codigo}` : "Novo cupom"}</DialogTitle>
         </DialogHeader>
+        {!f.id && (
+          <div className="rounded-lg border bg-zinc-50 p-3">
+            <p className="mb-2 text-xs font-semibold uppercase text-zinc-500">Modelos rápidos</p>
+            <div className="flex flex-wrap gap-2">
+              {MODELOS_CUPOM.map((m) => (
+                <Button
+                  key={m.id}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-8"
+                  onClick={() => {
+                    const ano = new Date().getFullYear();
+                    setF((o) => ({ ...o, ...m.aplicar(ano) }));
+                  }}
+                >
+                  {m.rotulo}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="grid gap-3 md:grid-cols-2">
           <label className="text-sm font-semibold">
             Código
@@ -1021,6 +1220,168 @@ function EditorCupom({
             <Switch checked={f.ativo} onCheckedChange={(v) => set("ativo", v)} /> Ativo
           </label>
         </div>
+
+        {/* Imagem / arte do cupom */}
+        <div className="mt-4 rounded-lg border p-3">
+          <p className="mb-2 text-xs font-semibold uppercase text-zinc-500">Imagem do cupom</p>
+          <div className="flex items-center gap-3">
+            {f.imagem ? (
+              <img src={f.imagem} alt="" className="h-16 w-16 rounded-md border object-cover" />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-md border bg-zinc-50 text-zinc-300">
+                <Ticket className="h-7 w-7" />
+              </div>
+            )}
+            <div className="flex flex-col gap-1.5">
+              <label className="cursor-pointer">
+                <span className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-semibold hover:bg-zinc-50">
+                  {subindo ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}{" "}
+                  {f.imagem ? "Trocar" : "Enviar"} imagem
+                </span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  className="hidden"
+                  onChange={(e) => subirImagem(e.target.files?.[0])}
+                />
+              </label>
+              {f.imagem && (
+                <button
+                  type="button"
+                  onClick={() => set("imagem", null)}
+                  className="text-left text-xs text-red-600 hover:underline"
+                >
+                  remover
+                </button>
+              )}
+              <span className="text-xs text-zinc-400">
+                Substitui o ícone padrão na página e no e-mail.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Escopo: desconta só nestes itens (vazio = site todo) */}
+        <div className="mt-3 rounded-lg border p-3">
+          <p className="text-xs font-semibold uppercase text-zinc-500">Onde vale (escopo)</p>
+          <p className="mb-2 text-xs text-zinc-400">
+            Deixe tudo vazio para valer no site inteiro. Marcando algo, o desconto cai só sobre os
+            itens que casam com categoria, marca ou SKU.
+          </p>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="text-sm font-semibold">
+              Categorias
+              <CaixaMulti
+                opcoes={opcoes?.categorias ?? []}
+                sel={esc.categorias}
+                onChange={(v) => setEsc("categorias", v)}
+                vazio="Carregando…"
+              />
+            </div>
+            <div className="text-sm font-semibold">
+              Marcas
+              <CaixaMulti
+                opcoes={opcoes?.marcas ?? []}
+                sel={esc.marcas}
+                onChange={(v) => setEsc("marcas", v)}
+                vazio="Carregando…"
+              />
+            </div>
+          </div>
+          <label className="mt-3 block text-sm font-semibold">
+            SKUs específicos (separados por vírgula ou espaço)
+            <textarea
+              value={esc.skus.join(", ")}
+              onChange={(e) =>
+                setEsc(
+                  "skus",
+                  e.target.value
+                    .split(/[\s,;]+/)
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                )
+              }
+              rows={2}
+              className="mt-1 block w-full rounded-md border px-3 py-2 font-mono text-xs"
+              placeholder="RE504836, AL120025 …"
+            />
+          </label>
+        </div>
+
+        {/* Opções avançadas (port Avenida) */}
+        <div className="mt-3 grid gap-3 rounded-lg border p-3 md:grid-cols-2">
+          <p className="text-xs font-semibold uppercase text-zinc-500 md:col-span-2">
+            Opções avançadas
+          </p>
+          {f.tipo === "PERCENT" && (
+            <label className="text-sm font-semibold">
+              Teto do desconto ({f.moeda}; 0 = sem teto)
+              <Input
+                type="number"
+                value={f.max_desconto ?? 0}
+                onChange={(e) => set("max_desconto", Number(e.target.value))}
+                className="mt-1"
+              />
+            </label>
+          )}
+          <label className="text-sm font-semibold">
+            Cupom VIP: só este e-mail (opcional)
+            <Input
+              type="email"
+              value={f.email_especifico ?? ""}
+              onChange={(e) => set("email_especifico", e.target.value || null)}
+              className="mt-1"
+              placeholder="cliente@exemplo.com"
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            UTM campaign (rastreio, opcional)
+            <Input
+              value={f.utm_campaign ?? ""}
+              onChange={(e) => set("utm_campaign", e.target.value || null)}
+              className="mt-1"
+              placeholder="black-friday-2026"
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <Switch checked={!!f.stackable} onCheckedChange={(v) => set("stackable", v)} /> Acumula
+            com outros descontos
+          </label>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <Switch checked={!!f.remarketing} onCheckedChange={(v) => set("remarketing", v)} />{" "}
+            Remarketing (oculto da loja)
+          </label>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <Switch
+              checked={!!f.resgate_pos_exp}
+              onCheckedChange={(v) => set("resgate_pos_exp", v)}
+            />{" "}
+            Vale após vencer p/ quem guardou
+          </label>
+          {f.resgate_pos_exp && (
+            <label className="text-sm font-semibold">
+              Dias de validade na carteira após resgatar
+              <Input
+                type="number"
+                value={f.resgate_validade_dias ?? ""}
+                onChange={(e) =>
+                  set("resgate_validade_dias", e.target.value ? Number(e.target.value) : null)
+                }
+                className="mt-1"
+                placeholder="ex.: 30"
+              />
+            </label>
+          )}
+          <label className="flex items-center gap-2 text-sm font-semibold md:col-span-2">
+            <Switch checked={!!f.notificar} onCheckedChange={(v) => set("notificar", v)} /> Avisar a
+            base ao salvar (e-mail + push) — só p/ cupom público e ativo
+          </label>
+        </div>
+
         <div className="mt-4 flex justify-between gap-2">
           {f.id ? (
             <Button

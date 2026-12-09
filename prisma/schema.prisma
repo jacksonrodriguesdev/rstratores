@@ -848,26 +848,36 @@ model campanha_regras {
 
 // Cupons (página /cupones e links de pagamento). "revelar_em": antes disso aparece como mistério.
 model cupons {
-  id                 Int       @id @default(autoincrement())
-  codigo             String    @unique @db.VarChar(40)
-  campanha_id        Int?
-  tipo               String    @db.VarChar(12) // PERCENT, FIXO, FRETE
-  valor              Float     @default(0) // % ou valor na moeda
-  moeda              String    @default("UYU") @db.VarChar(3)
-  minimo             Float     @default(0) // compra mínima na moeda
-  descricao          String?   @db.VarChar(300)
-  descricao_pt       String?   @db.VarChar(300)
-  inicio             DateTime?
-  fim                DateTime?
-  revelar_em         DateTime?
-  max_usos           Int       @default(0) // 0 = sem limite
-  usos               Int       @default(0)
-  por_cliente        Int       @default(1) // 0 = sem limite
-  so_primeira_compra Boolean   @default(false)
-  publico            Boolean   @default(true) // aparece na página de cupons
-  ativo              Boolean   @default(true)
-  created_at         DateTime  @default(now())
-  updated_at         DateTime  @updatedAt
+  id                    Int       @id @default(autoincrement())
+  codigo                String    @unique @db.VarChar(40)
+  campanha_id           Int?
+  tipo                  String    @db.VarChar(12) // PERCENT, FIXO, FRETE
+  valor                 Float     @default(0) // % ou valor na moeda
+  moeda                 String    @default("UYU") @db.VarChar(3)
+  minimo                Float     @default(0) // compra mínima na moeda
+  descricao             String?   @db.VarChar(300)
+  descricao_pt          String?   @db.VarChar(300)
+  inicio                DateTime?
+  fim                   DateTime?
+  revelar_em            DateTime?
+  max_usos              Int       @default(0) // 0 = sem limite
+  usos                  Int       @default(0)
+  por_cliente           Int       @default(1) // 0 = sem limite
+  so_primeira_compra    Boolean   @default(false)
+  publico               Boolean   @default(true) // aparece na página de cupons
+  ativo                 Boolean   @default(true)
+  // Port do Repuestos Avenida (criação de cupons personalizados)
+  max_desconto          Float     @default(0) // teto do desconto do % (na moeda); 0 = sem teto
+  escopo                String?   @db.Text // JSON { categorias:[], marcas:[], skus:[] }; vazio = site todo
+  imagem                String?   @db.VarChar(300) // ícone/arte do cupom (substitui a sacolinha padrão)
+  email_especifico      String?   @db.VarChar(191) // cupom VIP: só este e-mail usa
+  utm_campaign          String?   @db.VarChar(100)
+  stackable             Boolean   @default(false) // acumula com outros descontos
+  remarketing           Boolean   @default(false) // só para automações/remarketing; oculto da loja
+  resgate_pos_exp       Boolean   @default(false) // após vencer, só quem guardou na carteira a tempo usa
+  resgate_validade_dias Int? // dias de validade na carteira após o resgate
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
 
   campanha campanhas?      @relation(fields: [campanha_id], references: [id], onDelete: SetNull)
   carteira cupom_usuario[]

@@ -89,12 +89,20 @@ function CartaoCupom({
           misterio ? "bg-black" : "bg-[#f2c94c] text-black",
         )}
       >
+        {!misterio && c.imagem && (
+          <img
+            src={c.imagem}
+            alt=""
+            aria-hidden
+            className="absolute inset-0 h-full w-full object-cover opacity-30"
+          />
+        )}
         {misterio ? (
           <Lock className="h-8 w-8 text-[#f2c94c]" />
         ) : c.tipo === "FRETE" ? (
-          <Truck className="h-8 w-8" />
+          <Truck className="relative h-8 w-8" />
         ) : (
-          <span className="text-2xl font-black leading-none">{valor}</span>
+          <span className="relative text-2xl font-black leading-none drop-shadow-sm">{valor}</span>
         )}
         <span
           aria-hidden

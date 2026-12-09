@@ -4,8 +4,11 @@ import { prisma } from "./prisma";
 import {
   CONFIG_PADRAO,
   aplicarCupom,
+  escopoVazio,
   faseDe,
+  lerEscopo,
   regraValeNa,
+  subtotalElegivel,
   type CampanhaPublica,
   type ConfigCampanha,
   type Fase,
@@ -98,11 +101,31 @@ let tabelas: Promise<void> | null = null;
 export function garantirTabelasCampanha() {
   tabelas ??= (async () => {
     for (const s of SQL) await prisma.$executeRawUnsafe(s);
+    await garantirColunasCupons();
   })().catch((e) => {
     tabelas = null;
     throw e;
   });
   return tabelas;
+}
+
+// Colunas novas do cupom (port do Repuestos Avenida). MySQL não tem ADD COLUMN IF NOT EXISTS,
+// então cada ALTER roda isolado e ignora o erro de "coluna já existe" (produção e banco de teste).
+const COLUNAS_CUPONS = [
+  "ADD COLUMN `max_desconto` DOUBLE NOT NULL DEFAULT 0",
+  "ADD COLUMN `escopo` TEXT NULL",
+  "ADD COLUMN `imagem` VARCHAR(300) NULL",
+  "ADD COLUMN `email_especifico` VARCHAR(191) NULL",
+  "ADD COLUMN `utm_campaign` VARCHAR(100) NULL",
+  "ADD COLUMN `stackable` BOOLEAN NOT NULL DEFAULT false",
+  "ADD COLUMN `remarketing` BOOLEAN NOT NULL DEFAULT false",
+  "ADD COLUMN `resgate_pos_exp` BOOLEAN NOT NULL DEFAULT false",
+  "ADD COLUMN `resgate_validade_dias` INTEGER NULL",
+];
+async function garantirColunasCupons() {
+  for (const alter of COLUNAS_CUPONS) {
+    await prisma.$executeRawUnsafe(`ALTER TABLE \`cupons\` ${alter}`).catch(() => {});
+  }
 }
 
 export const lerConfigCampanha = (s: string | null | undefined): ConfigCampanha => {
@@ -264,39 +287,239 @@ export async function cuponsPublicos() {
   });
 }
 
-// Cupom num link de pagamento (admin): valida e devolve o desconto em centavos
+// Item do link para o cálculo de escopo (preço em centavos, como no links_pagamento.itens)
+export type ItemCupom = {
+  sku?: string | null;
+  codigo?: string | null;
+  preco?: number | null;
+  quantidade?: number | null;
+};
+// Resolve categoria/marca dos itens pelo catálogo (para o escopo por categoria/marca)
+async function resolverItens(itens: ItemCupom[]) {
+  const skus = [...new Set(itens.map((i) => i.sku).filter(Boolean))].map(String);
+  const rows = skus.length
+    ? await prisma.agricolas.findMany({
+        where: { sku: { in: skus } },
+        select: { sku: true, categoria: true, marca: true },
+      })
+    : [];
+  const porSku = new Map(rows.map((r) => [r.sku, r]));
+  return itens.map((i) => {
+    const r = i.sku ? porSku.get(i.sku) : undefined;
+    return {
+      sku: i.sku ?? null,
+      codigo: i.codigo ?? null,
+      categoria: r?.categoria ?? null,
+      marca: r?.marca ?? null,
+      valor: (Number(i.preco) || 0) * (Number(i.quantidade) || 0),
+    };
+  });
+}
+
+// Cupom num link de pagamento (admin): valida e devolve o desconto em centavos.
+// "itens" (quando enviados) permitem o escopo por categoria/marca/peça.
 export async function validarCupom(
   codigo: string,
-  o: { subtotal: number; moeda: string; email?: string | null },
+  o: { subtotal: number; moeda: string; email?: string | null; itens?: ItemCupom[] },
 ) {
   await garantirTabelasCampanha();
   const c = await prisma.cupons.findUnique({ where: { codigo: codigo.trim().toUpperCase() } });
   if (!c) return { ok: false as const, motivo: "inativo" as const };
-  const r = aplicarCupom(c, o.subtotal, o.moeda);
+  const agora = new Date();
+
+  // Cupom VIP: só o e-mail indicado
+  if (
+    c.email_especifico &&
+    (!o.email || o.email.toLowerCase() !== c.email_especifico.toLowerCase())
+  )
+    return { ok: false as const, motivo: "inativo" as const };
+
+  // Cliente (carteira / limite por cliente / primeira compra)
+  const u = o.email
+    ? await prisma.users.findUnique({
+        where: { email: o.email.toLowerCase() },
+        select: { id: true },
+      })
+    : null;
+
+  // Expirado/inativo: só passa se "resgate pós-expiração" e o cliente guardou a tempo na carteira
+  const expiradoOuInativo = !c.ativo || (c.fim && c.fim.getTime() < agora.getTime());
+  if (expiradoOuInativo) {
+    let liberado = false;
+    if (c.resgate_pos_exp && u) {
+      const w = await prisma.cupom_usuario.findUnique({
+        where: { cupom_id_user_id: { cupom_id: c.id, user_id: u.id } },
+      });
+      if (w) {
+        liberado = true;
+        if (c.resgate_validade_dias) {
+          const limite = new Date(w.created_at).getTime() + c.resgate_validade_dias * 86400000;
+          if (limite < agora.getTime()) liberado = false;
+        }
+      }
+    }
+    if (!liberado)
+      return { ok: false as const, motivo: c.ativo ? ("vencido" as const) : ("inativo" as const) };
+  }
+
+  // Subtotal elegível pelo escopo (categorias/marcas/peças)
+  const esc = lerEscopo(c.escopo);
+  let base = o.subtotal;
+  if (!escopoVazio(esc))
+    base = o.itens?.length ? subtotalElegivel(esc, await resolverItens(o.itens)) : 0;
+
+  // Desconto (ativo/fim já tratados acima → bypass na aplicarCupom); mínimo cai sobre o elegível
+  const r = aplicarCupom({ ...c, ativo: true, fim: null }, base, o.moeda, agora);
   if (!r.ok) return r;
+
   // Por cliente e primeira compra: pelos links pagos da conta com esse e-mail
-  if (o.email && (c.por_cliente > 0 || c.so_primeira_compra)) {
-    const u = await prisma.users.findUnique({
-      where: { email: o.email.toLowerCase() },
-      select: { id: true },
-    });
-    if (u) {
-      if (c.so_primeira_compra) {
-        const pagos = await prisma.links_pagamento.count({
-          where: { user_id: u.id, status: "PAGO" },
-        });
-        if (pagos > 0) return { ok: false as const, motivo: "primeira_compra" as const };
-      }
-      if (c.por_cliente > 0) {
-        const usados = await prisma.links_pagamento.count({
-          where: { user_id: u.id, cupom: c.codigo, status: { in: ["PAGO", "ABERTO"] } },
-        });
-        if (usados >= c.por_cliente)
-          return { ok: false as const, motivo: "limite_cliente" as const };
-      }
+  if (u && (c.por_cliente > 0 || c.so_primeira_compra)) {
+    if (c.so_primeira_compra) {
+      const pagos = await prisma.links_pagamento.count({
+        where: { user_id: u.id, status: "PAGO" },
+      });
+      if (pagos > 0) return { ok: false as const, motivo: "primeira_compra" as const };
+    }
+    if (c.por_cliente > 0) {
+      const usados = await prisma.links_pagamento.count({
+        where: { user_id: u.id, cupom: c.codigo, status: { in: ["PAGO", "ABERTO"] } },
+      });
+      if (usados >= c.por_cliente) return { ok: false as const, motivo: "limite_cliente" as const };
     }
   }
   return { ...r, cupom: c };
+}
+
+const diaMesAno = (d: Date | string) => {
+  const x = new Date(d);
+  const z = (n: number) => String(n).padStart(2, "0");
+  return `${z(x.getDate())}/${z(x.getMonth() + 1)}/${x.getFullYear()}`;
+};
+
+// Avisar a base sobre um cupom novo: cria uma campanha de e-mail (Resend) e dispara um push.
+// Usado quando o admin marca "notificar" ao salvar um cupom público e ativo.
+export async function avisarCupomDaBase(cupomId: number) {
+  await garantirTabelasCampanha();
+  const c = await prisma.cupons.findUnique({ where: { id: cupomId } });
+  if (!c || !c.ativo || !c.publico) return null;
+  const pt = c.moeda === "BRL";
+  const desc = (pt ? c.descricao_pt || c.descricao : c.descricao) || "";
+  const valorTxt =
+    c.tipo === "PERCENT"
+      ? `${c.valor}%`
+      : c.tipo === "FRETE"
+        ? pt
+          ? "frete grátis"
+          : "envío gratis"
+        : `${c.valor} ${c.moeda}`;
+  const validade = c.fim ? `${pt ? "Vale até" : "Válido hasta el"} ${diaMesAno(c.fim)}` : "";
+
+  // E-mail (se o Resend estiver configurado)
+  try {
+    const { resendConfigurado, processarCampanha } = await import("./email.server");
+    if (resendConfigurado()) {
+      const { novoBloco, TEMAS } = await import("./email-blocos");
+      const tema = TEMAS[0];
+      const conteudo = {
+        titulo: "",
+        texto: "",
+        produtos: [],
+        cor: tema.cor,
+        tema: { ...tema.tema },
+        blocos: [
+          novoBloco("HERO", {
+            selo: pt ? "CUPOM" : "CUPÓN",
+            titulo: pt ? "Novo cupom para você" : "Nuevo cupón para vos",
+            texto: desc,
+            botao: pt ? "Ver cupons" : "Ver cupones",
+            link: "/cupones",
+          }),
+          novoBloco("CUPOM", {
+            codigo: c.codigo,
+            texto: pt ? "Use este código no seu pedido" : "Usá este código en tu pedido",
+            validade,
+            estilo: "ticket",
+            botao: pt ? "Ver meus cupons" : "Ver mis cupones",
+            link: "/cupones",
+          }),
+          novoBloco("WHATSAPP"),
+        ],
+      };
+      const camp = await prisma.email_campanhas.create({
+        data: {
+          nome: `🎟️ Cupom ${c.codigo}`.slice(0, 150),
+          assunto: pt
+            ? `{{nombre}}, seu cupom ${c.codigo} (${valorTxt})`
+            : `{{nombre}}, tu cupón ${c.codigo} (${valorTxt})`,
+          preheader: desc || validade,
+          conteudo: JSON.stringify(conteudo),
+          publico: JSON.stringify({ tipo: "todos", departamentos: [], dias: 30 }),
+        },
+      });
+      const { SITE_URL } = await import("./site");
+      void processarCampanha(camp.id, SITE_URL).catch((e) => console.error("cupom e-mail:", e));
+    }
+  } catch (e) {
+    console.error("cupom e-mail:", e);
+  }
+
+  // Push para a base (no idioma do cupom)
+  try {
+    const { enviarPush } = await import("./push.server");
+    const { SITE_URL } = await import("./site");
+    await enviarPush(
+      { tipo: "todos", idioma: pt ? "pt" : "es" },
+      {
+        titulo: pt ? `🎟️ Cupom ${valorTxt}` : `🎟️ Cupón ${valorTxt}`,
+        texto: desc || (pt ? "Toque para ver seus cupons" : "Tocá para ver tus cupones"),
+        url: `${SITE_URL}/cupones`,
+      },
+      "cupom",
+    );
+  } catch (e) {
+    console.error("cupom push:", e);
+  }
+  return { ok: true as const };
+}
+
+// "Modelo" de datas dobles (01/01, 02/02 … 12/12) do ano: cria os cupons que faltarem.
+export async function gerarCuponsDatasDobles(): Promise<{ criados: number }> {
+  await garantirTabelasCampanha();
+  const ano = new Date().getFullYear();
+  let criados = 0;
+  for (let m = 1; m <= 12; m++) {
+    const dia = `${ano}-${String(m).padStart(2, "0")}-${String(m).padStart(2, "0")}`;
+    const codigo = `DUPLO${String(m).padStart(2, "0")}${String(m).padStart(2, "0")}`;
+    if (await prisma.cupons.findUnique({ where: { codigo }, select: { id: true } })) continue;
+    const rand = Math.random() * 100;
+    const [tipo, valor, max_desconto] =
+      rand <= 40
+        ? (["PERCENT", 5, 0] as const)
+        : rand <= 70
+          ? (["FRETE", 0, 0] as const)
+          : rand <= 90
+            ? (["PERCENT", 8, 0] as const)
+            : (["PERCENT", 10, 0] as const);
+    await prisma.cupons.create({
+      data: {
+        codigo,
+        tipo,
+        valor,
+        max_desconto,
+        minimo: 0,
+        max_usos: 0,
+        por_cliente: 1,
+        inicio: new Date(`${dia}T00:00:00`),
+        fim: new Date(`${dia}T23:59:59`),
+        ativo: true,
+        publico: true,
+        descricao: `Fechas dobles ${String(m).padStart(2, "0")}/${String(m).padStart(2, "0")}`,
+        descricao_pt: `Datas dobles ${String(m).padStart(2, "0")}/${String(m).padStart(2, "0")}`,
+      },
+    });
+    criados++;
+  }
+  return { criados };
 }
 
 // Link pago com cupom: conta o uso

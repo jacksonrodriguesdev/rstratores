@@ -832,7 +832,18 @@ function NovoLink({ carrinhoId, fechar }: { carrinhoId?: number; fechar: (id?: n
                     setConferindo(true);
                     try {
                       const r = await validarCupomLinkFn({
-                        data: { codigo: cupomTxt, subtotal, moeda, email: email || undefined },
+                        data: {
+                          codigo: cupomTxt,
+                          subtotal,
+                          moeda,
+                          email: email || undefined,
+                          itens: itens.map((i) => ({
+                            sku: i.sku,
+                            codigo: i.codigo,
+                            preco: i.preco,
+                            quantidade: i.quantidade,
+                          })),
+                        },
                       });
                       if (!r.ok) {
                         toast.error(r.erro);
