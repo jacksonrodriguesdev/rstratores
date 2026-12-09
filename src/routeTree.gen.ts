@@ -96,6 +96,7 @@ import { Route as FeedsArquivoRouteImport } from './routes/feeds.$arquivo'
 import { Route as GuiasIndexRouteImport } from './routes/guias.index'
 import { Route as GuiasSlugRouteImport } from './routes/guias.$slug'
 import { Route as IgSplatRouteImport } from './routes/ig.$'
+import { Route as ImgSplatRouteImport } from './routes/img.$'
 import { Route as MHandleRouteImport } from './routes/m.$handle'
 import { Route as MaquinaIdRouteImport } from './routes/maquina.$id'
 import { Route as MaquinasIndexRouteImport } from './routes/maquinas.index'
@@ -626,6 +627,11 @@ const GuiasSlugRoute = GuiasSlugRouteImport.update({
 const IgSplatRoute = IgSplatRouteImport.update({
   id: '/ig/$',
   path: '/ig/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImgSplatRoute = ImgSplatRouteImport.update({
+  id: '/img/$',
+  path: '/img/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MHandleRoute = MHandleRouteImport.update({
@@ -1204,6 +1210,7 @@ export interface FileRoutesByFullPath {
   '/feeds/$arquivo': typeof FeedsArquivoRoute
   '/guias/$slug': typeof GuiasSlugRoute
   '/ig/$': typeof IgSplatRoute
+  '/img/$': typeof ImgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
   '/maquinas/$tipo': typeof MaquinasTipoRoute
@@ -1387,6 +1394,7 @@ export interface FileRoutesByTo {
   '/feeds/$arquivo': typeof FeedsArquivoRoute
   '/guias/$slug': typeof GuiasSlugRoute
   '/ig/$': typeof IgSplatRoute
+  '/img/$': typeof ImgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
   '/maquinas/$tipo': typeof MaquinasTipoRoute
@@ -1573,6 +1581,7 @@ export interface FileRoutesById {
   '/feeds/$arquivo': typeof FeedsArquivoRoute
   '/guias/$slug': typeof GuiasSlugRoute
   '/ig/$': typeof IgSplatRoute
+  '/img/$': typeof ImgSplatRoute
   '/m/$handle': typeof MHandleRoute
   '/maquina/$id': typeof MaquinaIdRoute
   '/maquinas/$tipo': typeof MaquinasTipoRoute
@@ -1760,6 +1769,7 @@ export interface FileRouteTypes {
     | '/feeds/$arquivo'
     | '/guias/$slug'
     | '/ig/$'
+    | '/img/$'
     | '/m/$handle'
     | '/maquina/$id'
     | '/maquinas/$tipo'
@@ -1943,6 +1953,7 @@ export interface FileRouteTypes {
     | '/feeds/$arquivo'
     | '/guias/$slug'
     | '/ig/$'
+    | '/img/$'
     | '/m/$handle'
     | '/maquina/$id'
     | '/maquinas/$tipo'
@@ -2128,6 +2139,7 @@ export interface FileRouteTypes {
     | '/feeds/$arquivo'
     | '/guias/$slug'
     | '/ig/$'
+    | '/img/$'
     | '/m/$handle'
     | '/maquina/$id'
     | '/maquinas/$tipo'
@@ -2265,6 +2277,7 @@ export interface RootRouteChildren {
   FeedsArquivoRoute: typeof FeedsArquivoRoute
   GuiasSlugRoute: typeof GuiasSlugRoute
   IgSplatRoute: typeof IgSplatRoute
+  ImgSplatRoute: typeof ImgSplatRoute
   MHandleRoute: typeof MHandleRoute
   MaquinaIdRoute: typeof MaquinaIdRoute
   MaquinasTipoRoute: typeof MaquinasTipoRoute
@@ -2953,6 +2966,13 @@ declare module '@tanstack/react-router' {
       path: '/ig/$'
       fullPath: '/ig/$'
       preLoaderRoute: typeof IgSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/img/$': {
+      id: '/img/$'
+      path: '/img/$'
+      fullPath: '/img/$'
+      preLoaderRoute: typeof ImgSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/m/$handle': {
@@ -3887,6 +3907,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedsArquivoRoute: FeedsArquivoRoute,
   GuiasSlugRoute: GuiasSlugRoute,
   IgSplatRoute: IgSplatRoute,
+  ImgSplatRoute: ImgSplatRoute,
   MHandleRoute: MHandleRoute,
   MaquinaIdRoute: MaquinaIdRoute,
   MaquinasTipoRoute: MaquinasTipoRoute,

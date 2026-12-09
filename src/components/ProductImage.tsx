@@ -5,6 +5,7 @@ import { useIdioma } from "@/lib/idioma";
 import { useSegment } from "@/components/SegmentContext";
 import { cn } from "@/lib/utils";
 import { fotoInvalida } from "@/lib/fotos";
+import { podeResize, srcSetResize, urlResize } from "@/lib/imagem-resize";
 
 type Props = {
   src: string | null | undefined;
@@ -14,13 +15,15 @@ type Props = {
   marca?: string | null;
   // Imagem principal da página (primeira dobra): baixa logo e com prioridade (melhora o LCP)
   prioridade?: boolean;
+  // Dica de largura exibida (atributo "sizes"), p/ o navegador baixar o tamanho certo do srcset.
+  sizes?: string;
 };
 
 // Endereço público da foto (mesma regra de resolveImageUrl, mas sem esperar: sai no HTML do servidor)
 const urlDaFoto = (src: string) =>
   src.startsWith("http") || src.startsWith("/") ? src : `/uploads/${src}`;
 
-export function ProductImage({ src, alt, className, marca, prioridade }: Props) {
+export function ProductImage({ src, alt, className, marca, prioridade, sizes }: Props) {
   let currentSegment = "AGRICOLA";
   try {
     const segmentCtx = useSegment();
@@ -97,10 +100,17 @@ export function ProductImage({ src, alt, className, marca, prioridade }: Props) 
     );
   }
 
+  // Foto local: serve WebP já redimensionado (rota /img) com srcset; externas/svg/gif ficam cruas.
+  const otimizar = podeResize(src);
+  const sizesPadrao = prioridade
+    ? "(max-width: 768px) 100vw, 520px"
+    : "(max-width: 768px) 45vw, 260px";
   return (
     <img
       decoding="async"
-      src={url}
+      src={otimizar ? urlResize(src, prioridade ? 768 : 320) : url!}
+      srcSet={otimizar ? srcSetResize(src) : undefined}
+      sizes={otimizar ? (sizes ?? sizesPadrao) : undefined}
       alt={alt}
       {...carregamento}
       className={cn("h-full w-full object-cover", className)}
