@@ -109,11 +109,13 @@ import { Route as PanelAnuncioRouteImport } from './routes/panel.anuncio'
 import { Route as PanelPerfilRouteImport } from './routes/panel.perfil'
 import { Route as PedidoCodigoRouteImport } from './routes/pedido.$codigo'
 import { Route as ProdutoSkuRouteImport } from './routes/produto.$sku'
+import { Route as RepuestosAgraleIndexRouteImport } from './routes/repuestos-agrale.index'
 import { Route as RepuestosAgricolasIndexRouteImport } from './routes/repuestos-agricolas.index'
 import { Route as RepuestosAgricolasLocalRouteImport } from './routes/repuestos-agricolas.$local'
 import { Route as RepuestosCamionesIndexRouteImport } from './routes/repuestos-camiones.index'
 import { Route as RepuestosCamionesLocalRouteImport } from './routes/repuestos-camiones.$local'
 import { Route as RepuestosCaseIhIndexRouteImport } from './routes/repuestos-case-ih.index'
+import { Route as RepuestosFordIndexRouteImport } from './routes/repuestos-ford.index'
 import { Route as RepuestosJohnDeereIndexRouteImport } from './routes/repuestos-john-deere.index'
 import { Route as RepuestosMasseyFergusonIndexRouteImport } from './routes/repuestos-massey-ferguson.index'
 import { Route as RepuestosNewHollandIndexRouteImport } from './routes/repuestos-new-holland.index'
@@ -167,6 +169,10 @@ import { Route as EmpresasProformaCodigoRouteImport } from './routes/empresas.pr
 import { Route as ExportacionMaquinaCiudadRouteImport } from './routes/exportacion.$maquina_.$ciudad'
 import { Route as ExportacionRepuestosTipoRouteImport } from './routes/exportacion.repuestos.$tipo'
 import { Route as MaquinasTipoCiudadRouteImport } from './routes/maquinas.$tipo_.$ciudad'
+import { Route as RepuestosAgraleComponenteSistemaRouteImport } from './routes/repuestos-agrale.componente.$sistema'
+import { Route as RepuestosAgraleMantenimientoTemaRouteImport } from './routes/repuestos-agrale.mantenimiento.$tema'
+import { Route as RepuestosAgraleModeloModeloRouteImport } from './routes/repuestos-agrale.modelo.$modelo'
+import { Route as RepuestosAgraleSerieSerieRouteImport } from './routes/repuestos-agrale.serie.$serie'
 import { Route as RepuestosCamionesFlotaModeloRouteImport } from './routes/repuestos-camiones.flota.$modelo'
 import { Route as RepuestosCamionesMarcaMontadoraRouteImport } from './routes/repuestos-camiones.marca.$montadora'
 import { Route as RepuestosCamionesSistemaGrupoRouteImport } from './routes/repuestos-camiones.sistema.$grupo'
@@ -174,6 +180,10 @@ import { Route as RepuestosCaseIhComponenteSistemaRouteImport } from './routes/r
 import { Route as RepuestosCaseIhMantenimientoTemaRouteImport } from './routes/repuestos-case-ih.mantenimiento.$tema'
 import { Route as RepuestosCaseIhModeloModeloRouteImport } from './routes/repuestos-case-ih.modelo.$modelo'
 import { Route as RepuestosCaseIhSerieSerieRouteImport } from './routes/repuestos-case-ih.serie.$serie'
+import { Route as RepuestosFordComponenteSistemaRouteImport } from './routes/repuestos-ford.componente.$sistema'
+import { Route as RepuestosFordMantenimientoTemaRouteImport } from './routes/repuestos-ford.mantenimiento.$tema'
+import { Route as RepuestosFordModeloModeloRouteImport } from './routes/repuestos-ford.modelo.$modelo'
+import { Route as RepuestosFordSerieSerieRouteImport } from './routes/repuestos-ford.serie.$serie'
 import { Route as RepuestosJohnDeereComponenteSistemaRouteImport } from './routes/repuestos-john-deere.componente.$sistema'
 import { Route as RepuestosJohnDeereMantenimientoTemaRouteImport } from './routes/repuestos-john-deere.mantenimiento.$tema'
 import { Route as RepuestosJohnDeereModeloModeloRouteImport } from './routes/repuestos-john-deere.modelo.$modelo'
@@ -723,6 +733,11 @@ const ProdutoSkuRoute = ProdutoSkuRouteImport.update({
   path: '/produto/$sku',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RepuestosAgraleIndexRoute = RepuestosAgraleIndexRouteImport.update({
+  id: '/repuestos-agrale/',
+  path: '/repuestos-agrale/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RepuestosAgricolasIndexRoute = RepuestosAgricolasIndexRouteImport.update({
   id: '/repuestos-agricolas/',
   path: '/repuestos-agricolas/',
@@ -746,6 +761,11 @@ const RepuestosCamionesLocalRoute = RepuestosCamionesLocalRouteImport.update({
 const RepuestosCaseIhIndexRoute = RepuestosCaseIhIndexRouteImport.update({
   id: '/repuestos-case-ih/',
   path: '/repuestos-case-ih/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepuestosFordIndexRoute = RepuestosFordIndexRouteImport.update({
+  id: '/repuestos-ford/',
+  path: '/repuestos-ford/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RepuestosJohnDeereIndexRoute = RepuestosJohnDeereIndexRouteImport.update({
@@ -1020,6 +1040,30 @@ const MaquinasTipoCiudadRoute = MaquinasTipoCiudadRouteImport.update({
   path: '/maquinas/$tipo/$ciudad',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RepuestosAgraleComponenteSistemaRoute =
+  RepuestosAgraleComponenteSistemaRouteImport.update({
+    id: '/repuestos-agrale/componente/$sistema',
+    path: '/repuestos-agrale/componente/$sistema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosAgraleMantenimientoTemaRoute =
+  RepuestosAgraleMantenimientoTemaRouteImport.update({
+    id: '/repuestos-agrale/mantenimiento/$tema',
+    path: '/repuestos-agrale/mantenimiento/$tema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosAgraleModeloModeloRoute =
+  RepuestosAgraleModeloModeloRouteImport.update({
+    id: '/repuestos-agrale/modelo/$modelo',
+    path: '/repuestos-agrale/modelo/$modelo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosAgraleSerieSerieRoute =
+  RepuestosAgraleSerieSerieRouteImport.update({
+    id: '/repuestos-agrale/serie/$serie',
+    path: '/repuestos-agrale/serie/$serie',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RepuestosCamionesFlotaModeloRoute =
   RepuestosCamionesFlotaModeloRouteImport.update({
     id: '/repuestos-camiones/flota/$modelo',
@@ -1062,6 +1106,29 @@ const RepuestosCaseIhSerieSerieRoute =
     path: '/repuestos-case-ih/serie/$serie',
     getParentRoute: () => rootRouteImport,
   } as any)
+const RepuestosFordComponenteSistemaRoute =
+  RepuestosFordComponenteSistemaRouteImport.update({
+    id: '/repuestos-ford/componente/$sistema',
+    path: '/repuestos-ford/componente/$sistema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosFordMantenimientoTemaRoute =
+  RepuestosFordMantenimientoTemaRouteImport.update({
+    id: '/repuestos-ford/mantenimiento/$tema',
+    path: '/repuestos-ford/mantenimiento/$tema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosFordModeloModeloRoute =
+  RepuestosFordModeloModeloRouteImport.update({
+    id: '/repuestos-ford/modelo/$modelo',
+    path: '/repuestos-ford/modelo/$modelo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosFordSerieSerieRoute = RepuestosFordSerieSerieRouteImport.update({
+  id: '/repuestos-ford/serie/$serie',
+  path: '/repuestos-ford/serie/$serie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RepuestosJohnDeereComponenteSistemaRoute =
   RepuestosJohnDeereComponenteSistemaRouteImport.update({
     id: '/repuestos-john-deere/componente/$sistema',
@@ -1433,9 +1500,11 @@ export interface FileRoutesByFullPath {
   '/maquinas/': typeof MaquinasIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/panel/': typeof PanelIndexRoute
+  '/repuestos-agrale/': typeof RepuestosAgraleIndexRoute
   '/repuestos-agricolas/': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones/': typeof RepuestosCamionesIndexRoute
   '/repuestos-case-ih/': typeof RepuestosCaseIhIndexRoute
+  '/repuestos-ford/': typeof RepuestosFordIndexRoute
   '/repuestos-john-deere/': typeof RepuestosJohnDeereIndexRoute
   '/repuestos-massey-ferguson/': typeof RepuestosMasseyFergusonIndexRoute
   '/repuestos-new-holland/': typeof RepuestosNewHollandIndexRoute
@@ -1483,6 +1552,10 @@ export interface FileRoutesByFullPath {
   '/exportacion/$maquina/$ciudad': typeof ExportacionMaquinaCiudadRoute
   '/exportacion/repuestos/$tipo': typeof ExportacionRepuestosTipoRoute
   '/maquinas/$tipo/$ciudad': typeof MaquinasTipoCiudadRoute
+  '/repuestos-agrale/componente/$sistema': typeof RepuestosAgraleComponenteSistemaRoute
+  '/repuestos-agrale/mantenimiento/$tema': typeof RepuestosAgraleMantenimientoTemaRoute
+  '/repuestos-agrale/modelo/$modelo': typeof RepuestosAgraleModeloModeloRoute
+  '/repuestos-agrale/serie/$serie': typeof RepuestosAgraleSerieSerieRoute
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
@@ -1490,6 +1563,10 @@ export interface FileRoutesByFullPath {
   '/repuestos-case-ih/mantenimiento/$tema': typeof RepuestosCaseIhMantenimientoTemaRoute
   '/repuestos-case-ih/modelo/$modelo': typeof RepuestosCaseIhModeloModeloRoute
   '/repuestos-case-ih/serie/$serie': typeof RepuestosCaseIhSerieSerieRoute
+  '/repuestos-ford/componente/$sistema': typeof RepuestosFordComponenteSistemaRoute
+  '/repuestos-ford/mantenimiento/$tema': typeof RepuestosFordMantenimientoTemaRoute
+  '/repuestos-ford/modelo/$modelo': typeof RepuestosFordModeloModeloRoute
+  '/repuestos-ford/serie/$serie': typeof RepuestosFordSerieSerieRoute
   '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
   '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
   '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
@@ -1646,9 +1723,11 @@ export interface FileRoutesByTo {
   '/maquinas': typeof MaquinasIndexRoute
   '/marketplace': typeof MarketplaceIndexRoute
   '/panel': typeof PanelIndexRoute
+  '/repuestos-agrale': typeof RepuestosAgraleIndexRoute
   '/repuestos-agricolas': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones': typeof RepuestosCamionesIndexRoute
   '/repuestos-case-ih': typeof RepuestosCaseIhIndexRoute
+  '/repuestos-ford': typeof RepuestosFordIndexRoute
   '/repuestos-john-deere': typeof RepuestosJohnDeereIndexRoute
   '/repuestos-massey-ferguson': typeof RepuestosMasseyFergusonIndexRoute
   '/repuestos-new-holland': typeof RepuestosNewHollandIndexRoute
@@ -1696,6 +1775,10 @@ export interface FileRoutesByTo {
   '/exportacion/$maquina/$ciudad': typeof ExportacionMaquinaCiudadRoute
   '/exportacion/repuestos/$tipo': typeof ExportacionRepuestosTipoRoute
   '/maquinas/$tipo/$ciudad': typeof MaquinasTipoCiudadRoute
+  '/repuestos-agrale/componente/$sistema': typeof RepuestosAgraleComponenteSistemaRoute
+  '/repuestos-agrale/mantenimiento/$tema': typeof RepuestosAgraleMantenimientoTemaRoute
+  '/repuestos-agrale/modelo/$modelo': typeof RepuestosAgraleModeloModeloRoute
+  '/repuestos-agrale/serie/$serie': typeof RepuestosAgraleSerieSerieRoute
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
@@ -1703,6 +1786,10 @@ export interface FileRoutesByTo {
   '/repuestos-case-ih/mantenimiento/$tema': typeof RepuestosCaseIhMantenimientoTemaRoute
   '/repuestos-case-ih/modelo/$modelo': typeof RepuestosCaseIhModeloModeloRoute
   '/repuestos-case-ih/serie/$serie': typeof RepuestosCaseIhSerieSerieRoute
+  '/repuestos-ford/componente/$sistema': typeof RepuestosFordComponenteSistemaRoute
+  '/repuestos-ford/mantenimiento/$tema': typeof RepuestosFordMantenimientoTemaRoute
+  '/repuestos-ford/modelo/$modelo': typeof RepuestosFordModeloModeloRoute
+  '/repuestos-ford/serie/$serie': typeof RepuestosFordSerieSerieRoute
   '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
   '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
   '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
@@ -1862,9 +1949,11 @@ export interface FileRoutesById {
   '/maquinas/': typeof MaquinasIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/panel/': typeof PanelIndexRoute
+  '/repuestos-agrale/': typeof RepuestosAgraleIndexRoute
   '/repuestos-agricolas/': typeof RepuestosAgricolasIndexRoute
   '/repuestos-camiones/': typeof RepuestosCamionesIndexRoute
   '/repuestos-case-ih/': typeof RepuestosCaseIhIndexRoute
+  '/repuestos-ford/': typeof RepuestosFordIndexRoute
   '/repuestos-john-deere/': typeof RepuestosJohnDeereIndexRoute
   '/repuestos-massey-ferguson/': typeof RepuestosMasseyFergusonIndexRoute
   '/repuestos-new-holland/': typeof RepuestosNewHollandIndexRoute
@@ -1912,6 +2001,10 @@ export interface FileRoutesById {
   '/exportacion/$maquina_/$ciudad': typeof ExportacionMaquinaCiudadRoute
   '/exportacion/repuestos/$tipo': typeof ExportacionRepuestosTipoRoute
   '/maquinas/$tipo_/$ciudad': typeof MaquinasTipoCiudadRoute
+  '/repuestos-agrale/componente/$sistema': typeof RepuestosAgraleComponenteSistemaRoute
+  '/repuestos-agrale/mantenimiento/$tema': typeof RepuestosAgraleMantenimientoTemaRoute
+  '/repuestos-agrale/modelo/$modelo': typeof RepuestosAgraleModeloModeloRoute
+  '/repuestos-agrale/serie/$serie': typeof RepuestosAgraleSerieSerieRoute
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
@@ -1919,6 +2012,10 @@ export interface FileRoutesById {
   '/repuestos-case-ih/mantenimiento/$tema': typeof RepuestosCaseIhMantenimientoTemaRoute
   '/repuestos-case-ih/modelo/$modelo': typeof RepuestosCaseIhModeloModeloRoute
   '/repuestos-case-ih/serie/$serie': typeof RepuestosCaseIhSerieSerieRoute
+  '/repuestos-ford/componente/$sistema': typeof RepuestosFordComponenteSistemaRoute
+  '/repuestos-ford/mantenimiento/$tema': typeof RepuestosFordMantenimientoTemaRoute
+  '/repuestos-ford/modelo/$modelo': typeof RepuestosFordModeloModeloRoute
+  '/repuestos-ford/serie/$serie': typeof RepuestosFordSerieSerieRoute
   '/repuestos-john-deere/componente/$sistema': typeof RepuestosJohnDeereComponenteSistemaRoute
   '/repuestos-john-deere/mantenimiento/$tema': typeof RepuestosJohnDeereMantenimientoTemaRoute
   '/repuestos-john-deere/modelo/$modelo': typeof RepuestosJohnDeereModeloModeloRoute
@@ -2079,9 +2176,11 @@ export interface FileRouteTypes {
     | '/maquinas/'
     | '/marketplace/'
     | '/panel/'
+    | '/repuestos-agrale/'
     | '/repuestos-agricolas/'
     | '/repuestos-camiones/'
     | '/repuestos-case-ih/'
+    | '/repuestos-ford/'
     | '/repuestos-john-deere/'
     | '/repuestos-massey-ferguson/'
     | '/repuestos-new-holland/'
@@ -2129,6 +2228,10 @@ export interface FileRouteTypes {
     | '/exportacion/$maquina/$ciudad'
     | '/exportacion/repuestos/$tipo'
     | '/maquinas/$tipo/$ciudad'
+    | '/repuestos-agrale/componente/$sistema'
+    | '/repuestos-agrale/mantenimiento/$tema'
+    | '/repuestos-agrale/modelo/$modelo'
+    | '/repuestos-agrale/serie/$serie'
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
@@ -2136,6 +2239,10 @@ export interface FileRouteTypes {
     | '/repuestos-case-ih/mantenimiento/$tema'
     | '/repuestos-case-ih/modelo/$modelo'
     | '/repuestos-case-ih/serie/$serie'
+    | '/repuestos-ford/componente/$sistema'
+    | '/repuestos-ford/mantenimiento/$tema'
+    | '/repuestos-ford/modelo/$modelo'
+    | '/repuestos-ford/serie/$serie'
     | '/repuestos-john-deere/componente/$sistema'
     | '/repuestos-john-deere/mantenimiento/$tema'
     | '/repuestos-john-deere/modelo/$modelo'
@@ -2292,9 +2399,11 @@ export interface FileRouteTypes {
     | '/maquinas'
     | '/marketplace'
     | '/panel'
+    | '/repuestos-agrale'
     | '/repuestos-agricolas'
     | '/repuestos-camiones'
     | '/repuestos-case-ih'
+    | '/repuestos-ford'
     | '/repuestos-john-deere'
     | '/repuestos-massey-ferguson'
     | '/repuestos-new-holland'
@@ -2342,6 +2451,10 @@ export interface FileRouteTypes {
     | '/exportacion/$maquina/$ciudad'
     | '/exportacion/repuestos/$tipo'
     | '/maquinas/$tipo/$ciudad'
+    | '/repuestos-agrale/componente/$sistema'
+    | '/repuestos-agrale/mantenimiento/$tema'
+    | '/repuestos-agrale/modelo/$modelo'
+    | '/repuestos-agrale/serie/$serie'
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
@@ -2349,6 +2462,10 @@ export interface FileRouteTypes {
     | '/repuestos-case-ih/mantenimiento/$tema'
     | '/repuestos-case-ih/modelo/$modelo'
     | '/repuestos-case-ih/serie/$serie'
+    | '/repuestos-ford/componente/$sistema'
+    | '/repuestos-ford/mantenimiento/$tema'
+    | '/repuestos-ford/modelo/$modelo'
+    | '/repuestos-ford/serie/$serie'
     | '/repuestos-john-deere/componente/$sistema'
     | '/repuestos-john-deere/mantenimiento/$tema'
     | '/repuestos-john-deere/modelo/$modelo'
@@ -2507,9 +2624,11 @@ export interface FileRouteTypes {
     | '/maquinas/'
     | '/marketplace/'
     | '/panel/'
+    | '/repuestos-agrale/'
     | '/repuestos-agricolas/'
     | '/repuestos-camiones/'
     | '/repuestos-case-ih/'
+    | '/repuestos-ford/'
     | '/repuestos-john-deere/'
     | '/repuestos-massey-ferguson/'
     | '/repuestos-new-holland/'
@@ -2557,6 +2676,10 @@ export interface FileRouteTypes {
     | '/exportacion/$maquina_/$ciudad'
     | '/exportacion/repuestos/$tipo'
     | '/maquinas/$tipo_/$ciudad'
+    | '/repuestos-agrale/componente/$sistema'
+    | '/repuestos-agrale/mantenimiento/$tema'
+    | '/repuestos-agrale/modelo/$modelo'
+    | '/repuestos-agrale/serie/$serie'
     | '/repuestos-camiones/flota/$modelo'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
@@ -2564,6 +2687,10 @@ export interface FileRouteTypes {
     | '/repuestos-case-ih/mantenimiento/$tema'
     | '/repuestos-case-ih/modelo/$modelo'
     | '/repuestos-case-ih/serie/$serie'
+    | '/repuestos-ford/componente/$sistema'
+    | '/repuestos-ford/mantenimiento/$tema'
+    | '/repuestos-ford/modelo/$modelo'
+    | '/repuestos-ford/serie/$serie'
     | '/repuestos-john-deere/componente/$sistema'
     | '/repuestos-john-deere/mantenimiento/$tema'
     | '/repuestos-john-deere/modelo/$modelo'
@@ -2672,9 +2799,11 @@ export interface RootRouteChildren {
   MaquinasIndexRoute: typeof MaquinasIndexRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   PanelIndexRoute: typeof PanelIndexRoute
+  RepuestosAgraleIndexRoute: typeof RepuestosAgraleIndexRoute
   RepuestosAgricolasIndexRoute: typeof RepuestosAgricolasIndexRoute
   RepuestosCamionesIndexRoute: typeof RepuestosCamionesIndexRoute
   RepuestosCaseIhIndexRoute: typeof RepuestosCaseIhIndexRoute
+  RepuestosFordIndexRoute: typeof RepuestosFordIndexRoute
   RepuestosJohnDeereIndexRoute: typeof RepuestosJohnDeereIndexRoute
   RepuestosMasseyFergusonIndexRoute: typeof RepuestosMasseyFergusonIndexRoute
   RepuestosNewHollandIndexRoute: typeof RepuestosNewHollandIndexRoute
@@ -2713,6 +2842,10 @@ export interface RootRouteChildren {
   ExportacionMaquinaCiudadRoute: typeof ExportacionMaquinaCiudadRoute
   ExportacionRepuestosTipoRoute: typeof ExportacionRepuestosTipoRoute
   MaquinasTipoCiudadRoute: typeof MaquinasTipoCiudadRoute
+  RepuestosAgraleComponenteSistemaRoute: typeof RepuestosAgraleComponenteSistemaRoute
+  RepuestosAgraleMantenimientoTemaRoute: typeof RepuestosAgraleMantenimientoTemaRoute
+  RepuestosAgraleModeloModeloRoute: typeof RepuestosAgraleModeloModeloRoute
+  RepuestosAgraleSerieSerieRoute: typeof RepuestosAgraleSerieSerieRoute
   RepuestosCamionesFlotaModeloRoute: typeof RepuestosCamionesFlotaModeloRoute
   RepuestosCamionesMarcaMontadoraRoute: typeof RepuestosCamionesMarcaMontadoraRoute
   RepuestosCamionesSistemaGrupoRoute: typeof RepuestosCamionesSistemaGrupoRoute
@@ -2720,6 +2853,10 @@ export interface RootRouteChildren {
   RepuestosCaseIhMantenimientoTemaRoute: typeof RepuestosCaseIhMantenimientoTemaRoute
   RepuestosCaseIhModeloModeloRoute: typeof RepuestosCaseIhModeloModeloRoute
   RepuestosCaseIhSerieSerieRoute: typeof RepuestosCaseIhSerieSerieRoute
+  RepuestosFordComponenteSistemaRoute: typeof RepuestosFordComponenteSistemaRoute
+  RepuestosFordMantenimientoTemaRoute: typeof RepuestosFordMantenimientoTemaRoute
+  RepuestosFordModeloModeloRoute: typeof RepuestosFordModeloModeloRoute
+  RepuestosFordSerieSerieRoute: typeof RepuestosFordSerieSerieRoute
   RepuestosJohnDeereComponenteSistemaRoute: typeof RepuestosJohnDeereComponenteSistemaRoute
   RepuestosJohnDeereMantenimientoTemaRoute: typeof RepuestosJohnDeereMantenimientoTemaRoute
   RepuestosJohnDeereModeloModeloRoute: typeof RepuestosJohnDeereModeloModeloRoute
@@ -3461,6 +3598,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutoSkuRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-agrale/': {
+      id: '/repuestos-agrale/'
+      path: '/repuestos-agrale'
+      fullPath: '/repuestos-agrale/'
+      preLoaderRoute: typeof RepuestosAgraleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-agricolas/': {
       id: '/repuestos-agricolas/'
       path: '/repuestos-agricolas'
@@ -3494,6 +3638,13 @@ declare module '@tanstack/react-router' {
       path: '/repuestos-case-ih'
       fullPath: '/repuestos-case-ih/'
       preLoaderRoute: typeof RepuestosCaseIhIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-ford/': {
+      id: '/repuestos-ford/'
+      path: '/repuestos-ford'
+      fullPath: '/repuestos-ford/'
+      preLoaderRoute: typeof RepuestosFordIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos-john-deere/': {
@@ -3867,6 +4018,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MaquinasTipoCiudadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-agrale/componente/$sistema': {
+      id: '/repuestos-agrale/componente/$sistema'
+      path: '/repuestos-agrale/componente/$sistema'
+      fullPath: '/repuestos-agrale/componente/$sistema'
+      preLoaderRoute: typeof RepuestosAgraleComponenteSistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-agrale/mantenimiento/$tema': {
+      id: '/repuestos-agrale/mantenimiento/$tema'
+      path: '/repuestos-agrale/mantenimiento/$tema'
+      fullPath: '/repuestos-agrale/mantenimiento/$tema'
+      preLoaderRoute: typeof RepuestosAgraleMantenimientoTemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-agrale/modelo/$modelo': {
+      id: '/repuestos-agrale/modelo/$modelo'
+      path: '/repuestos-agrale/modelo/$modelo'
+      fullPath: '/repuestos-agrale/modelo/$modelo'
+      preLoaderRoute: typeof RepuestosAgraleModeloModeloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-agrale/serie/$serie': {
+      id: '/repuestos-agrale/serie/$serie'
+      path: '/repuestos-agrale/serie/$serie'
+      fullPath: '/repuestos-agrale/serie/$serie'
+      preLoaderRoute: typeof RepuestosAgraleSerieSerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-camiones/flota/$modelo': {
       id: '/repuestos-camiones/flota/$modelo'
       path: '/repuestos-camiones/flota/$modelo'
@@ -3914,6 +4093,34 @@ declare module '@tanstack/react-router' {
       path: '/repuestos-case-ih/serie/$serie'
       fullPath: '/repuestos-case-ih/serie/$serie'
       preLoaderRoute: typeof RepuestosCaseIhSerieSerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-ford/componente/$sistema': {
+      id: '/repuestos-ford/componente/$sistema'
+      path: '/repuestos-ford/componente/$sistema'
+      fullPath: '/repuestos-ford/componente/$sistema'
+      preLoaderRoute: typeof RepuestosFordComponenteSistemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-ford/mantenimiento/$tema': {
+      id: '/repuestos-ford/mantenimiento/$tema'
+      path: '/repuestos-ford/mantenimiento/$tema'
+      fullPath: '/repuestos-ford/mantenimiento/$tema'
+      preLoaderRoute: typeof RepuestosFordMantenimientoTemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-ford/modelo/$modelo': {
+      id: '/repuestos-ford/modelo/$modelo'
+      path: '/repuestos-ford/modelo/$modelo'
+      fullPath: '/repuestos-ford/modelo/$modelo'
+      preLoaderRoute: typeof RepuestosFordModeloModeloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-ford/serie/$serie': {
+      id: '/repuestos-ford/serie/$serie'
+      path: '/repuestos-ford/serie/$serie'
+      fullPath: '/repuestos-ford/serie/$serie'
+      preLoaderRoute: typeof RepuestosFordSerieSerieRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos-john-deere/componente/$sistema': {
@@ -4534,9 +4741,11 @@ const rootRouteChildren: RootRouteChildren = {
   MaquinasIndexRoute: MaquinasIndexRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   PanelIndexRoute: PanelIndexRoute,
+  RepuestosAgraleIndexRoute: RepuestosAgraleIndexRoute,
   RepuestosAgricolasIndexRoute: RepuestosAgricolasIndexRoute,
   RepuestosCamionesIndexRoute: RepuestosCamionesIndexRoute,
   RepuestosCaseIhIndexRoute: RepuestosCaseIhIndexRoute,
+  RepuestosFordIndexRoute: RepuestosFordIndexRoute,
   RepuestosJohnDeereIndexRoute: RepuestosJohnDeereIndexRoute,
   RepuestosMasseyFergusonIndexRoute: RepuestosMasseyFergusonIndexRoute,
   RepuestosNewHollandIndexRoute: RepuestosNewHollandIndexRoute,
@@ -4575,6 +4784,10 @@ const rootRouteChildren: RootRouteChildren = {
   ExportacionMaquinaCiudadRoute: ExportacionMaquinaCiudadRoute,
   ExportacionRepuestosTipoRoute: ExportacionRepuestosTipoRoute,
   MaquinasTipoCiudadRoute: MaquinasTipoCiudadRoute,
+  RepuestosAgraleComponenteSistemaRoute: RepuestosAgraleComponenteSistemaRoute,
+  RepuestosAgraleMantenimientoTemaRoute: RepuestosAgraleMantenimientoTemaRoute,
+  RepuestosAgraleModeloModeloRoute: RepuestosAgraleModeloModeloRoute,
+  RepuestosAgraleSerieSerieRoute: RepuestosAgraleSerieSerieRoute,
   RepuestosCamionesFlotaModeloRoute: RepuestosCamionesFlotaModeloRoute,
   RepuestosCamionesMarcaMontadoraRoute: RepuestosCamionesMarcaMontadoraRoute,
   RepuestosCamionesSistemaGrupoRoute: RepuestosCamionesSistemaGrupoRoute,
@@ -4582,6 +4795,10 @@ const rootRouteChildren: RootRouteChildren = {
   RepuestosCaseIhMantenimientoTemaRoute: RepuestosCaseIhMantenimientoTemaRoute,
   RepuestosCaseIhModeloModeloRoute: RepuestosCaseIhModeloModeloRoute,
   RepuestosCaseIhSerieSerieRoute: RepuestosCaseIhSerieSerieRoute,
+  RepuestosFordComponenteSistemaRoute: RepuestosFordComponenteSistemaRoute,
+  RepuestosFordMantenimientoTemaRoute: RepuestosFordMantenimientoTemaRoute,
+  RepuestosFordModeloModeloRoute: RepuestosFordModeloModeloRoute,
+  RepuestosFordSerieSerieRoute: RepuestosFordSerieSerieRoute,
   RepuestosJohnDeereComponenteSistemaRoute:
     RepuestosJohnDeereComponenteSistemaRoute,
   RepuestosJohnDeereMantenimientoTemaRoute:
