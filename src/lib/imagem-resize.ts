@@ -19,6 +19,12 @@ export function larguraPermitida(w: number): LarguraResize {
   return melhor;
 }
 
+// Endereço público de uma foto (prefixa /uploads/ quando vem só o caminho relativo do upload).
+// Externas (http) e absolutas (/...) passam como estão.
+export function urlFoto(src: string): string {
+  return src.startsWith("http") || src.startsWith("/") ? src : `/uploads/${src}`;
+}
+
 // Dá pra redimensionar? Externas, assets públicos (/algo que não seja /uploads), SVG e GIF: não.
 export function podeResize(src: string | null | undefined): src is string {
   if (!src) return false;

@@ -41,6 +41,7 @@ import {
   type RegraForm,
 } from "@/lib/campanhas";
 import { enviarImagemEmail } from "@/components/admin/EmailConstrutor";
+import { urlFoto } from "@/lib/imagem-resize";
 import { contarPublicoFn } from "@/lib/emails";
 import { CONFIG_PADRAO, faseDe } from "@/lib/campanha-comum";
 import { cn } from "@/lib/utils";
@@ -1226,7 +1227,11 @@ function EditorCupom({
           <p className="mb-2 text-xs font-semibold uppercase text-zinc-500">Imagem do cupom</p>
           <div className="flex items-center gap-3">
             {f.imagem ? (
-              <img src={f.imagem} alt="" className="h-16 w-16 rounded-md border object-cover" />
+              <img
+                src={urlFoto(f.imagem)}
+                alt=""
+                className="h-16 w-16 rounded-md border object-cover"
+              />
             ) : (
               <div className="flex h-16 w-16 items-center justify-center rounded-md border bg-zinc-50 text-zinc-300">
                 <Ticket className="h-7 w-7" />

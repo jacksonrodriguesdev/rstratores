@@ -8,6 +8,7 @@ import { Contagem } from "@/components/campanha/Campanha";
 import { useT } from "@/lib/idioma";
 import { whatsappContactUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
+import { podeResize, urlFoto, urlResize } from "@/lib/imagem-resize";
 
 const moedaFmt = (v: number, m: string) =>
   m === "BRL"
@@ -91,9 +92,10 @@ function CartaoCupom({
       >
         {!misterio && c.imagem && (
           <img
-            src={c.imagem}
+            src={podeResize(c.imagem) ? urlResize(c.imagem, 240) : urlFoto(c.imagem)}
             alt=""
             aria-hidden
+            loading="lazy"
             className="absolute inset-0 h-full w-full object-cover opacity-30"
           />
         )}
