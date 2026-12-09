@@ -247,6 +247,39 @@ export function SiteFooter() {
             </a>
           ))}
         </p>
+        {/* Linha John Deere: hub profundo + deep links (páginas em espanhol, sem prefixo /pt). */}
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <a
+            href="/repuestos-john-deere"
+            className="font-bold uppercase tracking-wider text-white hover:text-primary"
+          >
+            John Deere:
+          </a>
+          <a href="/repuestos-john-deere" className="hover:text-white">
+            {t("Toda la línea", "Toda a linha")}
+          </a>
+          <a href="/repuestos-john-deere/serie/serie-6000" className="hover:text-white">
+            Serie 6000 / 6J
+          </a>
+          <a href="/repuestos-john-deere/serie/serie-8r" className="hover:text-white">
+            Serie 8R
+          </a>
+          <a href="/repuestos-john-deere/componente/motor" className="hover:text-white">
+            {t("Motor", "Motor")}
+          </a>
+          <a
+            href="/repuestos-john-deere/componente/transmision-y-traccion"
+            className="hover:text-white"
+          >
+            {t("Transmisión", "Transmissão")}
+          </a>
+          <a
+            href="/repuestos-john-deere/mantenimiento/filtros-y-aceites"
+            className="hover:text-white"
+          >
+            {t("Mantenimiento", "Manutenção")}
+          </a>
+        </p>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="font-bold uppercase tracking-wider text-white">
             {t("Por categoría:", "Por categoria:")}
