@@ -53,6 +53,11 @@ export async function processarCampanhaSite() {
   }
 
   if (!c) return;
+  for (const toque of toquesDaFase(c, agora)) await enviarToque(c, toque, agora, false);
+}
+
+// Qual(is) toque(s) valem na fase atual da campanha
+function toquesDaFase(c: CampanhaNoAr, agora: Date): Toque[] {
   const fase = faseDe(c, agora);
   const restaFim = new Date(c.fim).getTime() - agora.getTime();
   const toques: Toque[] = [];
@@ -61,37 +66,72 @@ export async function processarCampanhaSite() {
     toques.push("INICIO");
     if (restaFim <= 24 * HORA) toques.push("FIM");
   }
-  if (!toques.length) return;
+  return toques;
+}
 
-  for (const toque of toques) {
-    const chave = chaveToque(c.id, toque);
-    if (await prisma.configuracoes.findUnique({ where: { chave } })) continue;
+// Botão "Avisar agora" do admin: dispara na hora o toque da fase atual da campanha ativa.
+export async function avisarAgora(): Promise<{ ok: boolean; toque?: Toque; motivo?: string }> {
+  const { resendConfigurado } = await import("./email.server");
+  if (!resendConfigurado())
+    return { ok: false, motivo: "O envio de e-mails (Resend) não está configurado." };
+  const { campanhaAtiva } = await import("./campanha.server");
+  const c = await campanhaAtiva();
+  if (!c) return { ok: false, motivo: "Nenhuma campanha ativa e dentro do prazo." };
+  const agora = new Date();
+  const toque = toquesDaFase(c, agora)[0];
+  if (!toque) return { ok: false, motivo: "A campanha ainda não começou (ou já terminou)." };
+  await enviarToque(c, toque, agora, true);
+  return { ok: true, toque };
+}
+
+// Cria a campanha de e-mail de um toque e dispara o envio em segundo plano.
+// forcar=false (agendador): só manda se o toque ainda não foi feito. forcar=true (admin): manda já.
+async function enviarToque(c: CampanhaNoAr, toque: Toque, agora: Date, forcar: boolean) {
+  const { prisma } = await import("./prisma");
+  const chave = chaveToque(c.id, toque);
+  if (!forcar) {
+    if (await prisma.configuracoes.findUnique({ where: { chave } })) return;
     // Marca antes de enviar: se dois ticks se sobrepuserem, só um cria a campanha
     try {
       await prisma.configuracoes.create({ data: { chave, valor: agora.toISOString() } });
     } catch {
-      continue; // outro tick já pegou este toque
+      return; // outro tick já pegou este toque
     }
-    try {
-      const { assunto, preheader, conteudo } = conteudoToque(c, toque);
-      const camp = await prisma.email_campanhas.create({
-        data: {
-          nome: `${ROTULO[toque]} · ${c.nome}`.slice(0, 150),
-          assunto,
-          preheader,
-          conteudo: JSON.stringify(conteudo),
-          publico: JSON.stringify({ tipo: "todos", departamentos: [], dias: 30 }),
-        },
-      });
-      const { processarCampanha } = await import("./email.server");
-      const { SITE_URL } = await import("./site");
-      // Em segundo plano: não segura o agendador durante o envio em lotes
-      void processarCampanha(camp.id, SITE_URL).catch((e) =>
-        console.error("campanha-site: envio", toque, e),
-      );
-    } catch (e) {
-      console.error("campanha-site: criar", toque, e);
-    }
+  } else {
+    await prisma.configuracoes
+      .upsert({
+        where: { chave },
+        create: { chave, valor: agora.toISOString() },
+        update: { valor: agora.toISOString() },
+      })
+      .catch(() => {});
+  }
+  try {
+    const cupom = await prisma.cupons
+      .findFirst({ where: { campanha_id: c.id, ativo: true }, orderBy: { id: "desc" } })
+      .catch(() => null);
+    const { assunto, preheader, conteudo } = conteudoToque(
+      c,
+      toque,
+      cupom ? { codigo: cupom.codigo, fim: c.fim } : null,
+    );
+    const camp = await prisma.email_campanhas.create({
+      data: {
+        nome: `${ROTULO[toque]} · ${c.nome}`.slice(0, 150),
+        assunto,
+        preheader,
+        conteudo: JSON.stringify(conteudo),
+        publico: JSON.stringify({ tipo: "todos", departamentos: [], dias: 30 }),
+      },
+    });
+    const { processarCampanha } = await import("./email.server");
+    const { SITE_URL } = await import("./site");
+    // Em segundo plano: não segura o agendador durante o envio em lotes
+    void processarCampanha(camp.id, SITE_URL).catch((e) =>
+      console.error("campanha-site: envio", toque, e),
+    );
+  } catch (e) {
+    console.error("campanha-site: criar", toque, e);
   }
 }
 
@@ -103,6 +143,7 @@ const temaDe = (c: CampanhaNoAr) =>
 function conteudoToque(
   c: CampanhaNoAr,
   toque: Toque,
+  cupom: { codigo: string; fim: Date | string } | null,
 ): { assunto: string; preheader: string; conteudo: ConteudoEmail } {
   const cfg = c.config;
   const tema = temaDe(c);
@@ -110,6 +151,19 @@ function conteudoToque(
   const titulo = cfg.titulo || c.nome;
   const sub = cfg.subtitulo || "";
   const link = "/black-friday"; // página da campanha no site
+  // Bloco de cupom da campanha (quando há cupom automático): código + validade
+  const cupomBlocos = cupom
+    ? [
+        novoBloco("CUPOM", {
+          codigo: cupom.codigo,
+          texto: "Tu cupón de la campaña",
+          validade: `Válido hasta el ${diaMes(cupom.fim)}`,
+          estilo: tema.id === "black" ? "escuro" : "ticket",
+          botao: "Usar el cupón",
+          link,
+        }),
+      ]
+    : [];
   const base = (blocos: ReturnType<typeof novoBloco>[]): ConteudoEmail => ({
     titulo: "",
     texto: "",
@@ -138,6 +192,7 @@ function conteudoToque(
           alvo: new Date(c.inicio).toISOString(),
           depois: "¡Ya empezó!",
         }),
+        ...cupomBlocos,
         novoBloco("PRODUTOS", {
           titulo: "Adelanto de ofertas",
           fonte: "campanha",
@@ -168,6 +223,7 @@ function conteudoToque(
           alvo: new Date(c.fim).toISOString(),
           depois: "La campaña terminó. ¡Gracias!",
         }),
+        ...cupomBlocos,
         novoBloco("PRODUTOS", {
           titulo: "Ofertas de la campaña",
           fonte: "campanha",
@@ -197,6 +253,7 @@ function conteudoToque(
         alvo: new Date(c.fim).toISOString(),
         depois: "La campaña terminó. ¡Gracias!",
       }),
+      ...cupomBlocos,
       novoBloco("PRODUTOS", {
         titulo: "Todavía con descuento",
         fonte: "campanha",
@@ -207,4 +264,11 @@ function conteudoToque(
       novoBloco("WHATSAPP"),
     ]),
   };
+}
+
+// Data no formato dd/mm/aaaa (para a validade do cupom no e-mail)
+function diaMes(d: Date | string): string {
+  const x = new Date(d);
+  const z = (n: number) => String(n).padStart(2, "0");
+  return `${z(x.getDate())}/${z(x.getMonth() + 1)}/${x.getFullYear()}`;
 }

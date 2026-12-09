@@ -14,6 +14,10 @@ import {
   Calculator,
   X,
   Pencil,
+  Send,
+  Users,
+  CheckCircle2,
+  Bell,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,11 +34,13 @@ import {
   listarCuponsFn,
   salvarCupomFn,
   apagarCupomFn,
+  avisarCampanhaAgoraFn,
   type CampanhaForm,
   type CupomForm,
   type RegraForm,
 } from "@/lib/campanhas";
-import { CONFIG_PADRAO } from "@/lib/campanha-comum";
+import { contarPublicoFn } from "@/lib/emails";
+import { CONFIG_PADRAO, faseDe } from "@/lib/campanha-comum";
 import { cn } from "@/lib/utils";
 import { AbaIndicacoes } from "@/components/admin/IndicacoesAdmin";
 
@@ -108,6 +114,7 @@ function AbaCampanhas() {
     queryFn: () => listarCampanhasFn(),
   });
   const [form, setForm] = useState<CampanhaForm | null>(null);
+  const [resumo, setResumo] = useState<ResumoCampanha | null>(null);
   const novaBlack = async () => setForm(await modeloBlackFridayFn({ data: {} }));
   const recarregar = () => qc.invalidateQueries({ queryKey: ["admin-campanhas"] });
   return (
@@ -228,13 +235,168 @@ function AbaCampanhas() {
         <EditorCampanha
           inicial={form}
           aoFechar={() => setForm(null)}
+          aoAtivar={setResumo}
           aoSalvar={() => {
             setForm(null);
             recarregar();
           }}
         />
       )}
+      <ResumoDialog resumo={resumo} aoFechar={() => setResumo(null)} />
     </div>
+  );
+}
+
+type ResumoCampanha = {
+  nome: string;
+  cupom: { codigo: string; valor: number } | null;
+  pre_inicio: string;
+  inicio: string;
+  fim: string;
+  fase: string;
+};
+
+// Depois de ativar uma campanha: mostra quem será avisado e quando, o cupom criado e o botão
+// "Avisar agora" (dispara o toque da fase atual sem esperar o agendador de 10 min).
+function ResumoDialog({
+  resumo,
+  aoFechar,
+}: {
+  resumo: ResumoCampanha | null;
+  aoFechar: () => void;
+}) {
+  const [avisando, setAvisando] = useState(false);
+  const [avisado, setAvisado] = useState(false);
+  const { data: publico } = useQuery({
+    queryKey: ["publico-todos"],
+    queryFn: () => contarPublicoFn({ data: { tipo: "todos", departamentos: [], dias: 30 } }),
+    enabled: !!resumo,
+  });
+  useEffect(() => {
+    if (resumo) setAvisado(false);
+  }, [resumo]);
+  if (!resumo) return null;
+  const naPre = resumo.fase === "AGUARDANDO" || resumo.fase === "PRE";
+  const noAr = resumo.fase === "PRE" || resumo.fase === "BLACK";
+  const avisarAgora = async () => {
+    setAvisando(true);
+    try {
+      const r = await avisarCampanhaAgoraFn();
+      if (r.ok) {
+        setAvisado(true);
+        toast.success("E-mail da campanha sendo enviado a todos os clientes agora.");
+      } else {
+        toast.error(r.motivo ?? "Não foi possível avisar agora.");
+      }
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setAvisando(false);
+    }
+  };
+  const Toque = ({
+    emoji,
+    titulo,
+    quando,
+    desc,
+  }: {
+    emoji: string;
+    titulo: string;
+    quando: string;
+    desc: string;
+  }) => (
+    <li className="flex gap-3">
+      <span className="text-lg leading-none">{emoji}</span>
+      <div>
+        <p className="text-sm font-bold text-zinc-800">
+          {titulo} <span className="font-normal text-zinc-500">· {dataBR(quando)}</span>
+        </p>
+        <p className="text-xs text-zinc-500">{desc}</p>
+      </div>
+    </li>
+  );
+  return (
+    <Dialog open={!!resumo} onOpenChange={(o) => !o && aoFechar()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-primary" /> Campanha no ar — tudo ligado
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 rounded-xl bg-primary/5 p-3 text-sm">
+            <Users className="h-5 w-5 shrink-0 text-primary" />
+            <span>
+              Vai avisar <b>{publico ? publico.total.toLocaleString("pt-BR") : "…"}</b> clientes que
+              aceitam e-mail — sozinha, nos 3 momentos abaixo.
+            </span>
+          </div>
+          <ul className="space-y-2">
+            <Toque
+              emoji="🔔"
+              titulo="Chegando"
+              quando={resumo.pre_inicio}
+              desc="Aviso com contagem regressiva até começar."
+            />
+            <Toque
+              emoji="🔥"
+              titulo="Começou"
+              quando={resumo.inicio}
+              desc="Ofertas da campanha + contagem até o fim."
+            />
+            <Toque
+              emoji="⏰"
+              titulo="Último dia"
+              quando={resumo.fim}
+              desc="Nas últimas 24 h, o lembrete final."
+            />
+          </ul>
+          {resumo.cupom ? (
+            <div className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3">
+              <p className="flex items-center gap-2 text-sm font-bold text-zinc-800">
+                <Ticket className="h-4 w-4 text-primary" /> Cupom criado:{" "}
+                <span className="font-mono">{resumo.cupom.codigo}</span> · {resumo.cupom.valor}%
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
+                Vai nos e-mails da campanha e na aba Cupons (edite ou desligue lá). Atenção: o site
+                já aplica o desconto da campanha sozinho nos preços — use o cupom nos links de
+                pagamento feitos a partir do preço cheio para não descontar duas vezes.
+              </p>
+            </div>
+          ) : (
+            <p className="rounded-xl bg-zinc-50 p-3 text-xs text-zinc-500">
+              Sem cupom automático (a campanha não tem desconto “site todo”). Você pode criar um na
+              aba Cupons.
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {noAr ? (
+              <Button onClick={avisarAgora} disabled={avisando || avisado} className="gap-1.5">
+                {avisando ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : avisado ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                {avisado
+                  ? "Enviando…"
+                  : naPre
+                    ? "Avisar “chegando” agora"
+                    : "Avisar “começou” agora"}
+              </Button>
+            ) : (
+              <span className="flex items-center gap-1.5 text-xs text-zinc-500">
+                <Bell className="h-4 w-4" /> O 1º aviso sai sozinho quando a pré começar.
+              </span>
+            )}
+            <Button variant="outline" onClick={aoFechar}>
+              Concluir
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -242,10 +404,12 @@ function EditorCampanha({
   inicial,
   aoFechar,
   aoSalvar,
+  aoAtivar,
 }: {
   inicial: CampanhaForm;
   aoFechar: () => void;
   aoSalvar: () => void;
+  aoAtivar: (r: ResumoCampanha) => void;
 }) {
   const [f, setF] = useState<CampanhaForm>(inicial);
   const [salvando, setSalvando] = useState(false);
@@ -261,8 +425,18 @@ function EditorCampanha({
   const salvar = async () => {
     setSalvando(true);
     try {
-      await salvarCampanhaFn({ data: f });
+      const res = await salvarCampanhaFn({ data: f });
       toast.success(f.ativa ? "Campanha salva e ativada" : "Campanha salva (desligada)");
+      if (f.ativa) {
+        aoAtivar({
+          nome: f.nome,
+          cupom: res.cupom,
+          pre_inicio: f.pre_inicio,
+          inicio: f.inicio,
+          fim: f.fim,
+          fase: faseDe({ pre_inicio: f.pre_inicio, inicio: f.inicio, fim: f.fim }),
+        });
+      }
       aoSalvar();
     } catch (e: any) {
       toast.error(e.message);
@@ -469,8 +643,8 @@ function EditorCampanha({
                 className="rounded-md border px-2 py-2 text-sm"
               >
                 <option value="PRE">Só na pré</option>
-                <option value="BLACK">Só na Black</option>
-                <option value="AMBAS">Pré e Black</option>
+                <option value="BLACK">Na campanha</option>
+                <option value="AMBAS">Pré e campanha</option>
               </select>
               <label className="flex items-center gap-1.5 text-sm">
                 <input
@@ -511,7 +685,7 @@ function EditorCampanha({
         </div>
       </div>
       <p className="rounded-xl bg-zinc-50 p-3 text-xs text-zinc-600">
-        Depois de salvar, use “Ver pré” e “Ver Black” na lista para ver o visual de cada fase (só
+        Depois de salvar, use “Ver pré” e “Ver campanha” na lista para ver o visual de cada fase (só
         você vê a prévia; os preços da prévia são os da fase atual — no ar, cada fase usa os seus
         descontos sozinha). Ativa + dentro das datas = no ar para todos.
       </p>

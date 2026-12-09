@@ -172,3 +172,16 @@ export function aplicarCupom(
 // Na página de cupons: antes de "revelar_em" o cupom aparece como mistério (sem código nem valor)
 export const cupomMisterio = (c: { revelar_em: Date | string | null }, agora = new Date()) =>
   !!c.revelar_em && agora.getTime() < new Date(c.revelar_em).getTime();
+
+// Código do cupom automático de uma campanha, a partir do nome (sem acento, só letras/números) e o %.
+// Ex.: "Feirão Final de Ano" + 30 → "FEIRAO30". Nome vazio → "CAMPANHA".
+export function codigoCupomCampanha(nome: string, pct: number): string {
+  const base = (nome ?? "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 16);
+  const p = Math.round(Number(pct) || 0);
+  return `${base || "CAMPANHA"}${p > 0 ? p : ""}`.slice(0, 40);
+}

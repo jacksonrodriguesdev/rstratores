@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import {
   aplicarCupom,
+  codigoCupomCampanha,
   cupomMisterio,
   datasBlackFriday,
   descontoPara,
@@ -172,6 +173,21 @@ async function main() {
     cupomMisterio({ revelar_em: "2999-01-01" }) && !cupomMisterio({ revelar_em: null }),
     "mistério até revelar",
   );
+
+  // ---------- código do cupom automático (a partir do nome da campanha + %)
+  assert.equal(
+    codigoCupomCampanha("Feirão Final de Ano", 30),
+    "FEIRAOFINALDEANO30",
+    "sem acento, só letras/números",
+  );
+  assert.equal(
+    codigoCupomCampanha("Black Friday 2026", 10),
+    "BLACKFRIDAY202610",
+    "números do nome ficam",
+  );
+  assert.equal(codigoCupomCampanha("", 25), "CAMPANHA25", "nome vazio tem padrão");
+  assert.equal(codigoCupomCampanha("Zafra", 0), "ZAFRA", "sem % não acrescenta número");
+  assert.ok(codigoCupomCampanha("x".repeat(80), 5).length <= 40, "código limitado a 40");
 
   // ---------- banco: campanha ativa, fases, prévia do admin e preço
   const { prisma } = await import("../../src/lib/prisma");

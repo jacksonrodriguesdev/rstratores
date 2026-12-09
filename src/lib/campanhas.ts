@@ -256,8 +256,90 @@ export const salvarCampanhaFn = createServerFn({ method: "POST" })
       return c.id;
     });
     await limparCaches();
-    return { id };
+    // Cupom automático da campanha (código do nome, % = maior desconto "site todo"), editável depois
+    const cupom = await sincronizarCupomCampanha(id, campos, regras).catch((e) => {
+      console.error("cupom automático da campanha:", e?.message ?? e);
+      return null;
+    });
+    return { id, cupom };
   });
+
+// Maior desconto "site todo" (regra TUDO) que vale na campanha no ar (fase BLACK/AMBAS);
+// sem regra "site todo", usa o maior desconto de qualquer regra.
+function pctManchete(regras: Array<{ tipo: string; pct: number; fase: string }>): number {
+  const tudo = regras.filter(
+    (r) => r.tipo === "TUDO" && (r.fase === "BLACK" || r.fase === "AMBAS"),
+  );
+  const fonte = tudo.length ? tudo : regras;
+  return Math.round(fonte.reduce((m, r) => Math.max(m, r.pct), 0));
+}
+
+// Mantém um cupom PERCENT vinculado à campanha em dia com o desconto e as datas dela. Devolve o
+// código (para mostrar no admin e nos e-mails). Sem desconto na campanha → não cria (e desliga o
+// que houver). Não renomeia um cupom que já existe (clientes podem já ter o código).
+async function sincronizarCupomCampanha(
+  id: number,
+  campos: { nome: string; ativa: boolean; pre_inicio: Date; fim: Date },
+  regras: Array<{ tipo: string; pct: number; fase: string }>,
+): Promise<{ codigo: string; valor: number } | null> {
+  const { prisma } = await import("./prisma");
+  const { codigoCupomCampanha } = await import("./campanha-comum");
+  const pct = Math.min(pctManchete(regras), 90);
+  const existente = await prisma.cupons.findFirst({
+    where: { campanha_id: id },
+    orderBy: { id: "desc" },
+  });
+  if (pct <= 0) {
+    if (existente)
+      await prisma.cupons.update({ where: { id: existente.id }, data: { ativo: false } });
+    return null;
+  }
+  const descricao = `${pct}% — ${campos.nome}`.slice(0, 300);
+  const comuns = {
+    valor: pct,
+    inicio: campos.pre_inicio,
+    fim: campos.fim,
+    ativo: campos.ativa,
+    descricao,
+    descricao_pt: descricao,
+  };
+  if (existente) {
+    await prisma.cupons.update({ where: { id: existente.id }, data: comuns });
+    return { codigo: existente.codigo, valor: pct };
+  }
+  let codigo = codigoCupomCampanha(campos.nome, pct);
+  if (await prisma.cupons.findUnique({ where: { codigo } }))
+    codigo = `${codigo}-${id}`.slice(0, 40);
+  try {
+    const c = await prisma.cupons.create({
+      data: {
+        codigo,
+        campanha_id: id,
+        tipo: "PERCENT",
+        moeda: "UYU",
+        minimo: 0,
+        revelar_em: null,
+        max_usos: 0,
+        por_cliente: 1,
+        so_primeira_compra: false,
+        publico: true,
+        ...comuns,
+      },
+    });
+    return { codigo: c.codigo, valor: pct };
+  } catch (e: any) {
+    if (e?.code === "P2002") return null; // código já usado por outro cupom
+    throw e;
+  }
+}
+
+// Admin → Campanhas: dispara AGORA o aviso da fase atual da campanha ativa (sem esperar o
+// agendador de 10 min). Os 3 toques automáticos continuam valendo normalmente.
+export const avisarCampanhaAgoraFn = createServerFn({ method: "POST" }).handler(async () => {
+  await admin();
+  const { avisarAgora } = await import("./campanha-emails.server");
+  return avisarAgora();
+});
 
 async function limparCaches() {
   (await srv()).limparCacheCampanha();
