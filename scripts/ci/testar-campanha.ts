@@ -254,7 +254,53 @@ async function main() {
     await s.contarUsoCupom("TESTEBLACK10");
     const v2 = await s.validarCupom("TESTEBLACK10", { subtotal: 50000, moeda: "UYU" });
     assert.ok(!v2.ok && v2.motivo === "esgotado", "1 uso só: esgotou");
-    console.log("✔ campanhas e cupons: datas, fases, descontos, preço, cupons e prévia");
+
+    // ---------- carteira de cupons + log de uso
+    await s.registrarUsoCupom("TESTEBLACK10", {
+      userId: null,
+      linkId: null,
+      desconto: 2500,
+      moeda: "UYU",
+    });
+    const logs = await prisma.cupom_usos.count({ where: { cupom: { codigo: "TESTEBLACK10" } } });
+    assert.ok(logs >= 1, "uso do cupom registrado no log cupom_usos");
+    const semUser = await s.cuponsDoCliente(null);
+    assert.ok(
+      semUser.find((x) => x.cupom.codigo === "TESTEBLACK10") &&
+        !semUser.find((x) => x.cupom.codigo === "TESTEBLACK10")!.guardado,
+      "visitante vê o cupom, sem carteira",
+    );
+
+    const anyUser = await prisma.users.findFirst({
+      where: { role: { not: "ADMIN" } },
+      select: { id: true },
+    });
+    if (anyUser) {
+      await s.guardarNaCarteira(anyUser.id, "testeblack10");
+      await s.guardarNaCarteira(anyUser.id, "TESTEBLACK10"); // idempotente
+      const naCarteira = await prisma.cupom_usuario.count({
+        where: { user_id: anyUser.id, cupom: { codigo: "TESTEBLACK10" } },
+      });
+      assert.equal(naCarteira, 1, "guardar na carteira é idempotente");
+      const comUser = await s.cuponsDoCliente(anyUser.id);
+      assert.ok(
+        comUser.find((x) => x.cupom.codigo === "TESTEBLACK10")?.guardado,
+        "a carteira marca o cupom como guardado",
+      );
+      await s.registrarUsoCupom("TESTEBLACK10", {
+        userId: anyUser.id,
+        desconto: 1000,
+        moeda: "UYU",
+      });
+      const comUser2 = await s.cuponsDoCliente(anyUser.id);
+      assert.ok(
+        comUser2.find((x) => x.cupom.codigo === "TESTEBLACK10")?.usado,
+        "limite por cliente (1) marca como usado",
+      );
+    }
+    console.log(
+      "✔ campanhas e cupons: datas, fases, descontos, preço, cupons, prévia, carteira e uso",
+    );
   } finally {
     await prisma.cupons.deleteMany({ where: { codigo: "TESTEBLACK10" } });
     if (id) await prisma.campanhas.delete({ where: { id } });

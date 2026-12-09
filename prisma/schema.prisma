@@ -358,13 +358,14 @@ model users {
   // em pesos (UYU); a verdade é o livro-razão carteira_movimentos.
   carteira_saldo Int @default(0)
 
-  downloads       catalogos_downloads[]
-  carrinhos       carrinhos[]
-  links_pagamento links_pagamento[]
-  carteira_mov    carteira_movimentos[]
+  downloads        catalogos_downloads[]
+  carrinhos        carrinhos[]
+  links_pagamento  links_pagamento[]
+  carteira_mov     carteira_movimentos[]
+  cupons_guardados cupom_usuario[]
   // Marketplace: um usuário pode ter uma empresa (vendedor) e seguir várias
-  mkt_empresa     mkt_empresa?
-  mkt_seguindo    mkt_seguidor[]
+  mkt_empresa      mkt_empresa?
+  mkt_seguindo     mkt_seguidor[]
 }
 
 // Carteira interna do cliente: livro-razão (nunca editar saldo direto, só criar movimentos).
@@ -868,9 +869,45 @@ model cupons {
   created_at         DateTime  @default(now())
   updated_at         DateTime  @updatedAt
 
-  campanha campanhas? @relation(fields: [campanha_id], references: [id], onDelete: SetNull)
+  campanha campanhas?      @relation(fields: [campanha_id], references: [id], onDelete: SetNull)
+  carteira cupom_usuario[]
+  usos_log cupom_usos[]
 
   @@index([campanha_id])
+}
+
+// Carteira de cupons: cupons que o cliente guardou (resgatou) para usar depois, no estilo do
+// Repuestos Avenida. O admin aplica o cupom da carteira no link de pagamento.
+model cupom_usuario {
+  id         Int       @id @default(autoincrement())
+  cupom_id   Int
+  user_id    Int
+  expira_em  DateTime? // validade pessoal (resgate que vale depois); null = segue a validade do cupom
+  usado_em   DateTime? // quando o cliente usou (link PAGO) — informativo
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  cupom cupons @relation(fields: [cupom_id], references: [id], onDelete: Cascade)
+  user  users  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([cupom_id, user_id])
+  @@index([user_id])
+}
+
+// Log de cada uso de cupom (quando um link de pagamento com cupom vira PAGO): cliente, link e valor.
+model cupom_usos {
+  id         Int      @id @default(autoincrement())
+  cupom_id   Int
+  user_id    Int?
+  link_id    Int?
+  desconto   Int      @default(0) // centavos
+  moeda      String   @default("UYU") @db.VarChar(3)
+  created_at DateTime @default(now())
+
+  cupom cupons @relation(fields: [cupom_id], references: [id], onDelete: Cascade)
+
+  @@index([cupom_id])
+  @@index([user_id])
 }
 
 // Cada clique num link de e-mail (webhook do Resend): qual link, de qual envio/campanha/automação
@@ -1333,10 +1370,10 @@ model mkt_empresa {
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
 
-  user       users           @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  anuncios   mkt_anuncio[]
-  seguidores mkt_seguidor[]
-  avaliacoes mkt_avaliacao[]
+  user        users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  anuncios    mkt_anuncio[]
+  seguidores  mkt_seguidor[]
+  avaliacoes  mkt_avaliacao[]
   verificacao mkt_verificacao?
 
   @@index([plano])

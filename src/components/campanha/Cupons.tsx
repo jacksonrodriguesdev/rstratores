@@ -1,8 +1,9 @@
 // Cartões de cupom (página /cupones e página da campanha). Cupom "mistério": aparece bloqueado,
 // com a contagem até ser revelado (ideia do Repuestos Avenida, que mostrava "MISTERIO").
 import { useState } from "react";
-import { Copy, Check, Lock, MessageCircle, Truck } from "lucide-react";
-import type { CupomPagina } from "@/lib/campanhas";
+import { Link } from "@tanstack/react-router";
+import { Copy, Check, Lock, MessageCircle, Truck, Wallet, Loader2 } from "lucide-react";
+import { guardarCupomFn, type CupomPagina } from "@/lib/campanhas";
 import { Contagem } from "@/components/campanha/Campanha";
 import { useT } from "@/lib/idioma";
 import { whatsappContactUrl } from "@/lib/whatsapp";
@@ -17,21 +18,50 @@ const moedaFmt = (v: number, m: string) =>
 export const cuponsDaMoeda = (cupons: CupomPagina[], idioma: "es" | "pt") =>
   cupons.filter((c) => (c.moeda === "BRL") === (idioma === "pt"));
 
-export function CuponsLista({ cupons, escuro }: { cupons: CupomPagina[]; escuro?: boolean }) {
+export function CuponsLista({
+  cupons,
+  escuro,
+  logado,
+}: {
+  cupons: CupomPagina[];
+  escuro?: boolean;
+  logado?: boolean;
+}) {
   const { idioma } = useT();
   const daMoeda = cuponsDaMoeda(cupons, idioma);
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {daMoeda.map((c, i) => (
-        <CartaoCupom key={c.codigo ?? `m${i}`} c={c} escuro={escuro} />
+        <CartaoCupom key={c.codigo ?? `m${i}`} c={c} escuro={escuro} logado={logado} />
       ))}
     </div>
   );
 }
 
-function CartaoCupom({ c, escuro }: { c: CupomPagina; escuro?: boolean }) {
+function CartaoCupom({
+  c,
+  escuro,
+  logado,
+}: {
+  c: CupomPagina;
+  escuro?: boolean;
+  logado?: boolean;
+}) {
   const { t, idioma } = useT();
   const [copiado, setCopiado] = useState(false);
+  const [guardado, setGuardado] = useState(!!c.guardado);
+  const [guardando, setGuardando] = useState(false);
+  const guardar = async () => {
+    setGuardando(true);
+    try {
+      await guardarCupomFn({ data: { codigo: c.codigo! } });
+      setGuardado(true);
+    } catch {
+      /* silencioso: o cartão continua utilizável pelo WhatsApp/código */
+    } finally {
+      setGuardando(false);
+    }
+  };
   const misterio = !c.codigo;
   const desc = (idioma === "pt" ? c.descricao_pt || c.descricao : c.descricao) ?? "";
   const valor =
@@ -125,6 +155,51 @@ function CartaoCupom({ c, escuro }: { c: CupomPagina; escuro?: boolean }) {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            {/* Carteira de cupons: guardar para aplicar no link de pagamento */}
+            {!c.esgotado &&
+              (c.usado ? (
+                <p className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-zinc-400">
+                  <Check className="h-4 w-4" /> {t("Ya usado", "Já usado")}
+                </p>
+              ) : !logado ? (
+                <Link
+                  to="/login"
+                  className={cn(
+                    "mt-2 inline-flex items-center gap-1 text-sm font-bold hover:underline",
+                    escuro ? "text-[#f2c94c]" : "text-primary",
+                  )}
+                >
+                  <Wallet className="h-4 w-4" /> {t("Entrá para guardarlo", "Entre para guardar")}
+                </Link>
+              ) : guardado ? (
+                <p
+                  className={cn(
+                    "mt-2 inline-flex items-center gap-1 text-sm font-bold",
+                    escuro ? "text-[#f2c94c]" : "text-primary",
+                  )}
+                >
+                  <Check className="h-4 w-4" /> {t("En tu billetera", "Na sua carteira")}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={guardar}
+                  disabled={guardando}
+                  className={cn(
+                    "mt-2 inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-bold",
+                    escuro
+                      ? "bg-[#f2c94c] text-black hover:bg-[#f2c94c]/90"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90",
+                  )}
+                >
+                  {guardando ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Wallet className="h-4 w-4" />
+                  )}
+                  {t("Guardar en mi billetera", "Guardar na carteira")}
+                </button>
+              ))}
             {!c.esgotado && (
               <a
                 href={whatsappContactUrl(
@@ -135,9 +210,10 @@ function CartaoCupom({ c, escuro }: { c: CupomPagina; escuro?: boolean }) {
                 )}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-[#25D366] hover:underline"
+                className="mt-2 block text-sm font-bold text-[#25D366] hover:underline"
               >
-                <MessageCircle className="h-4 w-4" /> {t("Usar por WhatsApp", "Usar pelo WhatsApp")}
+                <MessageCircle className="mr-1 inline h-4 w-4" />{" "}
+                {t("Usar por WhatsApp", "Usar pelo WhatsApp")}
               </a>
             )}
           </>

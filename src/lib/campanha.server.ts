@@ -66,6 +66,33 @@ const SQL = [
     PRIMARY KEY (\`id\`),
     CONSTRAINT \`cupons_campanha_id_fkey\` FOREIGN KEY (\`campanha_id\`) REFERENCES \`campanhas\`(\`id\`) ON DELETE SET NULL ON UPDATE CASCADE
   ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS \`cupom_usuario\` (
+    \`id\` INTEGER NOT NULL AUTO_INCREMENT,
+    \`cupom_id\` INTEGER NOT NULL,
+    \`user_id\` INTEGER NOT NULL,
+    \`expira_em\` DATETIME(3) NULL,
+    \`usado_em\` DATETIME(3) NULL,
+    \`created_at\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    \`updated_at\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    UNIQUE INDEX \`cupom_usuario_cupom_id_user_id_key\`(\`cupom_id\`, \`user_id\`),
+    INDEX \`cupom_usuario_user_id_idx\`(\`user_id\`),
+    PRIMARY KEY (\`id\`),
+    CONSTRAINT \`cupom_usuario_cupom_id_fkey\` FOREIGN KEY (\`cupom_id\`) REFERENCES \`cupons\`(\`id\`) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT \`cupom_usuario_user_id_fkey\` FOREIGN KEY (\`user_id\`) REFERENCES \`users\`(\`id\`) ON DELETE CASCADE ON UPDATE CASCADE
+  ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS \`cupom_usos\` (
+    \`id\` INTEGER NOT NULL AUTO_INCREMENT,
+    \`cupom_id\` INTEGER NOT NULL,
+    \`user_id\` INTEGER NULL,
+    \`link_id\` INTEGER NULL,
+    \`desconto\` INTEGER NOT NULL DEFAULT 0,
+    \`moeda\` VARCHAR(3) NOT NULL DEFAULT 'UYU',
+    \`created_at\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX \`cupom_usos_cupom_id_idx\`(\`cupom_id\`),
+    INDEX \`cupom_usos_user_id_idx\`(\`user_id\`),
+    PRIMARY KEY (\`id\`),
+    CONSTRAINT \`cupom_usos_cupom_id_fkey\` FOREIGN KEY (\`cupom_id\`) REFERENCES \`cupons\`(\`id\`) ON DELETE CASCADE ON UPDATE CASCADE
+  ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
 ];
 let tabelas: Promise<void> | null = null;
 export function garantirTabelasCampanha() {
@@ -277,4 +304,82 @@ export async function contarUsoCupom(codigo: string | null | undefined) {
   if (!codigo) return;
   await garantirTabelasCampanha();
   await prisma.cupons.updateMany({ where: { codigo }, data: { usos: { increment: 1 } } });
+}
+
+// ---------------------------------------------------------------- carteira de cupons
+// Guarda (resgata) um cupom na carteira do cliente. Idempotente. Lança Error com mensagem clara.
+export async function guardarNaCarteira(userId: number, codigo: string) {
+  await garantirTabelasCampanha();
+  const c = await prisma.cupons.findUnique({
+    where: { codigo: codigo.trim().toUpperCase() },
+  });
+  if (!c || !c.ativo || !c.publico) throw new Error("Cupom indisponível.");
+  if (c.fim && c.fim.getTime() < Date.now()) throw new Error("Este cupom já venceu.");
+  await prisma.cupom_usuario.upsert({
+    where: { cupom_id_user_id: { cupom_id: c.id, user_id: userId } },
+    create: { cupom_id: c.id, user_id: userId, expira_em: c.fim ?? null },
+    update: {},
+  });
+  return { codigo: c.codigo };
+}
+
+// Link de pagamento com cupom virou PAGO: registra o uso no log e marca a carteira do cliente.
+export async function registrarUsoCupom(
+  codigo: string | null | undefined,
+  o: {
+    userId?: number | null;
+    linkId?: number | null;
+    desconto?: number | null;
+    moeda?: string | null;
+  },
+) {
+  if (!codigo) return;
+  await garantirTabelasCampanha();
+  const c = await prisma.cupons.findUnique({ where: { codigo }, select: { id: true } });
+  if (!c) return;
+  await prisma.cupom_usos.create({
+    data: {
+      cupom_id: c.id,
+      user_id: o.userId ?? null,
+      link_id: o.linkId ?? null,
+      desconto: Math.max(0, Math.round(Number(o.desconto) || 0)),
+      moeda: o.moeda === "BRL" ? "BRL" : "UYU",
+    },
+  });
+  if (o.userId)
+    await prisma.cupom_usuario
+      .updateMany({
+        where: { cupom_id: c.id, user_id: o.userId, usado_em: null },
+        data: { usado_em: new Date() },
+      })
+      .catch(() => {});
+}
+
+// Cupons da página /cupones já com o estado da carteira do cliente (guardado/usado).
+// userId null = visitante (sem carteira). Inclui cupons só da carteira que ainda valem.
+export async function cuponsDoCliente(userId: number | null) {
+  await garantirTabelasCampanha();
+  const agora = new Date();
+  const publicos = await cuponsPublicos();
+  const guardados = new Set<number>();
+  const usados = new Map<number, number>();
+  if (userId) {
+    const [carteira, usos] = await Promise.all([
+      prisma.cupom_usuario.findMany({ where: { user_id: userId }, include: { cupom: true } }),
+      prisma.cupom_usos.groupBy({ by: ["cupom_id"], where: { user_id: userId }, _count: true }),
+    ]);
+    for (const x of carteira) {
+      guardados.add(x.cupom_id);
+      // Cupom guardado que não é público (ou saiu da lista): mostra se ainda vale
+      const c = x.cupom;
+      if (c.ativo && (!c.fim || c.fim > agora) && !publicos.some((p) => p.id === c.id))
+        publicos.push(c);
+    }
+    for (const u of usos) usados.set(u.cupom_id, u._count);
+  }
+  return publicos.map((c) => {
+    const n = usados.get(c.id) ?? 0;
+    const limite = c.so_primeira_compra ? 1 : c.por_cliente;
+    return { cupom: c, guardado: guardados.has(c.id), usado: limite > 0 && n >= limite };
+  });
 }

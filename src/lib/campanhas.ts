@@ -37,6 +37,7 @@ export const campanhaPublicaFn = createServerFn({ method: "GET" })
   });
 
 export type CupomPagina = {
+  id: number;
   codigo: string | null; // null = mistério
   tipo: string;
   valor: number | null;
@@ -47,10 +48,13 @@ export type CupomPagina = {
   fim: string | null;
   revelar_em: string | null;
   esgotado: boolean;
+  guardado?: boolean; // na carteira do cliente logado
+  usado?: boolean; // o cliente já atingiu o limite de usos
 };
 const paraPagina = (c: any): CupomPagina => {
   const misterio = cupomMisterio(c);
   return {
+    id: c.id,
     codigo: misterio ? null : c.codigo,
     tipo: misterio ? "MISTERIO" : c.tipo,
     valor: misterio ? null : c.valor,
@@ -64,10 +68,36 @@ const paraPagina = (c: any): CupomPagina => {
   };
 };
 
-export const cuponsPaginaFn = createServerFn({ method: "GET" }).handler(async () => {
-  const s = await srv();
-  return (await s.cuponsPublicos()).map(paraPagina);
-});
+export type PaginaCupons = { logado: boolean; cupons: CupomPagina[] };
+
+// Página /cupones: cupons públicos + os da carteira do cliente, com guardado/usado por cliente.
+export const cuponsPaginaFn = createServerFn({ method: "GET" }).handler(
+  async (): Promise<PaginaCupons> => {
+    const s = await srv();
+    const { getSession } = await import("./auth.server");
+    const sess = await getSession().catch(() => null);
+    const userId = sess?.id ?? null;
+    const lista = await s.cuponsDoCliente(userId);
+    return {
+      logado: !!userId,
+      cupons: lista.map(({ cupom, guardado, usado }) => ({
+        ...paraPagina(cupom),
+        guardado,
+        usado,
+      })),
+    };
+  },
+);
+
+// Guardar (resgatar) um cupom na carteira do cliente logado.
+export const guardarCupomFn = createServerFn({ method: "POST" })
+  .validator((d: { codigo: string }) => ({ codigo: String(d.codigo || "").slice(0, 40) }))
+  .handler(async ({ data }) => {
+    const { getSession } = await import("./auth.server");
+    const sess = await getSession().catch(() => null);
+    if (!sess?.id) throw new Error("Entre na sua conta para guardar o cupom.");
+    return (await srv()).guardarNaCarteira(sess.id, data.codigo);
+  });
 
 // Página /black-friday: campanha, peças em oferta, cupons e o resumo dos descontos
 export const paginaCampanhaFn = createServerFn({ method: "GET" })

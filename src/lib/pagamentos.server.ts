@@ -860,8 +860,15 @@ async function posVenda(linkId: number) {
   await emailsDaVenda(link.id).catch((e) => console.error("e-mails da venda:", e));
   // Cupom usado: conta o uso (Admin → Campanhas e cupons)
   if (link.cupom) {
-    const { contarUsoCupom } = await import("./campanha.server");
+    const { contarUsoCupom, registrarUsoCupom } = await import("./campanha.server");
     await contarUsoCupom(link.cupom).catch((e) => console.error("uso do cupom:", e));
+    // Log do resgate + marca a carteira do cliente (carteira de cupons)
+    await registrarUsoCupom(link.cupom, {
+      userId: link.user_id,
+      linkId: link.id,
+      desconto: link.desconto,
+      moeda: link.moeda,
+    }).catch((e) => console.error("log do cupom:", e));
     // Código de indicação de um amigo: prêmio para quem indicou
     const { premiarIndicacao } = await import("./indicacoes.server");
     await premiarIndicacao(link.id).catch((e) => console.error("prêmio da indicação:", e));

@@ -33,7 +33,10 @@ export const Route = createFileRoute("/cupones")({
 
 function PaginaCupons() {
   const { t, idioma } = useT();
-  const cupons = cuponsDaMoeda(Route.useLoaderData(), idioma);
+  const { logado, cupons: todos } = Route.useLoaderData();
+  const cupons = cuponsDaMoeda(todos, idioma);
+  const carteira = cupons.filter((c) => c.guardado);
+  const disponiveis = cupons.filter((c) => !c.guardado);
   return (
     <div className="min-h-screen bg-zinc-100">
       <SiteHeader />
@@ -43,23 +46,45 @@ function PaginaCupons() {
           {t("Cupones de descuento", "Cupons de desconto")}
         </h1>
         <p className="mt-2 max-w-2xl text-zinc-600">
-          {t(
-            "Copiá el código y mencionalo al pedir tu cotización por WhatsApp. Lo aplicamos en el link de pago.",
-            "Copie o código e informe ao pedir o orçamento pelo WhatsApp. Aplicamos no link de pagamento.",
-          )}
+          {logado
+            ? t(
+                "Guardá los cupones en tu billetera y los aplicamos en tu link de pago. También podés usarlos por WhatsApp.",
+                "Guarde os cupons na sua carteira e aplicamos no seu link de pagamento. Também dá para usar pelo WhatsApp.",
+              )
+            : t(
+                "Copiá el código y mencionalo al pedir tu cotización por WhatsApp. Lo aplicamos en el link de pago.",
+                "Copie o código e informe ao pedir o orçamento pelo WhatsApp. Aplicamos no link de pagamento.",
+              )}
         </p>
-        <div className="mt-6">
-          {cupons.length ? (
-            <CuponsLista cupons={cupons} />
+
+        {carteira.length > 0 && (
+          <section className="mt-6">
+            <h2 className="mb-3 text-lg font-extrabold text-zinc-900">
+              {t("En tu billetera", "Na sua carteira")}
+            </h2>
+            <CuponsLista cupons={carteira} logado={logado} />
+          </section>
+        )}
+
+        <section className="mt-8">
+          {carteira.length > 0 && (
+            <h2 className="mb-3 text-lg font-extrabold text-zinc-900">
+              {t("Disponibles", "Disponíveis")}
+            </h2>
+          )}
+          {disponiveis.length ? (
+            <CuponsLista cupons={disponiveis} logado={logado} />
           ) : (
             <p className="rounded-2xl bg-white p-6 text-zinc-600 ring-1 ring-black/5">
-              {t(
-                "No hay cupones activos ahora. ¡Volvé pronto!",
-                "Não há cupons ativos agora. Volte em breve!",
-              )}
+              {carteira.length
+                ? t("No hay más cupones por ahora.", "Não há mais cupons por enquanto.")
+                : t(
+                    "No hay cupones activos ahora. ¡Volvé pronto!",
+                    "Não há cupons ativos agora. Volte em breve!",
+                  )}
             </p>
           )}
-        </div>
+        </section>
       </main>
     </div>
   );
