@@ -632,4 +632,171 @@ export const CATALOGO: TemplateSeed[] = [
       },
     },
   },
+  {
+    name: "Imagem + Ícone/Texto (lado a lado)",
+    key: "hero_left_icon_text_right",
+    config: {
+      category: "Conteúdo e Layout",
+      description: "Imagem à esquerda e ícone + título + subtítulo + botão à direita.",
+      groups: {
+        bloco: {
+          label: "Bloco",
+          fields: [
+            { key: "wrapper_bg", type: "palette", label: "Cor de fundo", default: "#7a7a7a" },
+            { key: "image", type: "image", label: "Imagem (esquerda)", default: "" },
+            { key: "icon", type: "image", label: "Ícone", default: "" },
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "subtitle", type: "textarea", label: "Subtítulo", bilingue: true, default: "" },
+            { key: "text_color", type: "palette", label: "Cor do texto", default: "#ffffff" },
+            { key: "cta_text", type: "text", label: "Texto do botão", bilingue: true, default: "" },
+            { key: "cta_url", type: "url", label: "Link do botão", default: "" },
+            { key: "cta_bg", type: "palette", label: "Cor do botão", default: "#111827" },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Dois cards (texto + imagem)",
+    key: "two_horizontal_cards_text_left_image_right",
+    config: {
+      category: "Conteúdo e Layout",
+      description: "Dois cards lado a lado, cada um com texto à esquerda e imagem à direita.",
+      groups: {
+        card1: {
+          label: "Card 1",
+          fields: [
+            { key: "card1_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "card1_text", type: "textarea", label: "Texto", bilingue: true, default: "" },
+            { key: "card1_image", type: "image", label: "Imagem", default: "" },
+            { key: "card1_url", type: "url", label: "Link", default: "" },
+            { key: "card1_bg", type: "palette", label: "Cor de fundo", default: "#f4f4f5" },
+            { key: "card1_color", type: "palette", label: "Cor do texto", default: "#111827" },
+          ],
+        },
+        card2: {
+          label: "Card 2",
+          fields: [
+            { key: "card2_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "card2_text", type: "textarea", label: "Texto", bilingue: true, default: "" },
+            { key: "card2_image", type: "image", label: "Imagem", default: "" },
+            { key: "card2_url", type: "url", label: "Link", default: "" },
+            { key: "card2_bg", type: "palette", label: "Cor de fundo", default: "#f4f4f5" },
+            { key: "card2_color", type: "palette", label: "Cor do texto", default: "#111827" },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Duas imagens em destaque",
+    key: "two_featured_images_icon_text_each_side",
+    config: {
+      category: "Conteúdo e Layout",
+      description: "Título + duas imagens em destaque com título sobreposto e link.",
+      groups: {
+        geral: {
+          label: "Geral",
+          fields: [
+            { key: "wrapper_bg", type: "palette", label: "Cor de fundo", default: "#ffffff" },
+            { key: "heading", type: "text", label: "Título da seção", bilingue: true, default: "" },
+            { key: "heading_color", type: "palette", label: "Cor do título", default: "#111827" },
+          ],
+        },
+        card1: {
+          label: "Imagem 1",
+          fields: [
+            { key: "card1_image", type: "image", label: "Imagem", default: "" },
+            { key: "card1_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "card1_url", type: "url", label: "Link", default: "" },
+          ],
+        },
+        card2: {
+          label: "Imagem 2",
+          fields: [
+            { key: "card2_image", type: "image", label: "Imagem", default: "" },
+            { key: "card2_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "card2_url", type: "url", label: "Link", default: "" },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Cabeçalho em destaque + itens",
+    key: "highlight_header_plus_icon_text_row_below",
+    config: {
+      category: "Conteúdo e Layout",
+      description: "Cabeçalho (ícone + título + botão) e uma linha de até 3 itens ícone + texto.",
+      groups: {
+        cabecalho: {
+          label: "Cabeçalho",
+          fields: [
+            { key: "header_bg", type: "palette", label: "Cor de fundo", default: "#7642a5" },
+            { key: "header_color", type: "palette", label: "Cor do texto", default: "#ffffff" },
+            { key: "header_icon", type: "image", label: "Ícone", default: "" },
+            { key: "header_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "cta_text", type: "text", label: "Texto do botão", bilingue: true, default: "" },
+            { key: "cta_url", type: "url", label: "Link do botão", default: "" },
+            { key: "cta_bg", type: "palette", label: "Cor do botão", default: "#111827" },
+          ],
+        },
+        item1: {
+          label: "Item 1",
+          fields: [
+            { key: "item1_icon", type: "image", label: "Ícone", default: "" },
+            { key: "item1_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "item1_text", type: "text", label: "Texto", bilingue: true, default: "" },
+          ],
+        },
+        item2: {
+          label: "Item 2",
+          fields: [
+            { key: "item2_icon", type: "image", label: "Ícone", default: "" },
+            { key: "item2_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "item2_text", type: "text", label: "Texto", bilingue: true, default: "" },
+          ],
+        },
+        item3: {
+          label: "Item 3",
+          fields: [
+            { key: "item3_icon", type: "image", label: "Ícone", default: "" },
+            { key: "item3_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "item3_text", type: "text", label: "Texto", bilingue: true, default: "" },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Imagem principal + 4 miniaturas",
+    key: "three_cards_main_image_four_thumbs",
+    config: {
+      category: "Conteúdo e Layout",
+      description: "Uma imagem principal grande + quatro miniaturas ao lado, todas com link.",
+      groups: {
+        principal: {
+          label: "Imagem principal",
+          fields: [
+            { key: "main_image", type: "image", label: "Imagem", default: "" },
+            { key: "main_title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "main_url", type: "url", label: "Link", default: "" },
+          ],
+        },
+        miniaturas: {
+          label: "Miniaturas",
+          fields: [
+            { key: "thumb1_image", type: "image", label: "Miniatura 1 — imagem", default: "" },
+            { key: "thumb1_url", type: "url", label: "Miniatura 1 — link", default: "" },
+            { key: "thumb2_image", type: "image", label: "Miniatura 2 — imagem", default: "" },
+            { key: "thumb2_url", type: "url", label: "Miniatura 2 — link", default: "" },
+            { key: "thumb3_image", type: "image", label: "Miniatura 3 — imagem", default: "" },
+            { key: "thumb3_url", type: "url", label: "Miniatura 3 — link", default: "" },
+            { key: "thumb4_image", type: "image", label: "Miniatura 4 — imagem", default: "" },
+            { key: "thumb4_url", type: "url", label: "Miniatura 4 — link", default: "" },
+          ],
+        },
+      },
+    },
+  },
 ];

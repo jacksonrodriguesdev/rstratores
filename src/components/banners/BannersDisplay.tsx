@@ -22,6 +22,11 @@ import { CinematicCarouselBanner } from "./CinematicCarouselBanner";
 import { ExpansiveHoverCarouselBanner } from "./ExpansiveHoverCarouselBanner";
 import { StoriesCarouselBanner } from "./StoriesCarouselBanner";
 import { OffersBanner } from "./OffersBanner";
+import { HeroLeftIconTextRight } from "./HeroLeftIconTextRight";
+import { TwoHorizontalCards } from "./TwoHorizontalCards";
+import { TwoFeaturedImages } from "./TwoFeaturedImages";
+import { HighlightHeaderIconTextRow } from "./HighlightHeaderIconTextRow";
+import { ThreeCardsMainImageFourThumbs } from "./ThreeCardsMainImageFourThumbs";
 
 const REGISTRO: Record<string, ComponentType<BannerCompProps>> = {
   hero_banner_responsive: HeroBanner,
@@ -42,6 +47,11 @@ const REGISTRO: Record<string, ComponentType<BannerCompProps>> = {
   expansive_hover_carousel: ExpansiveHoverCarouselBanner,
   stories_carousel: StoriesCarouselBanner,
   offers: OffersBanner,
+  hero_left_icon_text_right: HeroLeftIconTextRight,
+  two_horizontal_cards_text_left_image_right: TwoHorizontalCards,
+  two_featured_images_icon_text_each_side: TwoFeaturedImages,
+  highlight_header_plus_icon_text_row_below: HighlightHeaderIconTextRow,
+  three_cards_main_image_four_thumbs: ThreeCardsMainImageFourThumbs,
 };
 
 // Banners que não entram no fluxo normal (aparecem como overlay/popup).
