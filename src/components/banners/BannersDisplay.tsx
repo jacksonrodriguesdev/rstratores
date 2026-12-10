@@ -108,4 +108,5 @@ export function BannersDisplay({
 }
 
 // Tipos de template já portados (para o admin saber o que já tem componente de render).
-export const TEMPLATES_RENDERIZAVEIS = Object.keys(REGISTRO);
+// Inclui os pop-ups, que renderizam via <BannerPopupHost> (fora do REGISTRO de fluxo).
+export const TEMPLATES_RENDERIZAVEIS = [...Object.keys(REGISTRO), ...FORA_DO_FLUXO];

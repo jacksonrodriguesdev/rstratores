@@ -837,4 +837,101 @@ export const CATALOGO: TemplateSeed[] = [
       },
     },
   },
+  {
+    name: "Pop-up Promocional",
+    key: "popup_banner",
+    config: {
+      category: "Pop-ups e Engajamento",
+      description:
+        "Modal central guiado por imagem, com botão opcional. Dispensado pelo resto da sessão.",
+      groups: {
+        popup: {
+          label: "Pop-up",
+          fields: [
+            { key: "image", type: "image", label: "Imagem da promoção", default: "" },
+            { key: "background_color", type: "palette", label: "Cor de fundo", default: "#ffffff" },
+            { key: "popup_width", type: "text", label: "Largura (ex.: 500px)", default: "500px" },
+            { key: "delay_ms", type: "number", label: "Atraso para aparecer (ms)", default: 1200 },
+            {
+              key: "button_text",
+              type: "text",
+              label: "Texto do botão",
+              bilingue: true,
+              default: "",
+            },
+            { key: "button_url", type: "url", label: "Link do botão/imagem", default: "" },
+            { key: "button_bg_color", type: "palette", label: "Cor do botão", default: "#7e22ce" },
+            {
+              key: "button_text_color",
+              type: "palette",
+              label: "Cor do texto do botão",
+              default: "#ffffff",
+            },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Pop-up em Duas Colunas",
+    key: "split_popup_banner",
+    config: {
+      category: "Pop-ups e Engajamento",
+      description:
+        "Diálogo com textos e dois botões opcionais à esquerda e imagem à direita. Dispensado pelo resto da sessão.",
+      groups: {
+        conteudo: {
+          label: "Conteúdo",
+          fields: [
+            { key: "badge", type: "text", label: "Etiqueta", bilingue: true, default: "" },
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            {
+              key: "description",
+              type: "textarea",
+              label: "Descrição",
+              bilingue: true,
+              default: "",
+            },
+            { key: "footer_text", type: "textarea", label: "Rodapé", bilingue: true, default: "" },
+            { key: "delay_ms", type: "number", label: "Atraso para aparecer (ms)", default: 1200 },
+          ],
+        },
+        botoes: {
+          label: "Botões",
+          fields: [
+            {
+              key: "primary_text",
+              type: "text",
+              label: "Botão 1 — texto",
+              bilingue: true,
+              default: "",
+            },
+            { key: "primary_url", type: "url", label: "Botão 1 — link", default: "" },
+            {
+              key: "secondary_text",
+              type: "text",
+              label: "Botão 2 — texto",
+              bilingue: true,
+              default: "",
+            },
+            { key: "secondary_url", type: "url", label: "Botão 2 — link", default: "" },
+          ],
+        },
+        imagem: {
+          label: "Imagem e cores",
+          fields: [
+            { key: "image", type: "image", label: "Imagem lateral", default: "" },
+            {
+              key: "image_background",
+              type: "palette",
+              label: "Fundo da imagem",
+              default: "#d97757",
+            },
+            { key: "background_color", type: "palette", label: "Cor de fundo", default: "#222220" },
+            { key: "text_color", type: "palette", label: "Cor do texto", default: "#f5f5f4" },
+          ],
+        },
+      },
+    },
+  },
 ];
