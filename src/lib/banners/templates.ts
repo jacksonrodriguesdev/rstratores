@@ -799,4 +799,42 @@ export const CATALOGO: TemplateSeed[] = [
       },
     },
   },
+  {
+    name: "Cards de Categorias",
+    key: "category_cards_banner",
+    config: {
+      category: "Categorias",
+      description: "Grade de categorias da linha agrícola (imagem + nome + contagem).",
+      groups: {
+        exibicao: {
+          label: "Exibição",
+          fields: [
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "title_color", type: "palette", label: "Cor do título", default: "#111827" },
+            { key: "limit", type: "number", label: "Quantas categorias (máx. 48)", default: 8 },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Hero de Categorias",
+    key: "categories_hero_banner",
+    config: {
+      category: "Categorias",
+      description: "Faixa com título e grandes mosaicos de categorias com nome sobreposto.",
+      groups: {
+        exibicao: {
+          label: "Exibição",
+          fields: [
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "subtitle", type: "text", label: "Subtítulo", bilingue: true, default: "" },
+            { key: "bg_color", type: "palette", label: "Cor de fundo", default: "#f8fafc" },
+            { key: "text_color", type: "palette", label: "Cor do texto", default: "#111827" },
+            { key: "limit", type: "number", label: "Quantas categorias (máx. 48)", default: 6 },
+          ],
+        },
+      },
+    },
+  },
 ];

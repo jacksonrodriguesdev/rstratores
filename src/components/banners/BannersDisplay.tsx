@@ -27,6 +27,8 @@ import { TwoHorizontalCards } from "./TwoHorizontalCards";
 import { TwoFeaturedImages } from "./TwoFeaturedImages";
 import { HighlightHeaderIconTextRow } from "./HighlightHeaderIconTextRow";
 import { ThreeCardsMainImageFourThumbs } from "./ThreeCardsMainImageFourThumbs";
+import { CategoryCardsBanner } from "./CategoryCardsBanner";
+import { CategoriesHeroBanner } from "./CategoriesHeroBanner";
 
 const REGISTRO: Record<string, ComponentType<BannerCompProps>> = {
   hero_banner_responsive: HeroBanner,
@@ -52,6 +54,8 @@ const REGISTRO: Record<string, ComponentType<BannerCompProps>> = {
   two_featured_images_icon_text_each_side: TwoFeaturedImages,
   highlight_header_plus_icon_text_row_below: HighlightHeaderIconTextRow,
   three_cards_main_image_four_thumbs: ThreeCardsMainImageFourThumbs,
+  category_cards_banner: CategoryCardsBanner,
+  categories_hero_banner: CategoriesHeroBanner,
 };
 
 // Banners que não entram no fluxo normal (aparecem como overlay/popup).

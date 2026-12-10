@@ -87,6 +87,43 @@ export async function resolverProdutos(input: {
   });
 }
 
+// Categoria enxuta para os banners de categorias (hero/cards).
+export type BannerCategoria = {
+  id: number;
+  nome: string;
+  imagem: string | null;
+  link: string;
+  total: number;
+};
+
+// Resolve categorias (raiz da linha agrícola) com imagem, link e contagem de peças.
+export async function resolverCategorias(input?: {
+  limit?: number;
+  somenteComImagem?: boolean;
+}): Promise<BannerCategoria[]> {
+  const limit = clamp(Number(input?.limit) || 12, 1, 48);
+  const cats = await prisma.categories.findMany({
+    where: { parent_id: null, linha: "AGRICOLA" },
+    orderBy: { nome: "asc" },
+  });
+  const contagens = await prisma.agricolas.groupBy({
+    by: ["categoria"],
+    where: { duplicado_de: null, category_id: { not: null }, estoque: { gt: 0 } },
+    _count: { _all: true },
+  });
+  const porNome = new Map(contagens.map((c) => [c.categoria, c._count._all]));
+  return cats
+    .map((c) => ({
+      id: c.id,
+      nome: c.nome,
+      imagem: imagemUrl(c.image_path),
+      link: `/loja?categoria=${encodeURIComponent(c.nome)}`,
+      total: porNome.get(c.nome) ?? 0,
+    }))
+    .filter((c) => (input?.somenteComImagem ? !!c.imagem : true))
+    .slice(0, limit);
+}
+
 // Opções para os seletores do admin (categorias e marcas existentes, com contagem).
 export async function facetasCatalogo(): Promise<{
   categorias: string[];

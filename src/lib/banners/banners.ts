@@ -96,6 +96,13 @@ export const resolverProdutosBanner = createServerFn({ method: "GET" })
     return await (await import("./produtos.server")).resolverProdutos(data);
   });
 
+// Resolve categorias (raiz da linha agrícola) p/ os banners de categorias.
+export const resolverCategoriasBanner = createServerFn({ method: "GET" })
+  .validator((d: { limit?: number; somenteComImagem?: boolean }) => d)
+  .handler(async ({ data }) => {
+    return await (await import("./produtos.server")).resolverCategorias(data);
+  });
+
 // Categorias e marcas existentes, p/ os seletores do admin.
 export const facetasCatalogo = createServerFn({ method: "GET" }).handler(async () => {
   return await (await import("./produtos.server")).facetasCatalogo();
