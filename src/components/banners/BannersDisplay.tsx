@@ -21,6 +21,7 @@ import { BrandShowcaseBanner } from "./BrandShowcaseBanner";
 import { CinematicCarouselBanner } from "./CinematicCarouselBanner";
 import { ExpansiveHoverCarouselBanner } from "./ExpansiveHoverCarouselBanner";
 import { StoriesCarouselBanner } from "./StoriesCarouselBanner";
+import { OffersBanner } from "./OffersBanner";
 
 const REGISTRO: Record<string, ComponentType<BannerCompProps>> = {
   hero_banner_responsive: HeroBanner,
@@ -40,6 +41,7 @@ const REGISTRO: Record<string, ComponentType<BannerCompProps>> = {
   cinematic_carousel: CinematicCarouselBanner,
   expansive_hover_carousel: ExpansiveHoverCarouselBanner,
   stories_carousel: StoriesCarouselBanner,
+  offers: OffersBanner,
 };
 
 // Banners que não entram no fluxo normal (aparecem como overlay/popup).

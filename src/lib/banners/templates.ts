@@ -596,4 +596,40 @@ export const CATALOGO: TemplateSeed[] = [
       },
     },
   },
+  {
+    name: "Ofertas da Semana",
+    key: "offers",
+    config: {
+      category: "Produtos e Marcas",
+      description: "Um produto em destaque + grade de ofertas do catálogo.",
+      groups: {
+        exibicao: {
+          label: "Exibição",
+          fields: [
+            {
+              key: "destaque_titulo",
+              type: "text",
+              label: "Título do destaque",
+              bilingue: true,
+              default: "",
+            },
+            {
+              key: "destaque_cor",
+              type: "palette",
+              label: "Cor do título do destaque",
+              default: "#333333",
+            },
+            {
+              key: "lista_titulo",
+              type: "text",
+              label: "Título da grade",
+              bilingue: true,
+              default: "",
+            },
+          ],
+        },
+        selecao: { label: "De onde vêm os produtos", fields: camposSelecaoProduto },
+      },
+    },
+  },
 ];
