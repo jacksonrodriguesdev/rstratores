@@ -12,8 +12,11 @@ export const VALTRA: MarcaConfig = {
   slug: "valtra",
   cor: "#17458f",
   tagline_es: "Clásicos Valmet y las series BM, BH, BT, A y S, con motor Sisu / AGCO Power.",
+  tagline_pt: "Clássicos Valmet e as séries BM, BH, BT, A e S, com motor Sisu / AGCO Power.",
   texto_seo_es:
     "En AGRO PARTS trabajamos repuestos Valtra y Valmet para toda la línea: los clásicos Valmet 685, 785, 885 y 985, las series BM, BH y BT, y las series A y S. Motor Sisu / AGCO Power, transmisión, hidráulica, dirección, frenos, embrague, filtros, rodamientos y sellos — cada repuesto con su código original para que cotices rápido y sin errores. Micro-exportación desde Chuy con 0% de arancel Mercosur y entrega a todo Uruguay.",
+  texto_seo_pt:
+    "Na AGRO PARTS trabalhamos com peças Valtra e Valmet para toda a linha: os clássicos Valmet 685, 785, 885 e 985, as séries BM, BH e BT, e as séries A e S. Motor Sisu / AGCO Power, transmissão, hidráulica, direção, freios, embreagem, filtros, rolamentos e retentores — cada peça com o código original para você orçar rápido e sem erro. Atendemos produtores de todo o Rio Grande do Sul, com nota fiscal e envio por transportadora.",
   series: [
     {
       slug: "valmet",
@@ -21,6 +24,8 @@ export const VALTRA: MarcaConfig = {
       faixa: "685 · 785 · 885 · 985",
       resumen_es:
         "Los clásicos Valmet 685, 785, 885 y 985 que siguen trabajando en Uruguay. Repuestos de motor, transmisión, hidráulica, embrague y frenos con código original.",
+      resumen_pt:
+        "Os clássicos Valmet 685, 785, 885 e 985 que seguem trabalhando no RS. Peças de motor, transmissão, hidráulica, embreagem e freios com código original.",
     },
     {
       slug: "serie-bm",
@@ -28,6 +33,8 @@ export const VALTRA: MarcaConfig = {
       faixa: "100–135 hp",
       resumen_es:
         "Serie BM (BM100, BM110, BM115, BM120, BM125, BM135): de las más vendidas en su potencia. Repuestos de motor, transmisión, hidráulica y embrague.",
+      resumen_pt:
+        "Série BM (BM100, BM110, BM115, BM120, BM125, BM135): das mais vendidas na sua potência. Peças de motor, transmissão, hidráulica e embreagem.",
     },
     {
       slug: "serie-bh",
@@ -35,6 +42,8 @@ export const VALTRA: MarcaConfig = {
       faixa: "140–205 hp",
       resumen_es:
         "Serie BH (BH140, BH160, BH180, BH205): mayor potencia. Repuestos de motor, transmisión, hidráulica y tracción.",
+      resumen_pt:
+        "Série BH (BH140, BH160, BH180, BH205): maior potência. Peças de motor, transmissão, hidráulica e tração.",
     },
     {
       slug: "serie-bt",
@@ -42,6 +51,8 @@ export const VALTRA: MarcaConfig = {
       faixa: "150–210 hp",
       resumen_es:
         "Serie BT (BT150, BT170, BT190, BT210), fabricada en Brasil. Repuestos de motor, transmisión, hidráulica y frenos.",
+      resumen_pt:
+        "Série BT (BT150, BT170, BT190, BT210), fabricada no Brasil. Peças de motor, transmissão, hidráulica e freios.",
     },
     {
       slug: "serie-a",
@@ -49,6 +60,8 @@ export const VALTRA: MarcaConfig = {
       faixa: "75–110 hp · utilitarios",
       resumen_es:
         "Serie A (A550, A750, A850, A950, A990): utilitarios para ganadería y finca. Repuestos de motor, transmisión, hidráulica y filtros.",
+      resumen_pt:
+        "Série A (A550, A750, A850, A950, A990): utilitários para pecuária e propriedade. Peças de motor, transmissão, hidráulica e filtros.",
     },
     {
       slug: "serie-s",
@@ -56,6 +69,8 @@ export const VALTRA: MarcaConfig = {
       faixa: "345–425 hp · grandes",
       resumen_es:
         "Serie S (S346, S376, S416): alta potencia. Repuestos de motor, transmisión, hidráulica y rodado.",
+      resumen_pt:
+        "Série S (S346, S376, S416): alta potência. Peças de motor, transmissão, hidráulica e rodado.",
     },
   ],
   modelos: [

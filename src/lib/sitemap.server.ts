@@ -150,45 +150,39 @@ export async function sitemapParte(arquivo: string): Promise<string | null> {
             ];
           })()
         : []),
-      // SEO por marca (espanhol): hub, séries, modelos, componentes e manutenção de cada marca
-      // com hub próprio (John Deere, Massey Ferguson, New Holland, Valtra, Case IH).
+      // SEO por marca (bilíngue es Uruguai / pt RS): hub, séries, modelos, componentes e manutenção
+      // de cada marca com hub próprio (John Deere, Massey, New Holland, Valtra, Case IH, Ford, Agrale).
       ...(await (async () => {
         const { MARCAS } = await import("./marcas");
         const linhas: string[] = [];
         for (const c of MARCAS) {
           const base = `/repuestos-${c.slug}`;
-          linhas.push(
-            urlUnica(base, "es", "<changefreq>weekly</changefreq><priority>0.9</priority>"),
-          );
+          linhas.push(url(base, "<changefreq>weekly</changefreq><priority>0.9</priority>"));
           for (const s of c.series)
             linhas.push(
-              urlUnica(
+              url(
                 `${base}/serie/${s.slug}`,
-                "es",
                 "<changefreq>weekly</changefreq><priority>0.8</priority>",
               ),
             );
           for (const s of c.sistemas)
             linhas.push(
-              urlUnica(
+              url(
                 `${base}/componente/${s.slug}`,
-                "es",
                 "<changefreq>weekly</changefreq><priority>0.8</priority>",
               ),
             );
           for (const m of c.modelos)
             linhas.push(
-              urlUnica(
+              url(
                 `${base}/modelo/${m.slug}`,
-                "es",
                 "<changefreq>weekly</changefreq><priority>0.7</priority>",
               ),
             );
           for (const a of c.mantenimiento)
             linhas.push(
-              urlUnica(
+              url(
                 `${base}/mantenimiento/${a.slug}`,
-                "es",
                 "<changefreq>monthly</changefreq><priority>0.7</priority>",
               ),
             );

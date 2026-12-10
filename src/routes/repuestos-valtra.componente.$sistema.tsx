@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { VALTRA as cfg } from "@/lib/marcas/valtra";
 import { resumoMarcaFn, acharSistema, headMarca } from "@/lib/marca-seo";
-import { cabecalhoSEO } from "@/lib/seo-estandar";
+import type { Idioma } from "@/lib/idioma";
 import { PaginaMarcaSEO } from "@/components/PaginaMarcaSEO";
 
 export const Route = createFileRoute("/repuestos-valtra/componente/$sistema")({
@@ -10,12 +10,16 @@ export const Route = createFileRoute("/repuestos-valtra/componente/$sistema")({
     if (!sistema) throw notFound();
     return { resumo: await resumoMarcaFn({ data: { marca: cfg.marca } }), sistema };
   },
-  head: ({ loaderData }) =>
-    loaderData
-      ? cabecalhoSEO(
-          headMarca(cfg, { kind: "sistema", sistema: loaderData.sistema }, loaderData.resumo),
-        )
-      : {},
+  head: ({ match, loaderData }) => {
+    if (!loaderData) return {};
+    const idioma: Idioma = match.context?.idioma ?? "es";
+    return headMarca(
+      cfg,
+      { kind: "sistema", sistema: loaderData.sistema },
+      loaderData.resumo,
+      idioma,
+    );
+  },
   component: Pagina,
 });
 

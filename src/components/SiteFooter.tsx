@@ -255,7 +255,7 @@ export function SiteFooter() {
             {t("Línea por marca:", "Linha por marca:")}
           </span>
           {MARCAS.map((m) => (
-            <a key={m.slug} href={`/repuestos-${m.slug}`} className="hover:text-white">
+            <a key={m.slug} href={href(`/repuestos-${m.slug}`)} className="hover:text-white">
               {m.marca}
             </a>
           ))}

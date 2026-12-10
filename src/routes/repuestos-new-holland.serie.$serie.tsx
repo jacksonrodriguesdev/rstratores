@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { NEW_HOLLAND as cfg } from "@/lib/marcas/new-holland";
 import { resumoMarcaFn, acharSerie, headMarca } from "@/lib/marca-seo";
-import { cabecalhoSEO } from "@/lib/seo-estandar";
+import type { Idioma } from "@/lib/idioma";
 import { PaginaMarcaSEO } from "@/components/PaginaMarcaSEO";
 
 export const Route = createFileRoute("/repuestos-new-holland/serie/$serie")({
@@ -10,10 +10,11 @@ export const Route = createFileRoute("/repuestos-new-holland/serie/$serie")({
     if (!serie) throw notFound();
     return { resumo: await resumoMarcaFn({ data: { marca: cfg.marca } }), serie };
   },
-  head: ({ loaderData }) =>
-    loaderData
-      ? cabecalhoSEO(headMarca(cfg, { kind: "serie", serie: loaderData.serie }, loaderData.resumo))
-      : {},
+  head: ({ match, loaderData }) => {
+    if (!loaderData) return {};
+    const idioma: Idioma = match.context?.idioma ?? "es";
+    return headMarca(cfg, { kind: "serie", serie: loaderData.serie }, loaderData.resumo, idioma);
+  },
   component: Pagina,
 });
 

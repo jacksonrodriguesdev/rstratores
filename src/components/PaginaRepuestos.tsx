@@ -277,7 +277,7 @@ export function PaginaRepuestos({ marca, categoria, dados }: Props) {
             if (!hub) return null;
             return (
               <a
-                href={`/repuestos-${hub.slug}`}
+                href={href(`/repuestos-${hub.slug}`)}
                 className="group flex flex-col gap-3 rounded-2xl p-5 text-white ring-1 ring-black/10 transition hover:ring-primary/40 md:flex-row md:items-center md:gap-5"
                 style={{ backgroundColor: hub.cor }}
               >

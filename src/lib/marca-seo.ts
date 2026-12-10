@@ -6,15 +6,21 @@ import { createServerFn } from "@tanstack/react-start";
 import { slugify } from "./seo-paginas";
 import { ldStoreMarca } from "./seo-estandar";
 import { PIEZAS_TRACTOR } from "./seo-estandar";
+import { linksIdioma, comPrefixo, OG_LOCALE, type Idioma } from "./idioma";
+import { SITE_URL } from "./site";
 
-const nf = (n: number) => n.toLocaleString("es-UY");
+const nf = (n: number, idioma: Idioma = "es") =>
+  n.toLocaleString(idioma === "pt" ? "pt-BR" : "es-UY");
 
 // ---------------------------------------------------------------- Tipos de dados (por marca)
+// Cada campo de texto tem versão es (Uruguai) e pt (Brasil/RS). Dados estruturais (slug, série,
+// categorias) são neutros de idioma.
 export type SerieM = {
   slug: string;
   rotulo: string;
   faixa: string;
   resumen_es: string;
+  resumen_pt: string;
 };
 export type ModeloM = {
   slug: string;
@@ -27,16 +33,20 @@ export type ModeloM = {
 export type SistemaM = {
   slug: string;
   es: string;
+  pt: string;
   cats: string[]; // categorias exatas do banco (tabela agricolas) para a contagem
   prefixo?: boolean; // soma categorias que começam com cats[0] (colheitadeiras)
   busca?: string; // termo de busca para a loja quando é temático
   resumen_es: string;
+  resumen_pt: string;
 };
-export type SeccionMant = { h_es: string; p_es: string };
+export type SeccionMant = { h_es: string; p_es: string; h_pt: string; p_pt: string };
 export type MantM = {
   slug: string;
   titulo_es: string;
+  titulo_pt: string;
   resumen_es: string;
+  resumen_pt: string;
   secciones: SeccionMant[];
 };
 
@@ -45,7 +55,9 @@ export type MarcaConfig = {
   slug: string; // namespace de URL (ex.: "massey-ferguson" → /repuestos-massey-ferguson)
   cor: string; // cor do hero (hex)
   tagline_es: string; // linha curta sob o H1 do hub
+  tagline_pt: string;
   texto_seo_es: string; // parágrafo "Distribuidora..." específico da marca
+  texto_seo_pt: string;
   series: SerieM[];
   modelos: ModeloM[];
   sistemas: SistemaM[];
@@ -75,79 +87,108 @@ export const M = (
 
 export const DISCLAIMER_ES =
   "Los intervalos varían según el modelo, el año y las condiciones de trabajo. Confirmá siempre los valores exactos en el manual del operador o con un concesionario.";
+export const DISCLAIMER_PT =
+  "Os intervalos variam conforme o modelo, o ano e as condições de trabalho. Confirme sempre os valores exatos no manual do operador ou com um concessionário.";
 
 // Componentes padrão: mapeiam às categorias reais da tabela `agricolas` (iguais para toda marca).
 export const SISTEMAS_PADRAO: SistemaM[] = [
   {
     slug: "motor",
     es: "Motor",
+    pt: "Motor",
     cats: [],
     busca: "motor",
     resumen_es:
       "Piezas de motor: juntas, retenes, kits, bombas, culata, camisas, pistones y accesorios.",
+    resumen_pt:
+      "Peças de motor: juntas, retentores, kits, bombas, cabeçote, camisas, pistões e acessórios.",
   },
   {
     slug: "transmision-y-traccion",
     es: "Transmisión y tracción",
+    pt: "Transmissão e tração",
     cats: ["Engrenagens e Transmissão"],
     resumen_es:
       "Engranajes, ejes, piñones, coronas y piezas de caja de cambios y del eje delantero de tracción (MFWD).",
+    resumen_pt:
+      "Engrenagens, eixos, pinhões, coroas e peças da caixa de câmbio e do eixo dianteiro de tração (TDA).",
   },
   {
     slug: "hidraulica",
     es: "Hidráulica y dirección",
+    pt: "Hidráulica e direção",
     cats: ["Hidráulica e Pneumática"],
     resumen_es:
       "Bombas hidráulicas, válvulas, cilindros, mangueras y piezas del sistema hidráulico y de dirección.",
+    resumen_pt:
+      "Bombas hidráulicas, válvulas, cilindros, mangueiras e peças do sistema hidráulico e de direção.",
   },
   {
     slug: "filtros",
     es: "Filtros",
+    pt: "Filtros",
     cats: ["Filtros"],
     resumen_es:
       "Filtros de aceite de motor, combustible, hidráulico, aire del motor y aire de cabina.",
+    resumen_pt: "Filtros de óleo de motor, combustível, hidráulico, ar do motor e ar da cabine.",
   },
   {
     slug: "frenos-y-embragues",
     es: "Frenos y embragues",
+    pt: "Freios e embreagens",
     cats: ["Freios e Embreagens"],
     resumen_es:
       "Discos de freno, platos, kits de embrague, rodamientos de empuje y piezas del sistema de frenos.",
+    resumen_pt:
+      "Discos de freio, platôs, kits de embreagem, rolamentos de encosto e peças do sistema de freios.",
   },
   {
     slug: "electrica",
     es: "Eléctrica y sensores",
+    pt: "Elétrica e sensores",
     cats: ["Elétrica e Sensores"],
     resumen_es:
       "Alternadores, motores de arranque, sensores, interruptores y componentes eléctricos.",
+    resumen_pt:
+      "Alternadores, motores de partida, sensores, interruptores e componentes elétricos.",
   },
   {
     slug: "estructura-y-suspension",
     es: "Estructura y suspensión",
+    pt: "Estrutura e suspensão",
     cats: ["Estrutura e Suspensão"],
     resumen_es: "Piezas de eje delantero, soportes, pivotes, bujes y estructura/suspensión.",
+    resumen_pt: "Peças de eixo dianteiro, suportes, pivôs, buchas e estrutura/suspensão.",
   },
   {
     slug: "sellos-y-juntas",
     es: "Sellos y juntas",
+    pt: "Retentores e juntas",
     cats: ["Vedações"],
     resumen_es:
       "Retenes, o-rings, juntas y sellos para motor, transmisión e hidráulica, con medida y código.",
+    resumen_pt:
+      "Retentores, o-rings, juntas e vedações para motor, transmissão e hidráulica, com medida e código.",
   },
   {
     slug: "rodamientos",
     es: "Rodamientos y mancales",
+    pt: "Rolamentos e mancais",
     cats: ["Rolamentos e Mancais"],
     resumen_es: "Rodamientos, cojinetes y mancales para motor, transmisión, ruedas y cosechadora.",
+    resumen_pt: "Rolamentos, bronzinas e mancais para motor, transmissão, rodas e colheitadeira.",
   },
   {
     slug: "cosechadoras",
     es: "Cosechadoras",
+    pt: "Colheitadeiras",
     cats: ["Colheitadeiras"],
     prefixo: true,
     busca: "colheitadeira",
     resumen_es:
       "Piezas de cosechadora: plataforma, molinete, cribas, zarandas, cuchillas, dedos y caldeirería.",
+    resumen_pt:
+      "Peças de colheitadeira: plataforma, molinete, peneiras, facas, navalhas, dedos e caldeiraria.",
   },
 ];
 
@@ -158,70 +199,120 @@ export function mantenimientoGenerico(marca: string): MantM[] {
     {
       slug: "filtros-y-aceites",
       titulo_es: `Filtros y aceites ${marca}: cada cuántas horas cambiarlos`,
+      titulo_pt: `Filtros e óleos ${marca}: de quantas em quantas horas trocar`,
       resumen_es: `Guía de intervalos de cambio de filtros y aceites para tractores ${marca}, por horímetro.`,
+      resumen_pt: `Guia de intervalos de troca de filtros e óleos para tratores ${marca}, por horímetro.`,
       secciones: [
         {
           h_es: "Filtro y aceite de motor",
           p_es: "Primer cambio a las 100 horas y luego cada 250 horas (o según el aceite y el manual del modelo).",
+          h_pt: "Filtro e óleo de motor",
+          p_pt: "Primeira troca com 100 horas e depois a cada 250 horas (ou conforme o óleo e o manual do modelo).",
         },
         {
           h_es: "Filtros de combustible",
           p_es: "Cambio cada 250 a 500 horas. En zonas con combustible sucio, revisá el separador de agua más seguido.",
+          h_pt: "Filtros de combustível",
+          p_pt: "Troca a cada 250 a 500 horas. Com combustível sujo, drene o separador de água com mais frequência.",
         },
         {
           h_es: "Aceite y filtro hidráulico / transmisión",
           p_es: "Primer cambio a las 100 horas y después cada 750 a 1500 horas, con el aceite indicado.",
+          h_pt: "Óleo e filtro hidráulico / transmissão",
+          p_pt: "Primeira troca com 100 horas e depois a cada 750 a 1500 horas, com o óleo indicado.",
         },
         {
           h_es: "Filtros de aire",
           p_es: "Aire del motor: limpieza cada 250/500 horas. Aire de cabina: cada año o a las 1500 horas.",
+          h_pt: "Filtros de ar",
+          p_pt: "Ar do motor: limpeza a cada 250/500 horas. Ar da cabine: a cada ano ou 1500 horas.",
         },
       ],
     },
     {
       slug: "mantenimiento-preventivo-por-horas",
       titulo_es: `Mantenimiento preventivo ${marca} por horas (horímetro)`,
+      titulo_pt: `Manutenção preventiva ${marca} por horas (horímetro)`,
       resumen_es: `El mantenimiento del tractor ${marca} se rige por el horímetro, no por el calendario. Checklist por franja de horas.`,
+      resumen_pt: `A manutenção do trator ${marca} segue o horímetro, não o calendário. Checklist por faixa de horas.`,
       secciones: [
         {
           h_es: "Cada día (10 h)",
           p_es: "Nivel de aceite y refrigerante, nivel hidráulico, presión de neumáticos, limpieza del radiador y vaciado del separador de agua.",
+          h_pt: "Todo dia (10 h)",
+          p_pt: "Nível de óleo e líquido de arrefecimento, nível hidráulico, calibragem dos pneus, limpeza do radiador e dreno do separador de água.",
         },
         {
           h_es: "Cada 250 h",
           p_es: "Cambio de aceite y filtro de motor, revisión de correas, engrase de puntos y filtros de combustible.",
+          h_pt: "A cada 250 h",
+          p_pt: "Troca de óleo e filtro de motor, revisão das correias, lubrificação dos pontos e filtros de combustível.",
         },
         {
           h_es: "Cada 500 h",
           p_es: "Filtros de combustible, revisión de frenos y embrague, holguras y estado de mangueras hidráulicas.",
+          h_pt: "A cada 500 h",
+          p_pt: "Filtros de combustível, revisão de freios e embreagem, folgas e estado das mangueiras hidráulicas.",
         },
         {
           h_es: "Cada 1000–1500 h",
           p_es: "Cambio de aceite hidráulico/transmisión y filtro, refrigerante, filtro de aire de cabina y ajuste de válvulas.",
+          h_pt: "A cada 1000–1500 h",
+          p_pt: "Troca de óleo hidráulico/transmissão e filtro, líquido de arrefecimento, filtro de ar da cabine e regulagem de válvulas.",
         },
       ],
     },
     {
       slug: "motor-y-refrigeracion",
       titulo_es: `Cuidados del motor ${marca}: aceite, refrigeración y turbo`,
+      titulo_pt: `Cuidados do motor ${marca}: óleo, arrefecimento e turbo`,
       resumen_es: `Buenas prácticas para alargar la vida del motor de tu tractor ${marca}.`,
+      resumen_pt: `Boas práticas para aumentar a vida útil do motor do seu trator ${marca}.`,
       secciones: [
         {
           h_es: "Aceite correcto",
           p_es: "Usá la viscosidad y especificación indicadas por el fabricante; el aceite correcto estira el intervalo y protege el motor.",
+          h_pt: "Óleo correto",
+          p_pt: "Use a viscosidade e a especificação indicadas pelo fabricante; o óleo certo estende o intervalo e protege o motor.",
         },
         {
           h_es: "Refrigeración",
           p_es: "Mantené la rejilla y el radiador limpios, el refrigerante en concentración correcta y revisá ventilador y mangueras.",
+          h_pt: "Arrefecimento",
+          p_pt: "Mantenha a grade e o radiador limpos, o líquido na concentração correta e verifique ventoinha e mangueiras.",
         },
         {
           h_es: "Turbo y admisión",
           p_es: "El filtro de aire tapado mata el turbo: respetá los intervalos y no apagues el motor caliente de golpe.",
+          h_pt: "Turbo e admissão",
+          p_pt: "Filtro de ar entupido mata o turbo: respeite os intervalos e não desligue o motor quente de uma vez.",
         },
       ],
     },
   ];
 }
+
+// Rótulo/faixa das séries em pt: só vocabulário fechado (números e siglas ficam iguais). Mantém o
+// dado estrutural neutro e traduz na borda, sem duplicar rotulo/faixa por idioma em cada config.
+const PT_LABEL: Array<[RegExp, string]> = [
+  [/tractores medianos/g, "tratores médios"],
+  [/medianos-grandes/g, "médios-grandes"],
+  [/máxima potencia/g, "máxima potência"],
+  [/alta potencia/g, "alta potência"],
+  [/gran escala/g, "grande escala"],
+  [/los más usados/g, "os mais usados"],
+  [/clásicos/g, "clássicos"],
+  [/antiguos/g, "antigos"],
+  [/actuales/g, "atuais"],
+  [/utilitarios/g, "utilitários"],
+  [/\bSerie\b/g, "Série"],
+];
+export const rotuloSerieI = (serie: SerieM, idioma: Idioma) =>
+  idioma === "pt"
+    ? PT_LABEL.reduce((s, [re, pt]) => s.replace(re, pt), serie.rotulo)
+    : serie.rotulo;
+export const faixaSerieI = (serie: SerieM, idioma: Idioma) =>
+  idioma === "pt" ? PT_LABEL.reduce((s, [re, pt]) => s.replace(re, pt), serie.faixa) : serie.faixa;
 
 // ---------------------------------------------------------------- Lookups e cálculos
 export const acharSerie = (c: MarcaConfig, slug: string) => c.series.find((s) => s.slug === slug);
@@ -287,87 +378,146 @@ export const resumoMarcaFn = createServerFn({ method: "GET" })
   });
 
 // ---------------------------------------------------------------- Montagem do <head> por faceta
-export function headMarca(c: MarcaConfig, facet: FacetMarca, resumo: ResumoMarcaPublico) {
+// Peça = "Repuestos" (es) / "Peças" (pt). Região = Uruguai (es) / Rio Grande do Sul (pt).
+const PECA_CAP = (idioma: Idioma) => (idioma === "pt" ? "Peças" : "Repuestos");
+const REGIAO = (idioma: Idioma) => (idioma === "pt" ? "Rio Grande do Sul" : "Uruguay");
+
+// Caminho interno (sempre em espanhol) + idioma → descritor de <head> para a rota.
+// Devolve o objeto que o TanStack espera (links canônico/hreflang, meta e scripts JSON-LD).
+function montarHead(opts: {
+  path: string; // caminho interno, ex.: "/repuestos-john-deere/serie/serie-6000"
+  title: string;
+  description: string;
+  idioma: Idioma;
+  jsonld?: unknown[];
+}) {
+  const url = `${SITE_URL}${comPrefixo(opts.path, opts.idioma)}`;
+  return {
+    links: linksIdioma(opts.path, opts.idioma),
+    meta: [
+      { title: opts.title },
+      { name: "description", content: opts.description },
+      { property: "og:url", content: url },
+      { property: "og:title", content: opts.title },
+      { property: "og:description", content: opts.description },
+      { property: "og:type", content: "website" },
+      { property: "og:locale", content: OG_LOCALE[opts.idioma] },
+      { property: "og:locale:alternate", content: OG_LOCALE[opts.idioma === "pt" ? "es" : "pt"] },
+    ],
+    scripts: (opts.jsonld ?? []).map((ld) => ({
+      type: "application/ld+json",
+      children: JSON.stringify(ld),
+    })),
+  };
+}
+
+export function headMarca(
+  c: MarcaConfig,
+  facet: FacetMarca,
+  resumo: ResumoMarcaPublico,
+  idioma: Idioma = "es",
+) {
   const base = `/repuestos-${c.slug}`;
   const sufixo = " | AGRO PARTS";
+  const pt = idioma === "pt";
+  const region = REGIAO(idioma);
   if (facet.kind === "mant") {
-    return {
+    const titulo = pt ? facet.art.titulo_pt : facet.art.titulo_es;
+    const resumen = pt ? facet.art.resumen_pt : facet.art.resumen_es;
+    return montarHead({
       path: `${base}/mantenimiento/${facet.art.slug}`,
-      title: `${facet.art.titulo_es}${sufixo}`,
-      description: facet.art.resumen_es,
+      title: `${titulo}${sufixo}`,
+      description: resumen,
+      idioma,
       jsonld: [
         {
           "@context": "https://schema.org",
           "@type": "Article",
-          headline: facet.art.titulo_es,
-          description: facet.art.resumen_es,
-          inLanguage: "es",
+          headline: titulo,
+          description: resumen,
+          inLanguage: pt ? "pt-BR" : "es-UY",
           author: { "@type": "Organization", name: "AGRO PARTS" },
           publisher: { "@type": "Organization", name: "AGRO PARTS" },
         },
       ],
-    };
+    });
   }
   const total =
     facet.kind === "sistema" ? contarSistemaM(facet.sistema, resumo.porCategoria) : resumo.total;
   if (facet.kind === "serie") {
-    return {
+    const rotulo = rotuloSerieI(facet.serie, idioma);
+    return montarHead({
       path: `${base}/serie/${facet.serie.slug}`,
-      title: `Repuestos ${c.marca} ${facet.serie.rotulo} en Uruguay${sufixo}`,
-      description: facet.serie.resumen_es,
+      title: `${PECA_CAP(idioma)} ${c.marca} ${rotulo} ${pt ? "no" : "en"} ${region}${sufixo}`,
+      description: pt ? facet.serie.resumen_pt : facet.serie.resumen_es,
+      idioma,
       jsonld: [
         ldStoreMarca({
-          url: `${base}/serie/${facet.serie.slug}`,
-          nome: `Repuestos ${c.marca} ${facet.serie.rotulo}`,
+          url: `${SITE_URL}${comPrefixo(`${base}/serie/${facet.serie.slug}`, idioma)}`,
+          nome: `${PECA_CAP(idioma)} ${c.marca} ${rotulo}`,
           marca: c.marca,
           total,
+          idioma,
         }),
       ],
-    };
+    });
   }
   if (facet.kind === "modelo") {
     const m = facet.modelo;
-    return {
+    return montarHead({
       path: `${base}/modelo/${m.slug}`,
-      title: `Repuestos ${c.marca} ${m.modelo} en Uruguay${sufixo}`,
-      description: `Repuestos para el tractor ${c.marca} ${m.modelo}${m.hp ? ` (${m.hp})` : ""}: motor, transmisión, tracción, hidráulica, frenos, embrague y filtros con código original. Cotizá por WhatsApp. Envíos a todo Uruguay.`,
+      title: `${PECA_CAP(idioma)} ${c.marca} ${m.modelo} ${pt ? "no" : "en"} ${region}${sufixo}`,
+      description: pt
+        ? `Peças para o trator ${c.marca} ${m.modelo}${m.hp ? ` (${m.hp})` : ""}: motor, transmissão, tração, hidráulica, freios, embreagem e filtros com código original. Orçamento pelo WhatsApp. Enviamos para todo o RS.`
+        : `Repuestos para el tractor ${c.marca} ${m.modelo}${m.hp ? ` (${m.hp})` : ""}: motor, transmisión, tracción, hidráulica, frenos, embrague y filtros con código original. Cotizá por WhatsApp. Envíos a todo Uruguay.`,
+      idioma,
       jsonld: [
         ldStoreMarca({
-          url: `${base}/modelo/${m.slug}`,
-          nome: `Repuestos ${c.marca} ${m.modelo}`,
+          url: `${SITE_URL}${comPrefixo(`${base}/modelo/${m.slug}`, idioma)}`,
+          nome: `${PECA_CAP(idioma)} ${c.marca} ${m.modelo}`,
           marca: c.marca,
           total,
+          idioma,
         }),
       ],
-    };
+    });
   }
   if (facet.kind === "sistema") {
-    return {
+    const nome = pt ? facet.sistema.pt : facet.sistema.es;
+    return montarHead({
       path: `${base}/componente/${facet.sistema.slug}`,
-      title: `${facet.sistema.es} ${c.marca} en Uruguay${sufixo}`,
-      description: facet.sistema.resumen_es,
+      title: `${nome} ${c.marca} ${pt ? "no" : "en"} ${region}${sufixo}`,
+      description: pt ? facet.sistema.resumen_pt : facet.sistema.resumen_es,
+      idioma,
       jsonld: [
         ldStoreMarca({
-          url: `${base}/componente/${facet.sistema.slug}`,
-          nome: `${facet.sistema.es} ${c.marca}`,
+          url: `${SITE_URL}${comPrefixo(`${base}/componente/${facet.sistema.slug}`, idioma)}`,
+          nome: `${nome} ${c.marca}`,
           marca: c.marca,
           total,
+          idioma,
         }),
       ],
-    };
+    });
   }
   // hub
-  return {
+  return montarHead({
     path: base,
-    title: `Repuestos ${c.marca} en Uruguay — toda la línea${sufixo}`,
-    description: `Más de ${nf(resumo.total)} repuestos ${c.marca} con código original: motor, transmisión, tracción, hidráulica, frenos y filtros. ${c.tagline_es} Envíos a todo Uruguay y cotización por WhatsApp.`,
+    title: pt
+      ? `Peças ${c.marca} no Rio Grande do Sul — toda a linha${sufixo}`
+      : `Repuestos ${c.marca} en Uruguay — toda la línea${sufixo}`,
+    description: pt
+      ? `Mais de ${nf(resumo.total, "pt")} peças ${c.marca} com código original: motor, transmissão, tração, hidráulica, freios e filtros. ${c.tagline_pt} Enviamos para todo o RS e orçamento pelo WhatsApp.`
+      : `Más de ${nf(resumo.total)} repuestos ${c.marca} con código original: motor, transmisión, tracción, hidráulica, frenos y filtros. ${c.tagline_es} Envíos a todo Uruguay y cotización por WhatsApp.`,
+    idioma,
     jsonld: [
       ldStoreMarca({
-        url: base,
-        nome: `Repuestos ${c.marca}`,
+        url: `${SITE_URL}${comPrefixo(base, idioma)}`,
+        nome: `${PECA_CAP(idioma)} ${c.marca}`,
         marca: c.marca,
         total: resumo.total,
+        idioma,
       }),
     ],
-  };
+  });
 }

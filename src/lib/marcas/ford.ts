@@ -12,8 +12,11 @@ export const FORD: MarcaConfig = {
   slug: "ford",
   cor: "#003478",
   tagline_es: "Los clásicos Ford 4600, 5600, 6600, 6610 y 7610 que siguen en el campo.",
+  tagline_pt: "Os clássicos Ford 4600, 5600, 6600, 6610 e 7610 que seguem no campo.",
   texto_seo_es:
     "En AGRO PARTS trabajamos repuestos para los clásicos tractores Ford que siguen trabajando en Uruguay: las series x600 (3600, 4600, 5600, 6600, 7600), x610 (5610, 6610, 7610, 7630) y la línea 1000. Piezas de motor, bomba hidráulica, embrague, frenos, dirección y transmisión — cada repuesto con su código original para que cotices rápido y sin errores. Micro-exportación desde Chuy con 0% de arancel Mercosur y entrega a todo Uruguay.",
+  texto_seo_pt:
+    "Na AGRO PARTS trabalhamos com peças para os clássicos tratores Ford que seguem trabalhando no Rio Grande do Sul: as séries x600 (3600, 4600, 5600, 6600, 7600), x610 (5610, 6610, 7610, 7630) e a linha 1000. Peças de motor, bomba hidráulica, embreagem, freios, direção e transmissão — cada peça com o código original para você orçar rápido e sem erro. Atendemos produtores de todo o RS, com nota fiscal e envio por transportadora.",
   series: [
     {
       slug: "serie-x600",
@@ -21,6 +24,8 @@ export const FORD: MarcaConfig = {
       faixa: "40–100 hp",
       resumen_es:
         "Los clásicos Ford 2600, 3600, 4600, 5600, 6600 y 7600. Repuestos de motor, embrague, hidráulica, frenos y transmisión con código original.",
+      resumen_pt:
+        "Os clássicos Ford 2600, 3600, 4600, 5600, 6600 e 7600. Peças de motor, embreagem, hidráulica, freios e transmissão com código original.",
     },
     {
       slug: "serie-x610",
@@ -28,6 +33,8 @@ export const FORD: MarcaConfig = {
       faixa: "60–105 hp",
       resumen_es:
         "Ford 5610, 6610, 7610 y 7630: evolución de los x600. Repuestos de motor, bomba hidráulica, embrague, frenos y transmisión.",
+      resumen_pt:
+        "Ford 5610, 6610, 7610 e 7630: evolução dos x600. Peças de motor, bomba hidráulica, embreagem, freios e transmissão.",
     },
     {
       slug: "serie-1000",
@@ -35,6 +42,8 @@ export const FORD: MarcaConfig = {
       faixa: "clásicos",
       resumen_es:
         "Ford 2000, 3000, 4000 y 5000: tractores antiguos que siguen trabajando. Repuestos de motor, embrague, hidráulica y transmisión.",
+      resumen_pt:
+        "Ford 2000, 3000, 4000 e 5000: tratores antigos que seguem trabalhando. Peças de motor, embreagem, hidráulica e transmissão.",
     },
   ],
   modelos: [

@@ -35,10 +35,15 @@ export const CATEGORIAS_PT: Record<string, string> = {
   "bombas-inyectoras": "bombas-injetoras",
 };
 
+// Facetas dos hubs de marca (/repuestos-<marca>/<faceta>). "serie", "modelo" e "componente" são
+// iguais nos dois idiomas; só "mantenimiento" vira "manutencao".
+const FACETAS_PT: Record<string, string> = { mantenimiento: "manutencao" };
+
 const inverter = (m: Record<string, string>) =>
   Object.fromEntries(Object.entries(m).map(([es, pt]) => [pt, es]));
 const TOPO_ES = inverter(TOPO);
 const CATEGORIAS_ES = inverter(CATEGORIAS_PT);
+const FACETAS_ES = inverter(FACETAS_PT);
 
 function traduzir(endereco: string, topo: Record<string, string>, cats: Record<string, string>) {
   // "?..." e "#..." (links escritos à mão, ex.: "/ayuda#privacidad") ficam de fora da tradução
@@ -48,6 +53,18 @@ function traduzir(endereco: string, topo: Record<string, string>, cats: Record<s
   const partes = caminho.split("/");
   // partes[0] é "" (o caminho começa com "/")
   const primeiro = partes[1] ?? "";
+  // Hubs de marca: "/repuestos-<marca>/..." <-> "/pecas-<marca>/...". A direção é dada pelo prefixo
+  // (caminho interno sempre em espanhol), então independe dos mapas recebidos.
+  const ehHubEs = primeiro.startsWith("repuestos-") && primeiro !== "repuestos-agricolas";
+  const ehHubPt = primeiro.startsWith("pecas-") && primeiro !== "pecas-agricolas";
+  if (ehHubEs || ehHubPt) {
+    const facetas = ehHubEs ? FACETAS_PT : FACETAS_ES;
+    partes[1] = ehHubEs
+      ? "pecas-" + primeiro.slice("repuestos-".length)
+      : "repuestos-" + primeiro.slice("pecas-".length);
+    if (partes[2] && facetas[partes[2]]) partes[2] = facetas[partes[2]];
+    return partes.join("/") + resto;
+  }
   if (topo[primeiro]) partes[1] = topo[primeiro];
   // Só dentro de /repuestos (/pecas): /x/<categoria> e /x/<marca>/<categoria>
   if (primeiro === "repuestos" || primeiro === "pecas")

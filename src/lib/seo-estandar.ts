@@ -36,6 +36,24 @@ export const PIEZAS_TRACTOR = [
   "alternador",
 ];
 
+// Cidades-polo agrícolas do Rio Grande do Sul (slugs em locais-seo.ts) para links internos no /pt.
+export const CIDADES_POLO_RS = [
+  "pelotas",
+  "rio-grande",
+  "bage",
+  "santa-maria",
+  "passo-fundo",
+  "cruz-alta",
+  "carazinho",
+  "ijui",
+  "santa-rosa",
+  "cachoeira-do-sul",
+  "santo-angelo",
+  "uruguaiana",
+  "alegrete",
+  "caxias-do-sul",
+];
+
 // Cidades-polo agrícolas do Uruguai (slugs em locais-seo.ts) para links internos.
 export const CIUDADES_POLO = [
   "montevideo",
@@ -101,29 +119,34 @@ export function cabecalhoSEO(opts: {
   };
 }
 
-// JSON-LD de loja/oferta padrão para páginas comerciais de marca.
+// JSON-LD de loja/oferta padrão para páginas comerciais de marca. Bilíngue: es = Uruguai,
+// pt = Rio Grande do Sul / Brasil.
 export function ldStoreMarca(opts: {
   url: string;
   nome: string;
   marca: string;
   total?: number;
   categoriaProduto?: string;
+  idioma?: "es" | "pt";
 }) {
+  const pt = opts.idioma === "pt";
   return {
     "@context": "https://schema.org",
     "@type": "Store",
     name: `AGRO PARTS — ${opts.nome}`,
-    description: `${opts.nome} en Uruguay, con código original. Envíos a todo el país.`,
+    description: pt
+      ? `${opts.nome} com código original. Enviamos para todo o Rio Grande do Sul e o Brasil.`
+      : `${opts.nome} en Uruguay, con código original. Envíos a todo el país.`,
     url: opts.url,
     brand: { "@type": "Brand", name: opts.marca },
-    areaServed: "Uruguay",
+    areaServed: pt ? "BR" : "Uruguay",
     ...(opts.total && opts.total > 0
       ? {
           makesOffer: {
             "@type": "Offer",
             itemOffered: {
               "@type": "Product",
-              category: opts.categoriaProduto ?? "Repuestos agrícolas",
+              category: opts.categoriaProduto ?? (pt ? "Peças agrícolas" : "Repuestos agrícolas"),
               name: opts.nome,
             },
           },

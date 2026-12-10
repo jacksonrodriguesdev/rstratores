@@ -1,106 +1,152 @@
-// Config John Deere para o engine de SEO por marca (src/lib/marca-seo.ts). Mantém os artigos de
-// manutenção específicos (motor PowerTech, transmissão PowrQuad), com intervalos das tabelas
-// oficiais JD América do Sul. Modelos = lista curada (o catálogo não tem aplicação por modelo).
+// Config John Deere para o engine de SEO por marca (src/lib/marca-seo.ts). Bilíngue (es Uruguai /
+// pt Rio Grande do Sul). Mantém os artigos de manutenção específicos (motor PowerTech, transmissão
+// PowrQuad), com intervalos das tabelas oficiais JD América do Sul. Modelos = lista curada (o
+// catálogo não tem aplicação por modelo).
 import { M, SISTEMAS_PADRAO, piezasPadrao, type MarcaConfig, type MantM } from "../marca-seo";
 
 const MANTENIMIENTO: MantM[] = [
   {
     slug: "filtros-y-aceites",
     titulo_es: "Filtros y aceites John Deere: cada cuántas horas cambiarlos",
+    titulo_pt: "Filtros e óleos John Deere: de quantas em quantas horas trocar",
     resumen_es:
       "Guía de intervalos de cambio de filtros y aceites para tractores John Deere, según las tablas de servicio de las líneas 5E, 6J y 6M para América del Sur.",
+    resumen_pt:
+      "Guia de intervalos de troca de filtros e óleos para tratores John Deere, conforme as tabelas de serviço das linhas 5E, 6J e 6M para a América do Sul.",
     secciones: [
       {
         h_es: "Filtro de aceite de motor",
         p_es: "Primera vez a las 100 horas. Luego cada 250 horas si no usás aceite John Deere Plus-50™ II, o cada 500 horas si lo usás (líneas 6M y similares).",
+        h_pt: "Filtro de óleo do motor",
+        p_pt: "Primeira vez com 100 horas. Depois a cada 250 horas sem o óleo John Deere Plus-50™ II, ou a cada 500 horas usando ele (linhas 6M e similares).",
       },
       {
         h_es: "Filtros de combustible",
         p_es: "Cambio cada 250 y 500 horas. En zonas con combustible sucio, revisá el separador de agua más seguido.",
+        h_pt: "Filtros de combustível",
+        p_pt: "Troca a cada 250 e 500 horas. Com combustível sujo, drene o separador de água com mais frequência.",
       },
       {
         h_es: "Filtro de aceite hidráulico / transmisión",
         p_es: "Primera vez a las 100 horas y después cada 750 y 1500 horas (líneas 5E y 6J).",
+        h_pt: "Filtro de óleo hidráulico / transmissão",
+        p_pt: "Primeira vez com 100 horas e depois a cada 750 e 1500 horas (linhas 5E e 6J).",
       },
       {
         h_es: "Filtro de aire de cabina",
         p_es: "Cada año o a las 1500 horas, lo que ocurra primero. El filtro de aire del motor se limpia a las 250/500 horas.",
+        h_pt: "Filtro de ar da cabine",
+        p_pt: "A cada ano ou 1500 horas, o que vier primeiro. O filtro de ar do motor se limpa a cada 250/500 horas.",
       },
     ],
   },
   {
     slug: "mantenimiento-preventivo-por-horas",
     titulo_es: "Mantenimiento preventivo por horas: guía por horímetro",
+    titulo_pt: "Manutenção preventiva por horas: guia pelo horímetro",
     resumen_es:
       "El mantenimiento del tractor se rige por el horímetro, no por el calendario. Checklist de qué revisar en cada franja de horas.",
+    resumen_pt:
+      "A manutenção do trator segue o horímetro, não o calendário. Checklist do que revisar em cada faixa de horas.",
     secciones: [
       {
         h_es: "Cada día (10 horas)",
         p_es: "Nivel de aceite de motor y refrigerante, nivel de aceite hidráulico, presión de neumáticos, limpieza de la rejilla del radiador y vaciado del separador de agua del combustible.",
+        h_pt: "Todo dia (10 horas)",
+        p_pt: "Nível de óleo do motor e líquido de arrefecimento, nível do óleo hidráulico, calibragem dos pneus, limpeza da grade do radiador e dreno do separador de água do combustível.",
       },
       {
         h_es: "Cada 250 horas",
         p_es: "Cambio de aceite y filtro de motor, revisión de correas, engrase de puntos, filtros de combustible y nivel de electrolito de la batería.",
+        h_pt: "A cada 250 horas",
+        p_pt: "Troca de óleo e filtro do motor, revisão das correias, lubrificação dos pontos, filtros de combustível e nível do eletrólito da bateria.",
       },
       {
         h_es: "Cada 500 horas",
         p_es: "Filtros de combustible, revisión de frenos y embrague, holguras y estado de mangueras hidráulicas.",
+        h_pt: "A cada 500 horas",
+        p_pt: "Filtros de combustível, revisão de freios e embreagem, folgas e estado das mangueiras hidráulicas.",
       },
       {
         h_es: "Cada 1000–1500 horas",
         p_es: "Cambio de aceite hidráulico/transmisión y su filtro, refrigerante, filtro de aire de cabina y ajuste de válvulas del motor.",
+        h_pt: "A cada 1000–1500 horas",
+        p_pt: "Troca de óleo hidráulico/transmissão e seu filtro, líquido de arrefecimento, filtro de ar da cabine e regulagem das válvulas do motor.",
       },
     ],
   },
   {
     slug: "motor-powertech",
     titulo_es: "Cuidados del motor PowerTech John Deere",
+    titulo_pt: "Cuidados do motor PowerTech John Deere",
     resumen_es:
       "Buenas prácticas para alargar la vida del motor PowerTech de 4 y 6 cilindros: aceite, refrigerante, turbo y combustible.",
+    resumen_pt:
+      "Boas práticas para aumentar a vida útil do motor PowerTech de 4 e 6 cilindros: óleo, arrefecimento, turbo e combustível.",
     secciones: [
       {
         h_es: "Aceite correcto",
         p_es: "Usá aceite John Deere Plus-50™ II o equivalente de la viscosidad indicada: permite estirar el intervalo de cambio y protege mejor el motor.",
+        h_pt: "Óleo correto",
+        p_pt: "Use o óleo John Deere Plus-50™ II ou equivalente na viscosidade indicada: estende o intervalo de troca e protege melhor o motor.",
       },
       {
         h_es: "Refrigeración",
         p_es: "Mantené la rejilla y el radiador limpios, el refrigerante en concentración correcta y revisá el ventilador y las mangueras.",
+        h_pt: "Arrefecimento",
+        p_pt: "Mantenha a grade e o radiador limpos, o líquido de arrefecimento na concentração correta e verifique a ventoinha e as mangueiras.",
       },
       {
         h_es: "Turbo y admisión",
         p_es: "El filtro de aire tapado mata el turbo: respetá los intervalos y nunca dejes el motor a full carga en frío ni lo apagues caliente de golpe.",
+        h_pt: "Turbo e admissão",
+        p_pt: "Filtro de ar entupido mata o turbo: respeite os intervalos e nunca exija carga total com o motor frio nem o desligue quente de uma vez.",
       },
     ],
   },
   {
     slug: "transmision-powrquad",
     titulo_es: "Transmisión PowrQuad y embrague: mantenimiento",
+    titulo_pt: "Transmissão PowrQuad e embreagem: manutenção",
     resumen_es:
       "Cómo cuidar la transmisión PowrQuad / AutoQuad y el embrague de tu John Deere y detectar el desgaste a tiempo.",
+    resumen_pt:
+      "Como cuidar da transmissão PowrQuad / AutoQuad e da embreagem do seu John Deere e detectar o desgaste a tempo.",
     secciones: [
       {
         h_es: "Aceite y filtro",
         p_es: "El aceite de transmisión/hidráulico es el mismo sistema: respetá el cambio a las 750/1500 horas y usá el aceite Hy-Gard indicado.",
+        h_pt: "Óleo e filtro",
+        p_pt: "O óleo de transmissão/hidráulico é o mesmo sistema: respeite a troca a cada 750/1500 horas e use o óleo Hy-Gard indicado.",
       },
       {
         h_es: "Señales de desgaste del embrague",
         p_es: "Patinaje en carga, olor a quemado o pedal duro: conviene revisar disco, plato y rodamiento antes de que dañe el volante.",
+        h_pt: "Sinais de desgaste da embreagem",
+        p_pt: "Patinagem em carga, cheiro de queimado ou pedal duro: revise disco, platô e rolamento antes que danifique o volante.",
       },
     ],
   },
   {
     slug: "sistema-hidraulico",
     titulo_es: "Sistema hidráulico y dirección: revisión",
+    titulo_pt: "Sistema hidráulico e direção: revisão",
     resumen_es:
       "El sistema hidráulico mueve el levante, la dirección y los implementos. Qué revisar para evitar fallas caras.",
+    resumen_pt:
+      "O sistema hidráulico move o levante, a direção e os implementos. O que revisar para evitar falhas caras.",
     secciones: [
       {
         h_es: "Aceite y filtro",
         p_es: "Controlá el nivel en frío y cambiá aceite y filtro en el intervalo (primera vez 100 h, luego 750/1500 h). El aceite sucio arruina la bomba.",
+        h_pt: "Óleo e filtro",
+        p_pt: "Confira o nível a frio e troque óleo e filtro no intervalo (primeira vez 100 h, depois 750/1500 h). Óleo sujo acaba com a bomba.",
       },
       {
         h_es: "Fugas y mangueras",
         p_es: "Revisá mangueras, acoples rápidos y cilindros: una fuga baja la fuerza de levante y contamina el sistema.",
+        h_pt: "Vazamentos e mangueiras",
+        p_pt: "Revise mangueiras, engates rápidos e cilindros: um vazamento reduz a força de levante e contamina o sistema.",
       },
     ],
   },
@@ -112,8 +158,12 @@ export const JOHN_DEERE: MarcaConfig = {
   cor: "#2d6a1e",
   tagline_es:
     "Toda la línea: series 4000, 5E, 6000/6J, 6M, 7000/7J, 8R y 9R, motor PowerTech y transmisión PowrQuad.",
+  tagline_pt:
+    "Toda a linha: séries 4000, 5E, 6000/6J, 6M, 7000/7J, 8R e 9R, motor PowerTech e transmissão PowrQuad.",
   texto_seo_es:
     "En AGRO PARTS trabajamos repuestos John Deere para tractores y cosechadoras de toda la línea: series clásicas 4000, 5000 y 6000, la línea 6J y 6M de Montenegro, las series 7000/7J, y los tractores grandes 8R y 9R. Motor PowerTech, transmisión PowrQuad y AutoQuad, eje de tracción (MFWD), sistema hidráulico, dirección, frenos, embrague, filtros, rodamientos, sellos y piezas de cosechadora — cada repuesto con su código original para que cotices rápido y sin errores. Micro-exportación desde Chuy con 0% de arancel Mercosur y entrega a todo Uruguay.",
+  texto_seo_pt:
+    "Na AGRO PARTS trabalhamos com peças John Deere para tratores e colheitadeiras de toda a linha: séries clássicas 4000, 5000 e 6000, a linha 6J e 6M de Montenegro, as séries 7000/7J e os tratores grandes 8R e 9R. Motor PowerTech, transmissão PowrQuad e AutoQuad, eixo dianteiro de tração (TDA), sistema hidráulico, direção, freios, embreagem, filtros, rolamentos, retentores e peças de colheitadeira — cada peça com o código original para você orçar rápido e sem erro. Atendemos produtores de todo o Rio Grande do Sul, com nota fiscal e envio por transportadora.",
   series: [
     {
       slug: "serie-4000",
@@ -121,6 +171,8 @@ export const JOHN_DEERE: MarcaConfig = {
       faixa: "80–150 hp · décadas de 1970–80",
       resumen_es:
         "Los clásicos John Deere 4030, 4230, 4430 y 4630 que siguen trabajando en el campo uruguayo. Repuestos de motor, transmisión, hidráulica, embrague y frenos con código original.",
+      resumen_pt:
+        "Os clássicos John Deere 4030, 4230, 4430 e 4630 que seguem trabalhando no campo gaúcho. Peças de motor, transmissão, hidráulica, embreagem e freios com código original.",
     },
     {
       slug: "serie-5000",
@@ -128,6 +180,8 @@ export const JOHN_DEERE: MarcaConfig = {
       faixa: "tractores medianos · SLC-John Deere",
       resumen_es:
         "Tractores John Deere 5600, 5700, 5705 y 5725 fabricados por SLC-John Deere. Piezas de motor, transmisión, hidráulica, dirección y filtros.",
+      resumen_pt:
+        "Tratores John Deere 5600, 5700, 5705 e 5725 fabricados pela SLC-John Deere. Peças de motor, transmissão, hidráulica, direção e filtros.",
     },
     {
       slug: "serie-5e",
@@ -135,6 +189,8 @@ export const JOHN_DEERE: MarcaConfig = {
       faixa: "60–90 hp · 5060E a 5090E",
       resumen_es:
         "La línea compacta 5E (5060E, 5070E, 5078E, 5080E, 5090E y 5080EN), ideal para ganadería, lechería y tareas de finca. Repuestos de motor PowerTech, transmisión, hidráulica y filtros.",
+      resumen_pt:
+        "A linha compacta 5E (5060E, 5070E, 5078E, 5080E, 5090E e 5080EN), ideal para pecuária, leite e trabalhos na propriedade. Peças de motor PowerTech, transmissão, hidráulica e filtros.",
     },
     {
       slug: "serie-6000",
@@ -142,6 +198,8 @@ export const JOHN_DEERE: MarcaConfig = {
       faixa: "90–210 hp · los más usados",
       resumen_es:
         "La serie más popular: clásicos 6300, 6400, 6600, 6605, 6615 y la línea 6J de Montenegro (6100J a 6210J). Repuestos de motor, transmisión PowrQuad, hidráulica, embrague y electrónica.",
+      resumen_pt:
+        "A série mais popular: clássicos 6300, 6400, 6600, 6605, 6615 e a linha 6J de Montenegro (6100J a 6210J). Peças de motor, transmissão PowrQuad, hidráulica, embreagem e eletrônica.",
     },
     {
       slug: "serie-6m",
@@ -149,6 +207,8 @@ export const JOHN_DEERE: MarcaConfig = {
       faixa: "135–210 hp · 6135M a 6210M",
       resumen_es:
         "Serie 6M (6135M, 6155M, 6170M, 6190M, 6210M) con motor PowerTech PSS y transmisión PowrQuad/AutoQuad. Repuestos de motor, transmisión, hidráulica, frenos y eléctrica.",
+      resumen_pt:
+        "Série 6M (6135M, 6155M, 6170M, 6190M, 6210M) com motor PowerTech PSS e transmissão PowrQuad/AutoQuad. Peças de motor, transmissão, hidráulica, freios e elétrica.",
     },
     {
       slug: "serie-7000",
@@ -156,6 +216,8 @@ export const JOHN_DEERE: MarcaConfig = {
       faixa: "150–240 hp · medianos-grandes",
       resumen_es:
         "Clásicos 7500, 7505, 7515, 7715 y 7815, más la línea 7J (7200J, 7215J, 7230J). Repuestos de motor PowerTech de 6 cilindros, transmisión, hidráulica y tracción.",
+      resumen_pt:
+        "Clássicos 7500, 7505, 7515, 7715 e 7815, mais a linha 7J (7200J, 7215J, 7230J). Peças de motor PowerTech de 6 cilindros, transmissão, hidráulica e tração.",
     },
     {
       slug: "serie-8r",
@@ -163,6 +225,8 @@ export const JOHN_DEERE: MarcaConfig = {
       faixa: "230–410 hp · alta potencia",
       resumen_es:
         "Tractores grandes 8R, 8RT (orugas) y 8RX, más los clásicos 8295R, 8320R y 8335R. Repuestos de motor PowerTech de 9.0 L, transmisión, hidráulica y rodado.",
+      resumen_pt:
+        "Tratores grandes 8R, 8RT (esteiras) e 8RX, mais os clássicos 8295R, 8320R e 8335R. Peças de motor PowerTech de 9.0 L, transmissão, hidráulica e rodado.",
     },
     {
       slug: "serie-9r",
@@ -170,6 +234,8 @@ export const JOHN_DEERE: MarcaConfig = {
       faixa: "370–620 hp · gran escala",
       resumen_es:
         "Los tractores más potentes: 9R, 9RT y 9RX (incluido el 9420R) para siembra y labranza a gran escala. Repuestos de motor PowerTech de 13.5 L, transmisión, hidráulica y tren de rodaje.",
+      resumen_pt:
+        "Os tratores mais potentes: 9R, 9RT e 9RX (incluindo o 9420R) para plantio e preparo em grande escala. Peças de motor PowerTech de 13.5 L, transmissão, hidráulica e material rodante.",
     },
   ],
   modelos: [

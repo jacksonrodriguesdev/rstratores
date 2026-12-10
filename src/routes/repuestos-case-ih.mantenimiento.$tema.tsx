@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { CASE_IH as cfg } from "@/lib/marcas/case-ih";
 import { resumoMarcaFn, acharMant, headMarca } from "@/lib/marca-seo";
-import { cabecalhoSEO } from "@/lib/seo-estandar";
+import type { Idioma } from "@/lib/idioma";
 import { PaginaMarcaSEO } from "@/components/PaginaMarcaSEO";
 
 export const Route = createFileRoute("/repuestos-case-ih/mantenimiento/$tema")({
@@ -10,10 +10,11 @@ export const Route = createFileRoute("/repuestos-case-ih/mantenimiento/$tema")({
     if (!art) throw notFound();
     return { resumo: await resumoMarcaFn({ data: { marca: cfg.marca } }), art };
   },
-  head: ({ loaderData }) =>
-    loaderData
-      ? cabecalhoSEO(headMarca(cfg, { kind: "mant", art: loaderData.art }, loaderData.resumo))
-      : {},
+  head: ({ match, loaderData }) => {
+    if (!loaderData) return {};
+    const idioma: Idioma = match.context?.idioma ?? "es";
+    return headMarca(cfg, { kind: "mant", art: loaderData.art }, loaderData.resumo, idioma);
+  },
   component: Pagina,
 });
 

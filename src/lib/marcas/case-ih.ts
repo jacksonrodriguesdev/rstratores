@@ -13,8 +13,12 @@ export const CASE_IH: MarcaConfig = {
   cor: "#c8102e",
   tagline_es:
     "Líneas Farmall, Maxxum, Puma y Magnum, más los clásicos MXM y cosechadoras Axial-Flow.",
+  tagline_pt:
+    "Linhas Farmall, Maxxum, Puma e Magnum, mais os clássicos MXM e colheitadeiras Axial-Flow.",
   texto_seo_es:
     "En AGRO PARTS trabajamos repuestos Case IH para tractores y cosechadoras: la línea Farmall (y Farmall JX), las series Maxxum, Puma y Magnum, y los clásicos MXM. Piezas de motor, transmisión, hidráulica, dirección, frenos, embrague, filtros, rodamientos y sellos — cada repuesto con su código original para que cotices rápido y sin errores. Micro-exportación desde Chuy con 0% de arancel Mercosur y entrega a todo Uruguay.",
+  texto_seo_pt:
+    "Na AGRO PARTS trabalhamos com peças Case IH para tratores e colheitadeiras: a linha Farmall (e Farmall JX), as séries Maxxum, Puma e Magnum, e os clássicos MXM. Peças de motor, transmissão, hidráulica, direção, freios, embreagem, filtros, rolamentos e retentores — cada peça com o código original para você orçar rápido e sem erro. Atendemos produtores de todo o Rio Grande do Sul, com nota fiscal e envio por transportadora.",
   series: [
     {
       slug: "farmall",
@@ -22,6 +26,8 @@ export const CASE_IH: MarcaConfig = {
       faixa: "60–140 hp · utilitarios",
       resumen_es:
         "Línea Farmall (60, 80, 95, 100, 110C, Max 140, JX, JXM): utilitarios muy usados. Repuestos de motor, transmisión, hidráulica, embrague y filtros.",
+      resumen_pt:
+        "Linha Farmall (60, 80, 95, 100, 110C, Max 140, JX, JXM): utilitários muito usados. Peças de motor, transmissão, hidráulica, embreagem e filtros.",
     },
     {
       slug: "maxxum",
@@ -29,6 +35,8 @@ export const CASE_IH: MarcaConfig = {
       faixa: "110–180 hp",
       resumen_es:
         "Serie Maxxum (110, 125, 135, 150, 165, 180): tractores medianos. Repuestos de motor, transmisión, hidráulica y tracción.",
+      resumen_pt:
+        "Série Maxxum (110, 125, 135, 150, 165, 180): tratores médios. Peças de motor, transmissão, hidráulica e tração.",
     },
     {
       slug: "puma",
@@ -36,6 +44,8 @@ export const CASE_IH: MarcaConfig = {
       faixa: "140–260 hp",
       resumen_es:
         "Serie Puma (140, 155, 170, 185, 215, 230): alta potencia para grano. Repuestos de motor, transmisión, hidráulica y rodado.",
+      resumen_pt:
+        "Série Puma (140, 155, 170, 185, 215, 230): alta potência para grãos. Peças de motor, transmissão, hidráulica e rodado.",
     },
     {
       slug: "magnum",
@@ -43,6 +53,8 @@ export const CASE_IH: MarcaConfig = {
       faixa: "235–405 hp · grandes",
       resumen_es:
         "Serie Magnum (235, 260, 280, 315, 340, 380): los más potentes. Repuestos de motor, transmisión, hidráulica y tren de rodaje.",
+      resumen_pt:
+        "Série Magnum (235, 260, 280, 315, 340, 380): os mais potentes. Peças de motor, transmissão, hidráulica e material rodante.",
     },
     {
       slug: "mxm",
@@ -50,6 +62,8 @@ export const CASE_IH: MarcaConfig = {
       faixa: "clásicos",
       resumen_es:
         "Clásicos MXM (MXM140, MXM165) que siguen trabajando. Repuestos de motor, transmisión, hidráulica, embrague y frenos.",
+      resumen_pt:
+        "Clássicos MXM (MXM140, MXM165) que seguem trabalhando. Peças de motor, transmissão, hidráulica, embreagem e freios.",
     },
   ],
   modelos: [

@@ -1,6 +1,7 @@
 // Componente genérico das páginas de SEO por marca de trator (engine em src/lib/marca-seo.ts).
-// Facetas: hub, série, modelo, componente e manutenção. Links internos montados por string a partir
-// de config.slug (/repuestos-<slug>/...), para servir qualquer marca com o mesmo componente.
+// Bilíngue: es (Uruguai) e pt (Rio Grande do Sul / Brasil) — o idioma vem de useT(). Facetas: hub,
+// série, modelo, componente e manutenção. Links internos são montados por string a partir de
+// config.slug (/repuestos-<slug>/...) e passam por href() para ganhar o prefixo /pt no português.
 import { Link } from "@tanstack/react-router";
 import {
   ChevronRight,
@@ -13,27 +14,30 @@ import {
   BookOpen,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { useT } from "@/lib/idioma";
 import { whatsappContactUrl } from "@/lib/whatsapp";
 import { LOCAIS_SEO } from "@/lib/locais-seo";
-import { CIUDADES_POLO } from "@/lib/seo-estandar";
+import { CIUDADES_POLO, CIDADES_POLO_RS } from "@/lib/seo-estandar";
 import {
   contarSistemaM,
   urlLojaMarca,
   urlSistemaM,
   modelosDaSerieM,
+  rotuloSerieI,
+  faixaSerieI,
   DISCLAIMER_ES,
+  DISCLAIMER_PT,
   type MarcaConfig,
   type FacetMarca,
   type ResumoMarcaPublico,
 } from "@/lib/marca-seo";
 
-const nf = (n: number) => n.toLocaleString("es-UY");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const cidadesTop = () =>
-  CIUDADES_POLO.map((s) => LOCAIS_SEO.find((l) => l.slug === s && l.pais === "UY")).filter(
-    (l): l is NonNullable<typeof l> => !!l,
-  );
+const cidadesTop = (pais: "UY" | "RS") =>
+  (pais === "RS" ? CIDADES_POLO_RS : CIUDADES_POLO)
+    .map((s) => LOCAIS_SEO.find((l) => l.slug === s && l.pais === pais))
+    .filter((l): l is NonNullable<typeof l> => !!l);
 
 export function PaginaMarcaSEO({
   config,
@@ -44,61 +48,91 @@ export function PaginaMarcaSEO({
   facet: FacetMarca;
   resumo: ResumoMarcaPublico;
 }) {
+  const { t, idioma, href } = useT();
+  const pt = idioma === "pt";
   const base = `/repuestos-${config.slug}`;
   const marca = config.marca;
+  const nf = (n: number) => n.toLocaleString(pt ? "pt-BR" : "es-UY");
+  const region = pt ? "Rio Grande do Sul" : "Uruguay";
+  const enRegion = pt ? `no ${region}` : `en ${region}`;
+  const sistemaNome = (s: { es: string; pt: string }) => (pt ? s.pt : s.es);
 
   const h1 =
     facet.kind === "hub"
-      ? `Repuestos ${marca} en Uruguay`
+      ? t(`Repuestos ${marca} en Uruguay`, `Peças ${marca} no Rio Grande do Sul`)
       : facet.kind === "serie"
-        ? `Repuestos ${marca} ${facet.serie.rotulo} en Uruguay`
+        ? `${t("Repuestos", "Peças")} ${marca} ${rotuloSerieI(facet.serie, idioma)} ${enRegion}`
         : facet.kind === "modelo"
-          ? `Repuestos ${marca} ${facet.modelo.modelo} en Uruguay`
+          ? `${t("Repuestos", "Peças")} ${marca} ${facet.modelo.modelo} ${enRegion}`
           : facet.kind === "sistema"
-            ? `${facet.sistema.es} ${marca} en Uruguay`
-            : facet.art.titulo_es;
+            ? `${sistemaNome(facet.sistema)} ${marca} ${enRegion}`
+            : pt
+              ? facet.art.titulo_pt
+              : facet.art.titulo_es;
 
   const breadcrumbActual =
     facet.kind === "serie"
-      ? facet.serie.rotulo
+      ? rotuloSerieI(facet.serie, idioma)
       : facet.kind === "modelo"
         ? `${marca} ${facet.modelo.modelo}`
         : facet.kind === "sistema"
-          ? facet.sistema.es
+          ? sistemaNome(facet.sistema)
           : facet.kind === "mant"
-            ? "Mantenimiento"
+            ? t("Mantenimiento", "Manutenção")
             : "";
 
   const total =
     facet.kind === "sistema" ? contarSistemaM(facet.sistema, resumo.porCategoria) : resumo.total;
 
-  const urlLoja =
+  const urlLojaInterna =
     facet.kind === "sistema"
       ? urlSistemaM(marca, facet.sistema)
       : facet.kind === "modelo"
         ? urlLojaMarca(marca, { q: facet.modelo.modelo })
         : urlLojaMarca(marca);
+  const urlLoja = href(urlLojaInterna);
 
   const wa = whatsappContactUrl(
     facet.kind === "modelo"
-      ? `¡Hola! Quiero cotizar repuestos para ${marca} ${facet.modelo.modelo}.`
+      ? t(
+          `¡Hola! Quiero cotizar repuestos para ${marca} ${facet.modelo.modelo}.`,
+          `Olá! Quero orçar peças para o ${marca} ${facet.modelo.modelo}.`,
+        )
       : facet.kind === "serie"
-        ? `¡Hola! Quiero cotizar repuestos ${marca} ${facet.serie.rotulo}.`
+        ? t(
+            `¡Hola! Quiero cotizar repuestos ${marca} ${facet.serie.rotulo}.`,
+            `Olá! Quero orçar peças ${marca} ${facet.serie.rotulo}.`,
+          )
         : facet.kind === "sistema"
-          ? `¡Hola! Quiero cotizar ${facet.sistema.es.toLowerCase()} ${marca}.`
-          : `¡Hola! Quiero cotizar repuestos ${marca}.`,
+          ? t(
+              `¡Hola! Quiero cotizar ${facet.sistema.es.toLowerCase()} ${marca}.`,
+              `Olá! Quero orçar ${facet.sistema.pt.toLowerCase()} ${marca}.`,
+            )
+          : t(`¡Hola! Quiero cotizar repuestos ${marca}.`, `Olá! Quero orçar peças ${marca}.`),
   );
 
   const intro =
     facet.kind === "hub"
-      ? `Más de ${nf(resumo.total)} repuestos ${marca} con código original para tractores y cosechadoras: motor, transmisión, tracción, hidráulica, frenos, embrague, filtros y eléctrica. ${config.tagline_es} Envíos a todo Uruguay y cotización por WhatsApp.`
+      ? t(
+          `Más de ${nf(resumo.total)} repuestos ${marca} con código original para tractores y cosechadoras: motor, transmisión, tracción, hidráulica, frenos, embrague, filtros y eléctrica. ${config.tagline_es} Envíos a todo Uruguay y cotización por WhatsApp.`,
+          `Mais de ${nf(resumo.total)} peças ${marca} com código original para tratores e colheitadeiras: motor, transmissão, tração, hidráulica, freios, embreagem, filtros e elétrica. ${config.tagline_pt} Enviamos para todo o RS e orçamento pelo WhatsApp.`,
+        )
       : facet.kind === "serie"
-        ? facet.serie.resumen_es
+        ? pt
+          ? facet.serie.resumen_pt
+          : facet.serie.resumen_es
         : facet.kind === "modelo"
-          ? `Repuestos para el tractor ${marca} ${facet.modelo.modelo}${facet.modelo.hp ? ` (${facet.modelo.hp})` : ""}: motor, transmisión, tracción, hidráulica, frenos, embrague y filtros. Encontrá la pieza por código y cotizá por WhatsApp. Envíos a todo Uruguay.`
+          ? t(
+              `Repuestos para el tractor ${marca} ${facet.modelo.modelo}${facet.modelo.hp ? ` (${facet.modelo.hp})` : ""}: motor, transmisión, tracción, hidráulica, frenos, embrague y filtros. Encontrá la pieza por código y cotizá por WhatsApp. Envíos a todo Uruguay.`,
+              `Peças para o trator ${marca} ${facet.modelo.modelo}${facet.modelo.hp ? ` (${facet.modelo.hp})` : ""}: motor, transmissão, tração, hidráulica, freios, embreagem e filtros. Encontre a peça pelo código e faça seu orçamento pelo WhatsApp. Enviamos para todo o RS.`,
+            )
           : facet.kind === "sistema"
-            ? facet.sistema.resumen_es
-            : facet.art.resumen_es;
+            ? pt
+              ? facet.sistema.resumen_pt
+              : facet.sistema.resumen_es
+            : pt
+              ? facet.art.resumen_pt
+              : facet.art.resumen_es;
 
   const serieDoModelo =
     facet.kind === "modelo" ? config.series.find((s) => s.slug === facet.modelo.serie) : undefined;
@@ -112,6 +146,8 @@ export function PaginaMarcaSEO({
           ? config.modelos
           : [];
 
+  const cidades = cidadesTop(pt ? "RS" : "UY");
+
   return (
     <div className="min-h-screen bg-[#f3f5f1]">
       <SiteHeader />
@@ -121,11 +157,11 @@ export function PaginaMarcaSEO({
           <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
             <nav className="flex flex-wrap items-center gap-1 text-sm text-white/70">
               <Link to="/" className="hover:text-white">
-                Inicio
+                {t("Inicio", "Início")}
               </Link>
               <ChevronRight className="h-3.5 w-3.5" />
-              <a href={base} className="hover:text-white">
-                Repuestos {marca}
+              <a href={href(base)} className="hover:text-white">
+                {t("Repuestos", "Peças")} {marca}
               </a>
               {facet.kind !== "hub" && (
                 <>
@@ -141,7 +177,8 @@ export function PaginaMarcaSEO({
             <p className="mt-4 max-w-3xl text-white/90 md:text-lg">{intro}</p>
             {facet.kind !== "mant" && total > 0 && (
               <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold">
-                <Boxes className="h-4 w-4" /> {nf(total)} repuestos disponibles
+                <Boxes className="h-4 w-4" /> {nf(total)}{" "}
+                {t("repuestos disponibles", "peças disponíveis")}
               </p>
             )}
             {facet.kind !== "mant" && (
@@ -151,7 +188,7 @@ export function PaginaMarcaSEO({
                   className="inline-flex h-12 items-center rounded-full bg-white px-6 font-bold"
                   style={{ color: config.cor }}
                 >
-                  Ver catálogo
+                  {t("Ver catálogo", "Ver catálogo")}
                 </a>
                 <a
                   href={wa}
@@ -159,7 +196,8 @@ export function PaginaMarcaSEO({
                   rel="noopener noreferrer nofollow"
                   className="inline-flex h-12 items-center gap-2 rounded-full bg-emerald-600 px-6 font-bold text-white"
                 >
-                  <MessageCircle className="h-5 w-5" /> Cotizar por WhatsApp
+                  <MessageCircle className="h-5 w-5" />{" "}
+                  {t("Cotizar por WhatsApp", "Orçar pelo WhatsApp")}
                 </a>
               </div>
             )}
@@ -171,21 +209,23 @@ export function PaginaMarcaSEO({
           {facet.kind === "mant" && (
             <article className="space-y-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 md:p-8">
               {facet.art.secciones.map((s) => (
-                <div key={s.h_es}>
-                  <h2 className="text-lg font-extrabold text-zinc-900">{s.h_es}</h2>
-                  <p className="mt-1 text-sm leading-relaxed text-zinc-600">{s.p_es}</p>
+                <div key={pt ? s.h_pt : s.h_es}>
+                  <h2 className="text-lg font-extrabold text-zinc-900">{pt ? s.h_pt : s.h_es}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-zinc-600">
+                    {pt ? s.p_pt : s.p_es}
+                  </p>
                 </div>
               ))}
               <p className="rounded-xl bg-amber-50 p-4 text-xs text-amber-800 ring-1 ring-amber-200">
-                {DISCLAIMER_ES}
+                {pt ? DISCLAIMER_PT : DISCLAIMER_ES}
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <a
-                  href={urlLojaMarca(marca)}
+                  href={href(urlLojaMarca(marca))}
                   className="inline-flex h-11 items-center rounded-full px-6 font-bold text-white"
                   style={{ backgroundColor: config.cor }}
                 >
-                  Ver repuestos {marca}
+                  {t("Ver repuestos", "Ver peças")} {marca}
                 </a>
                 <a
                   href={wa}
@@ -193,7 +233,8 @@ export function PaginaMarcaSEO({
                   rel="noopener noreferrer nofollow"
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-600 px-6 font-bold text-white"
                 >
-                  <MessageCircle className="h-5 w-5" /> Consultar por WhatsApp
+                  <MessageCircle className="h-5 w-5" />{" "}
+                  {t("Consultar por WhatsApp", "Falar no WhatsApp")}
                 </a>
               </div>
             </article>
@@ -203,14 +244,14 @@ export function PaginaMarcaSEO({
           {facet.kind === "modelo" && serieDoModelo && (
             <section>
               <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
-                <Layers className="h-5 w-5 text-primary" /> Serie
+                <Layers className="h-5 w-5 text-primary" /> {t("Serie", "Série")}
               </h2>
               <div className="mt-4">
                 <a
-                  href={`${base}/serie/${serieDoModelo.slug}`}
+                  href={href(`${base}/serie/${serieDoModelo.slug}`)}
                   className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-bold text-zinc-900 shadow-sm ring-1 ring-black/5 hover:text-primary hover:ring-primary/40"
                 >
-                  {marca} {serieDoModelo.rotulo}
+                  {marca} {rotuloSerieI(serieDoModelo, idioma)}
                   <ChevronRight className="h-4 w-4" />
                 </a>
               </div>
@@ -221,19 +262,22 @@ export function PaginaMarcaSEO({
           {facet.kind === "hub" && config.series.length > 0 && (
             <section>
               <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
-                <Layers className="h-5 w-5 text-primary" /> Repuestos por serie de tractor
+                <Layers className="h-5 w-5 text-primary" />{" "}
+                {t("Repuestos por serie de tractor", "Peças por série de trator")}
               </h2>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {config.series.map((s) => (
                   <a
                     key={s.slug}
-                    href={`${base}/serie/${s.slug}`}
+                    href={href(`${base}/serie/${s.slug}`)}
                     className="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-primary/40"
                   >
                     <span className="block font-bold text-zinc-900 group-hover:text-primary">
-                      {s.rotulo}
+                      {rotuloSerieI(s, idioma)}
                     </span>
-                    <span className="mt-0.5 block text-xs text-zinc-500">{s.faixa}</span>
+                    <span className="mt-0.5 block text-xs text-zinc-500">
+                      {faixaSerieI(s, idioma)}
+                    </span>
                   </a>
                 ))}
               </div>
@@ -243,7 +287,8 @@ export function PaginaMarcaSEO({
           {/* Componentes / sistemas */}
           <section>
             <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
-              <Wrench className="h-5 w-5 text-primary" /> Repuestos por componente
+              <Wrench className="h-5 w-5 text-primary" />{" "}
+              {t("Repuestos por componente", "Peças por componente")}
             </h2>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {config.sistemas.map((s) => {
@@ -252,7 +297,7 @@ export function PaginaMarcaSEO({
                 return (
                   <a
                     key={s.slug}
-                    href={`${base}/componente/${s.slug}`}
+                    href={href(`${base}/componente/${s.slug}`)}
                     className={`group rounded-2xl p-4 shadow-sm ring-1 transition hover:-translate-y-0.5 ${
                       activo
                         ? "text-white ring-black/10"
@@ -263,12 +308,14 @@ export function PaginaMarcaSEO({
                     <span
                       className={`block font-bold ${activo ? "text-white" : "text-zinc-900 group-hover:text-primary"}`}
                     >
-                      {s.es}
+                      {sistemaNome(s)}
                     </span>
                     <span
                       className={`mt-0.5 block text-xs ${activo ? "text-white/80" : "text-zinc-500"}`}
                     >
-                      {n > 0 ? `${nf(n)} repuestos` : "Ver repuestos"}
+                      {n > 0
+                        ? `${nf(n)} ${t("repuestos", "peças")}`
+                        : t("Ver repuestos", "Ver peças")}
                     </span>
                   </a>
                 );
@@ -282,16 +329,19 @@ export function PaginaMarcaSEO({
               <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
                 <Tractor className="h-5 w-5 text-primary" />{" "}
                 {facet.kind === "modelo"
-                  ? "Otros modelos de la serie"
+                  ? t("Otros modelos de la serie", "Outros modelos da série")
                   : facet.kind === "serie"
-                    ? "Modelos de la serie"
-                    : `Repuestos por modelo de tractor ${marca}`}
+                    ? t("Modelos de la serie", "Modelos da série")
+                    : t(
+                        `Repuestos por modelo de tractor ${marca}`,
+                        `Peças por modelo de trator ${marca}`,
+                      )}
               </h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {listaModelos.map((m) => (
                   <a
                     key={m.slug}
-                    href={`${base}/modelo/${m.slug}`}
+                    href={href(`${base}/modelo/${m.slug}`)}
                     className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-black/10 hover:text-primary hover:ring-primary/40"
                     title={m.hp ? `${m.modelo} · ${m.hp}` : m.modelo}
                   >
@@ -306,17 +356,17 @@ export function PaginaMarcaSEO({
           {facet.kind !== "mant" && (
             <section>
               <h2 className="text-xl font-extrabold text-zinc-900 md:text-2xl">
-                Piezas {marca} más buscadas
+                {t(`Piezas ${marca} más buscadas`, `Peças ${marca} mais buscadas`)}
               </h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 {config.piezas.map((p) => (
                   <a
                     key={p}
-                    href={
+                    href={href(
                       facet.kind === "modelo"
                         ? urlLojaMarca(marca, { q: `${facet.modelo.modelo} ${p}` })
-                        : urlLojaMarca(marca, { q: p })
-                    }
+                        : urlLojaMarca(marca, { q: p }),
+                    )}
                     className="rounded-full bg-white px-4 py-2 text-sm font-medium text-zinc-700 ring-1 ring-black/10 hover:text-primary hover:ring-primary/40"
                   >
                     {cap(p)}
@@ -330,7 +380,8 @@ export function PaginaMarcaSEO({
           {config.mantenimiento.length > 0 && (
             <section>
               <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
-                <BookOpen className="h-5 w-5 text-primary" /> Guías de mantenimiento {marca}
+                <BookOpen className="h-5 w-5 text-primary" />{" "}
+                {t(`Guías de mantenimiento ${marca}`, `Guias de manutenção ${marca}`)}
               </h2>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {config.mantenimiento
@@ -338,13 +389,15 @@ export function PaginaMarcaSEO({
                   .map((a) => (
                     <a
                       key={a.slug}
-                      href={`${base}/mantenimiento/${a.slug}`}
+                      href={href(`${base}/mantenimiento/${a.slug}`)}
                       className="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-primary/40"
                     >
                       <span className="block font-bold text-zinc-900 group-hover:text-primary">
-                        {a.titulo_es}
+                        {pt ? a.titulo_pt : a.titulo_es}
                       </span>
-                      <span className="mt-1 block text-xs text-zinc-500">{a.resumen_es}</span>
+                      <span className="mt-1 block text-xs text-zinc-500">
+                        {pt ? a.resumen_pt : a.resumen_es}
+                      </span>
                     </a>
                   ))}
               </div>
@@ -354,29 +407,37 @@ export function PaginaMarcaSEO({
           {/* Texto SEO */}
           <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
             <h2 className="text-lg font-extrabold text-zinc-900">
-              Distribuidora de repuestos {marca} en Uruguay
+              {t(
+                `Distribuidora de repuestos ${marca} en Uruguay`,
+                `Distribuidora de peças ${marca} no Rio Grande do Sul`,
+              )}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600">{config.texto_seo_es}</p>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+              {pt ? config.texto_seo_pt : config.texto_seo_es}
+            </p>
           </section>
 
           {/* Cidades */}
-          <section>
-            <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
-              <MapPin className="h-5 w-5 text-primary" /> Repuestos {marca} por ciudad
-            </h2>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {cidadesTop().map((l) => (
-                <Link
-                  key={l.slug}
-                  to="/repuestos-agricolas/$local"
-                  params={{ local: l.slug }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-black/10 hover:text-primary hover:ring-primary/40"
-                >
-                  <MapPin className="h-4 w-4 text-primary" /> {l.nome}
-                </Link>
-              ))}
-            </div>
-          </section>
+          {cidades.length > 0 && (
+            <section>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
+                <MapPin className="h-5 w-5 text-primary" />{" "}
+                {t(`Repuestos ${marca} por ciudad`, `Peças ${marca} por cidade`)}
+              </h2>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {cidades.map((l) => (
+                  <Link
+                    key={l.slug}
+                    to="/repuestos-agricolas/$local"
+                    params={{ local: l.slug }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-black/10 hover:text-primary hover:ring-primary/40"
+                  >
+                    <MapPin className="h-4 w-4 text-primary" /> {l.nome}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </div>
