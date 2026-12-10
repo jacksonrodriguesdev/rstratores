@@ -23,6 +23,32 @@ const camposCard = (p: string, rotulo = "Imagem"): Campo[] => [
   { key: `${p}_title`, type: "text", label: "Título", bilingue: true, default: "" },
   { key: `${p}_link`, type: "url", label: "Link", default: "" },
 ];
+// Ajudante p/ a seleção de produtos (compartilhado pelos banners de produtos).
+const camposSelecaoProduto: Campo[] = [
+  {
+    key: "fonte",
+    type: "select",
+    label: "Fonte dos produtos",
+    default: "ofertas",
+    options: [
+      ["ofertas", "Ofertas (em promoção)"],
+      ["novidades", "Novidades (mais recentes)"],
+      ["categoria", "Por categoria"],
+      ["marca", "Por marca"],
+      ["manual", "Manual (lista de SKUs)"],
+    ],
+  },
+  { key: "categoria", type: "text", label: "Categoria (quando fonte = Categoria)", default: "" },
+  { key: "marca", type: "text", label: "Marca (quando fonte = Marca)", default: "" },
+  {
+    key: "skus_texto",
+    type: "textarea",
+    label: "SKUs (quando fonte = Manual — um por linha ou vírgula)",
+    default: "",
+  },
+  { key: "limit", type: "number", label: "Quantidade (máx. 24)", default: 12 },
+];
+
 // Ajudante p/ um hotspot da imagem comprável.
 const camposHotspot = (n: number): Campo[] => [
   { key: `h${n}_x`, type: "number", label: "Posição horizontal (%)", default: 50 },
@@ -473,6 +499,100 @@ export const CATALOGO: TemplateSeed[] = [
             { key: "limit", type: "number", label: "Quantos produtos no carrossel", default: 12 },
           ],
         },
+      },
+    },
+  },
+  {
+    name: "Vitrine de Marca",
+    key: "brand_showcase_banner",
+    config: {
+      category: "Produtos e Marcas",
+      description: "Logo + título + botão da marca à esquerda e uma grade de produtos à direita.",
+      groups: {
+        marca: {
+          label: "Marca",
+          fields: [
+            { key: "brand_logo", type: "image", label: "Logo da marca", default: "" },
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "title_color", type: "palette", label: "Cor do título", default: "#111827" },
+            { key: "background_color", type: "palette", label: "Cor de fundo", default: "#ffffff" },
+            {
+              key: "brand_button_text",
+              type: "text",
+              label: "Texto do botão",
+              bilingue: true,
+              default: "",
+            },
+            { key: "brand_link", type: "url", label: "Link do botão", default: "" },
+          ],
+        },
+        produtos: {
+          label: "Produtos",
+          fields: [
+            {
+              key: "marca",
+              type: "text",
+              label: "Marca do catálogo (de onde vêm as peças)",
+              default: "",
+            },
+            { key: "limit", type: "number", label: "Quantos produtos", default: 3 },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Carrossel Cinemático",
+    key: "cinematic_carousel",
+    config: {
+      category: "Produtos e Marcas",
+      description: "Fundo escuro, título em degradê e rolagem de produtos do catálogo.",
+      groups: {
+        exibicao: {
+          label: "Exibição",
+          fields: [
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "bgColor", type: "palette", label: "Cor de fundo", default: "#111827" },
+          ],
+        },
+        selecao: { label: "De onde vêm os produtos", fields: camposSelecaoProduto },
+      },
+    },
+  },
+  {
+    name: "Carrossel de Stories",
+    key: "stories_carousel",
+    config: {
+      category: "Produtos e Marcas",
+      description: "Cards retrato estilo stories, com imagem cheia, nome e preço.",
+      groups: {
+        exibicao: {
+          label: "Exibição",
+          fields: [
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "bgColor", type: "palette", label: "Cor de fundo", default: "#000000" },
+          ],
+        },
+        selecao: { label: "De onde vêm os produtos", fields: camposSelecaoProduto },
+      },
+    },
+  },
+  {
+    name: "Carrossel Expansivo",
+    key: "expansive_hover_carousel",
+    config: {
+      category: "Produtos e Marcas",
+      description: "Container claro com título e rolagem de produtos que destacam no hover.",
+      groups: {
+        exibicao: {
+          label: "Exibição",
+          fields: [
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "title_color", type: "palette", label: "Cor do título", default: "#1f2937" },
+            { key: "background_color", type: "palette", label: "Cor de fundo", default: "#ffffff" },
+          ],
+        },
+        selecao: { label: "De onde vêm os produtos", fields: camposSelecaoProduto },
       },
     },
   },

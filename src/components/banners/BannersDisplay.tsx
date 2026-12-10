@@ -17,6 +17,10 @@ import { PartnersCarouselBanner } from "./PartnersCarouselBanner";
 import { ShoppableImageBanner } from "./ShoppableImageBanner";
 import { ProductSliderBanner } from "./ProductSliderBanner";
 import { FlashSaleBanner } from "./FlashSaleBanner";
+import { BrandShowcaseBanner } from "./BrandShowcaseBanner";
+import { CinematicCarouselBanner } from "./CinematicCarouselBanner";
+import { ExpansiveHoverCarouselBanner } from "./ExpansiveHoverCarouselBanner";
+import { StoriesCarouselBanner } from "./StoriesCarouselBanner";
 
 const REGISTRO: Record<string, ComponentType<BannerCompProps>> = {
   hero_banner_responsive: HeroBanner,
@@ -32,6 +36,10 @@ const REGISTRO: Record<string, ComponentType<BannerCompProps>> = {
   shoppable_image_banner: ShoppableImageBanner,
   product_slider_banner: ProductSliderBanner,
   flash_sale_banner: FlashSaleBanner,
+  brand_showcase_banner: BrandShowcaseBanner,
+  cinematic_carousel: CinematicCarouselBanner,
+  expansive_hover_carousel: ExpansiveHoverCarouselBanner,
+  stories_carousel: StoriesCarouselBanner,
 };
 
 // Banners que não entram no fluxo normal (aparecem como overlay/popup).
@@ -45,6 +53,8 @@ const LARGURA_TOTAL = new Set([
   "video_banner",
   "circular_categories_banner",
   "flash_sale_banner",
+  "cinematic_carousel",
+  "stories_carousel",
 ]);
 
 export function BannersDisplay({
