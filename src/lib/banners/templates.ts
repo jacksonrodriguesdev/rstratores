@@ -934,4 +934,35 @@ export const CATALOGO: TemplateSeed[] = [
       },
     },
   },
+  {
+    name: "Cupom",
+    key: "coupon_banner",
+    config: {
+      category: "Pop-ups e Engajamento",
+      description:
+        "Cupom em estilo ticket com botão copiar e link para a carteira (/cupones). A aplicação automática no carrinho é um gancho futuro.",
+      groups: {
+        cupom: {
+          label: "Cupom",
+          fields: [
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "subtitle", type: "text", label: "Subtítulo", bilingue: true, default: "" },
+            { key: "coupon_code", type: "text", label: "Código do cupom", default: "" },
+            { key: "image", type: "image", label: "Imagem", default: "" },
+            { key: "cta_text", type: "text", label: "Texto do link", bilingue: true, default: "" },
+            { key: "cta_url", type: "url", label: "Link (padrão: /cupones)", default: "" },
+          ],
+        },
+        cores: {
+          label: "Cores",
+          fields: [
+            { key: "bg_color", type: "palette", label: "Cor de fundo", default: "#111827" },
+            { key: "text_color", type: "palette", label: "Cor do texto", default: "#ffffff" },
+            { key: "code_bg_color", type: "palette", label: "Fundo do código", default: "#ffffff" },
+            { key: "code_text_color", type: "palette", label: "Cor do código", default: "#111827" },
+          ],
+        },
+      },
+    },
+  },
 ];
