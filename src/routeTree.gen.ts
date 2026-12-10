@@ -42,6 +42,7 @@ import { Route as AdminCarteiraRouteImport } from './routes/admin.carteira'
 import { Route as AdminCatalogosRouteImport } from './routes/admin.catalogos'
 import { Route as AdminCategoriasRouteImport } from './routes/admin.categorias'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
+import { Route as AdminCmsRouteImport } from './routes/admin.cms'
 import { Route as AdminConstrutorRouteImport } from './routes/admin.construtor'
 import { Route as AdminCotacoesRouteImport } from './routes/admin.cotacoes'
 import { Route as AdminCrescimentoRouteImport } from './routes/admin.crescimento'
@@ -396,6 +397,11 @@ const AdminCategoriasRoute = AdminCategoriasRouteImport.update({
 const AdminClientesRoute = AdminClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCmsRoute = AdminCmsRouteImport.update({
+  id: '/cms',
+  path: '/cms',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminConstrutorRoute = AdminConstrutorRouteImport.update({
@@ -1427,6 +1433,7 @@ export interface FileRoutesByFullPath {
   '/admin/catalogos': typeof AdminCatalogosRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/cms': typeof AdminCmsRoute
   '/admin/construtor': typeof AdminConstrutorRoute
   '/admin/cotacoes': typeof AdminCotacoesRoute
   '/admin/crescimento': typeof AdminCrescimentoRoute
@@ -1650,6 +1657,7 @@ export interface FileRoutesByTo {
   '/admin/catalogos': typeof AdminCatalogosRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/cms': typeof AdminCmsRoute
   '/admin/construtor': typeof AdminConstrutorRoute
   '/admin/cotacoes': typeof AdminCotacoesRoute
   '/admin/crescimento': typeof AdminCrescimentoRoute
@@ -1876,6 +1884,7 @@ export interface FileRoutesById {
   '/admin/catalogos': typeof AdminCatalogosRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/cms': typeof AdminCmsRoute
   '/admin/construtor': typeof AdminConstrutorRoute
   '/admin/cotacoes': typeof AdminCotacoesRoute
   '/admin/crescimento': typeof AdminCrescimentoRoute
@@ -2103,6 +2112,7 @@ export interface FileRouteTypes {
     | '/admin/catalogos'
     | '/admin/categorias'
     | '/admin/clientes'
+    | '/admin/cms'
     | '/admin/construtor'
     | '/admin/cotacoes'
     | '/admin/crescimento'
@@ -2326,6 +2336,7 @@ export interface FileRouteTypes {
     | '/admin/catalogos'
     | '/admin/categorias'
     | '/admin/clientes'
+    | '/admin/cms'
     | '/admin/construtor'
     | '/admin/cotacoes'
     | '/admin/crescimento'
@@ -2551,6 +2562,7 @@ export interface FileRouteTypes {
     | '/admin/catalogos'
     | '/admin/categorias'
     | '/admin/clientes'
+    | '/admin/cms'
     | '/admin/construtor'
     | '/admin/cotacoes'
     | '/admin/crescimento'
@@ -3127,6 +3139,13 @@ declare module '@tanstack/react-router' {
       path: '/clientes'
       fullPath: '/admin/clientes'
       preLoaderRoute: typeof AdminClientesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cms': {
+      id: '/admin/cms'
+      path: '/cms'
+      fullPath: '/admin/cms'
+      preLoaderRoute: typeof AdminCmsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/construtor': {
@@ -4475,6 +4494,7 @@ interface AdminRouteChildren {
   AdminCatalogosRoute: typeof AdminCatalogosRoute
   AdminCategoriasRoute: typeof AdminCategoriasRoute
   AdminClientesRoute: typeof AdminClientesRoute
+  AdminCmsRoute: typeof AdminCmsRoute
   AdminConstrutorRoute: typeof AdminConstrutorRoute
   AdminCotacoesRoute: typeof AdminCotacoesRoute
   AdminCrescimentoRoute: typeof AdminCrescimentoRoute
@@ -4535,6 +4555,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCatalogosRoute: AdminCatalogosRoute,
   AdminCategoriasRoute: AdminCategoriasRoute,
   AdminClientesRoute: AdminClientesRoute,
+  AdminCmsRoute: AdminCmsRoute,
   AdminConstrutorRoute: AdminConstrutorRoute,
   AdminCotacoesRoute: AdminCotacoesRoute,
   AdminCrescimentoRoute: AdminCrescimentoRoute,

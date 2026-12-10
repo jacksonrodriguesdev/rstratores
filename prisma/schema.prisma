@@ -115,6 +115,41 @@ model site_banners {
   linha             String   @default("AGRICOLA")
 }
 
+// CMS de banners/páginas (port do Repuestos Avenida). Ver docs/CMS_BANNERS.md.
+// Catálogo de tipos de bloco: key única + config (JSON com category/description/groups→fields).
+model banner_templates {
+  id         Int       @id @default(autoincrement())
+  name       String
+  key        String    @unique
+  config     String    @db.Text
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  banners    banners[]
+}
+
+// Instância de um template numa página. data = JSON preenchido (bilíngue es/pt).
+model banners {
+  id                 Int              @id @default(autoincrement())
+  parent_banner_id   Int?
+  banner_template_id Int
+  internal_title     String
+  page               String           @default("home")
+  pais               String           @default("ambos") // ambos | UY | BR
+  position           Int              @default(0)
+  data               String           @db.Text
+  status             String           @default("draft") // draft | published
+  published_at       DateTime?
+  created_at         DateTime         @default(now())
+  updated_at         DateTime         @updatedAt
+  template           banner_templates @relation(fields: [banner_template_id], references: [id], onDelete: Cascade)
+  parent             banners?         @relation("BannerVersoes", fields: [parent_banner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children           banners[]        @relation("BannerVersoes")
+
+  @@index([banner_template_id])
+  @@index([parent_banner_id])
+  @@index([page, position])
+}
+
 model site_visits {
   id            Int      @id @default(autoincrement())
   city          String?

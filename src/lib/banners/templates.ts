@@ -1,0 +1,479 @@
+// Catálogo de templates de banner (port do BannerTemplatesSeeder do Avenida).
+// Fonte da verdade do schema de campos. Rodar scripts/seed-banner-templates.cjs grava
+// isto em banner_templates. Ver docs/CMS_BANNERS.md.
+//
+// Labels em pt (o admin é em pt). Campos de texto exibidos ao público levam `bilingue: true`
+// → o formulário mostra dois campos (es / pt) e guarda `${key}` (es) e `${key}_pt` (pt).
+// Portados até agora: hero_banner_responsive, grid_banners, double_side_banner,
+// three_vertical_banners, features_strip, newsletter_banner, video_banner,
+// circular_categories_banner, mosaic_categories_banner, partners_carousel_banner.
+import type { Campo, TemplateConfig } from "./tipos";
+
+export type TemplateSeed = { name: string; key: string; config: TemplateConfig };
+
+// Ajudante p/ os banners "lado": N colunas de imagem + título (bilíngue) + link.
+const camposLado = (n: number, titulo: string): Campo[] => [
+  { key: `b${n}_image`, type: "image", label: "Imagem", default: "https://placehold.co/800x600" },
+  { key: `b${n}_title`, type: "text", label: "Título", bilingue: true, default: titulo },
+  { key: `b${n}_link`, type: "url", label: "Link", default: "" },
+];
+// Ajudante p/ trio imagem + título (bilíngue) + link com prefixo de chave (ex.: "main", "sec1").
+const camposCard = (p: string, rotulo = "Imagem"): Campo[] => [
+  { key: `${p}_image`, type: "image", label: rotulo, default: "" },
+  { key: `${p}_title`, type: "text", label: "Título", bilingue: true, default: "" },
+  { key: `${p}_link`, type: "url", label: "Link", default: "" },
+];
+// Ajudante p/ um hotspot da imagem comprável.
+const camposHotspot = (n: number): Campo[] => [
+  { key: `h${n}_x`, type: "number", label: "Posição horizontal (%)", default: 50 },
+  { key: `h${n}_y`, type: "number", label: "Posição vertical (%)", default: 50 },
+  { key: `h${n}_image`, type: "image", label: "Imagem do produto", default: "" },
+  { key: `h${n}_title`, type: "text", label: "Nome do produto", bilingue: true, default: "" },
+  { key: `h${n}_price`, type: "text", label: "Preço (texto)", default: "" },
+  { key: `h${n}_link`, type: "url", label: "Link do produto", default: "" },
+];
+const camposBeneficio = (n: number): Campo[] => [
+  { key: `item${n}_icon`, type: "image", label: "Ícone", default: "" },
+  { key: `item${n}_title`, type: "text", label: "Título", bilingue: true, default: "" },
+  { key: `item${n}_subtitle`, type: "text", label: "Subtítulo", bilingue: true, default: "" },
+];
+
+export const CATALOGO: TemplateSeed[] = [
+  {
+    name: "Hero Banner Responsivo",
+    key: "hero_banner_responsive",
+    config: {
+      category: "Heros e Destaques",
+      description:
+        "Banner grande principal (topo do site). Imagens separadas para Desktop e Mobile.",
+      groups: {
+        imagens: {
+          label: "Imagens",
+          description: "Carregue as imagens nas proporções corretas.",
+          fields: [
+            {
+              key: "image_desktop",
+              type: "image",
+              label: "Imagem Desktop (ex: 1920x600)",
+              default: "https://placehold.co/1920x600",
+            },
+            {
+              key: "image_mobile",
+              type: "image",
+              label: "Imagem Mobile (ex: 800x1000)",
+              default: "https://placehold.co/800x1000",
+            },
+          ],
+        },
+        textos: {
+          label: "Textos e Links",
+          description: "Textos opcionais sobrepostos na imagem (versão es e pt).",
+          fields: [
+            { key: "link_url", type: "url", label: "Link de destino", default: "" },
+            {
+              key: "title",
+              type: "text",
+              label: "Título principal",
+              bilingue: true,
+              default: "",
+            },
+            { key: "subtitle", type: "text", label: "Subtítulo", bilingue: true, default: "" },
+            {
+              key: "button_text",
+              type: "text",
+              label: "Texto do botão (vazio = esconde)",
+              bilingue: true,
+              default: "",
+            },
+            {
+              key: "button_color",
+              type: "palette",
+              label: "Cor de fundo do botão",
+              default: "#d97706",
+            },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Grid de Ofertas (4 banners)",
+    key: "grid_banners",
+    config: {
+      category: "Grids e Mosaicos",
+      description: "Um mosaico de até 4 banners com imagem, link e título opcional.",
+      groups: {
+        configuracao: {
+          label: "Configurações gerais",
+          fields: [
+            {
+              key: "columns_desktop",
+              type: "number",
+              label: "Colunas no desktop (1 a 4)",
+              default: 4,
+            },
+          ],
+        },
+        ...Object.fromEntries(
+          [1, 2, 3, 4].map((n) => [
+            `card${n}`,
+            {
+              label: `Banner ${n}`,
+              fields: [
+                {
+                  key: `card${n}_image`,
+                  type: "image" as const,
+                  label: "Imagem",
+                  default: "https://placehold.co/400x400",
+                },
+                { key: `card${n}_link`, type: "url" as const, label: "Link", default: "" },
+                {
+                  key: `card${n}_title`,
+                  type: "text" as const,
+                  label: "Título (opcional)",
+                  bilingue: true,
+                  default: "",
+                },
+              ],
+            },
+          ]),
+        ),
+      },
+    },
+  },
+  {
+    name: "Banner Duplo (2 × 50%)",
+    key: "double_side_banner",
+    config: {
+      category: "Banners Tradicionais",
+      description: "Dois banners de 50% de largura, lado a lado.",
+      groups: {
+        banner1: { label: "Banner esquerda", fields: camposLado(1, "") },
+        banner2: { label: "Banner direita", fields: camposLado(2, "") },
+      },
+    },
+  },
+  {
+    name: "Três Destaques Verticais",
+    key: "three_vertical_banners",
+    config: {
+      category: "Banners Tradicionais",
+      description: "Três banners retrato lado a lado.",
+      groups: {
+        banner1: { label: "Banner 1", fields: camposLado(1, "") },
+        banner2: { label: "Banner 2", fields: camposLado(2, "") },
+        banner3: { label: "Banner 3", fields: camposLado(3, "") },
+      },
+    },
+  },
+  {
+    name: "Barra de Benefícios",
+    key: "features_strip",
+    config: {
+      category: "Heros e Destaques",
+      description: "Faixa horizontal com até 4 benefícios da loja.",
+      groups: {
+        aparencia: {
+          label: "Aparência",
+          fields: [
+            { key: "background_color", type: "palette", label: "Cor de fundo", default: "#f8f9fa" },
+            { key: "text_color", type: "palette", label: "Cor do texto", default: "#333333" },
+          ],
+        },
+        item1: { label: "Benefício 1", fields: camposBeneficio(1) },
+        item2: { label: "Benefício 2", fields: camposBeneficio(2) },
+        item3: { label: "Benefício 3", fields: camposBeneficio(3) },
+        item4: { label: "Benefício 4", fields: camposBeneficio(4) },
+      },
+    },
+  },
+  {
+    name: "Faixa de Newsletter",
+    key: "newsletter_banner",
+    config: {
+      category: "Popups e Engajamento",
+      description: "Faixa de engajamento com fundo, título, subtítulo e botão.",
+      groups: {
+        configuracao: {
+          label: "Configurações",
+          fields: [
+            { key: "bg_image", type: "image", label: "Imagem de fundo (opcional)", default: "" },
+            {
+              key: "bg_color",
+              type: "palette",
+              label: "Cor de fundo (se não houver imagem)",
+              default: "#1e40af",
+            },
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "subtitle", type: "text", label: "Subtítulo", bilingue: true, default: "" },
+            {
+              key: "button_text",
+              type: "text",
+              label: "Texto do botão",
+              bilingue: true,
+              default: "",
+            },
+            { key: "button_link", type: "url", label: "Link do botão", default: "" },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Banner de Vídeo (YouTube)",
+    key: "video_banner",
+    config: {
+      category: "Heros e Destaques",
+      description: "Tela dividida: vídeo do YouTube (autoplay mudo) + identidade lateral.",
+      groups: {
+        midia: {
+          label: "Mídia principal",
+          fields: [
+            {
+              key: "youtube_url",
+              type: "url",
+              label: "Link do vídeo (YouTube)",
+              default: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            },
+            {
+              key: "background_image",
+              type: "image",
+              label: "Imagem de fundo lateral",
+              default: "https://placehold.co/1000x800",
+            },
+          ],
+        },
+        dimensoes: {
+          label: "Dimensões",
+          fields: [
+            { key: "banner_width", type: "number", label: "Largura máxima (%)", default: 100 },
+            { key: "banner_height", type: "number", label: "Altura (px)", default: 400 },
+          ],
+        },
+        identidade: {
+          label: "Textos e identidade",
+          fields: [
+            { key: "logo_image", type: "image", label: "Logo da marca", default: "" },
+            { key: "title", type: "text", label: "Título principal", bilingue: true, default: "" },
+            { key: "title_color", type: "palette", label: "Cor do título", default: "#ffffff" },
+          ],
+        },
+        badge: {
+          label: "Tag/etiqueta (opcional)",
+          fields: [
+            { key: "badge_text", type: "text", label: "Texto da tag", bilingue: true, default: "" },
+            {
+              key: "badge_bg_color",
+              type: "palette",
+              label: "Cor de fundo da tag",
+              default: "#00b86b",
+            },
+            {
+              key: "badge_text_color",
+              type: "palette",
+              label: "Cor do texto da tag",
+              default: "#ffffff",
+            },
+          ],
+        },
+        botao: {
+          label: "Botão (CTA)",
+          fields: [
+            {
+              key: "button_text",
+              type: "text",
+              label: "Texto do botão",
+              bilingue: true,
+              default: "",
+            },
+            { key: "button_link", type: "url", label: "Link do botão", default: "" },
+            {
+              key: "button_bg_color",
+              type: "palette",
+              label: "Cor de fundo do botão",
+              default: "#333333",
+            },
+            {
+              key: "button_text_color",
+              type: "palette",
+              label: "Cor do texto do botão",
+              default: "#ffffff",
+            },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Categorias Circulares (até 6)",
+    key: "circular_categories_banner",
+    config: {
+      category: "Categorias e Marcas",
+      description: "Atalhos circulares com imagem, título e link (até 6).",
+      groups: {
+        geral: {
+          label: "Geral",
+          fields: [{ key: "title", type: "text", label: "Título", bilingue: true, default: "" }],
+        },
+        ...Object.fromEntries(
+          [1, 2, 3, 4, 5, 6].map((i) => [
+            `c${i}`,
+            { label: `Categoria ${i}`, fields: camposCard(`c${i}`) },
+          ]),
+        ),
+      },
+    },
+  },
+  {
+    name: "Mosaico de Categorias",
+    key: "mosaic_categories_banner",
+    config: {
+      category: "Categorias e Marcas",
+      description: "Um banner principal grande + dois secundários ao lado.",
+      groups: {
+        principal: { label: "Banner principal", fields: camposCard("main", "Imagem principal") },
+        sec1: { label: "Secundário 1", fields: camposCard("sec1") },
+        sec2: { label: "Secundário 2", fields: camposCard("sec2") },
+      },
+    },
+  },
+  {
+    name: "Carrossel de Marcas",
+    key: "partners_carousel_banner",
+    config: {
+      category: "Categorias e Marcas",
+      description: "Faixa de logos de marcas com rolagem horizontal.",
+      groups: {
+        geral: {
+          label: "Geral",
+          fields: [
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            {
+              key: "marcas",
+              type: "lista",
+              label: "Marcas",
+              max: 20,
+              fields: [
+                { key: "logo", type: "image", label: "Logo", default: "" },
+                { key: "nome", type: "text", label: "Nome", default: "" },
+                { key: "link", type: "url", label: "Link", default: "" },
+              ],
+            },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Imagem Comprável (hotspots)",
+    key: "shoppable_image_banner",
+    config: {
+      category: "Interativos e Premium",
+      description: "Imagem grande com até 5 pontos clicáveis que revelam cards de produtos.",
+      groups: {
+        imagem: {
+          label: "Imagem principal (fundo)",
+          fields: [
+            {
+              key: "bg_image",
+              type: "image",
+              label: "Imagem de fundo (ex: 1920x800)",
+              default: "https://placehold.co/1920x800",
+            },
+            { key: "banner_height", type: "number", label: "Altura (px)", default: 600 },
+          ],
+        },
+        ...Object.fromEntries(
+          [1, 2, 3, 4, 5].map((n) => [
+            `hotspot${n}`,
+            { label: `Ponto ${n}`, fields: camposHotspot(n) },
+          ]),
+        ),
+      },
+    },
+  },
+  {
+    name: "Slider de Produtos",
+    key: "product_slider_banner",
+    config: {
+      category: "Produtos e Marcas",
+      description:
+        "Carrossel de produtos do catálogo: ofertas, novidades, por categoria, por marca ou SKUs manuais.",
+      groups: {
+        exibicao: {
+          label: "Exibição",
+          fields: [
+            { key: "title", type: "text", label: "Título do slider", bilingue: true, default: "" },
+            { key: "background_color", type: "palette", label: "Cor de fundo", default: "#ffffff" },
+            {
+              key: "limit",
+              type: "number",
+              label: "Quantidade de produtos (máx. 24)",
+              default: 12,
+            },
+          ],
+        },
+        selecao: {
+          label: "De onde vêm os produtos",
+          description:
+            "Escolha a fonte. 'Categoria'/'Marca' usam o valor exato do catálogo; 'Manual' usa a lista de SKUs.",
+          fields: [
+            {
+              key: "fonte",
+              type: "select",
+              label: "Fonte",
+              default: "ofertas",
+              options: [
+                ["ofertas", "Ofertas (em promoção)"],
+                ["novidades", "Novidades (mais recentes)"],
+                ["categoria", "Por categoria"],
+                ["marca", "Por marca"],
+                ["manual", "Manual (lista de SKUs)"],
+              ],
+            },
+            {
+              key: "categoria",
+              type: "text",
+              label: "Categoria (quando fonte = Categoria)",
+              default: "",
+            },
+            { key: "marca", type: "text", label: "Marca (quando fonte = Marca)", default: "" },
+            {
+              key: "skus_texto",
+              type: "textarea",
+              label: "SKUs (quando fonte = Manual — um por linha ou separados por vírgula)",
+              default: "",
+            },
+          ],
+        },
+      },
+    },
+  },
+  {
+    name: "Flash Sale (contagem regressiva)",
+    key: "flash_sale_banner",
+    config: {
+      category: "Produtos e Marcas",
+      description: "Banner de impacto com contador regressivo + carrossel de ofertas do catálogo.",
+      groups: {
+        destaque: {
+          label: "Destaque",
+          fields: [
+            { key: "bg_image", type: "image", label: "Imagem de fundo", default: "" },
+            {
+              key: "bg_color",
+              type: "palette",
+              label: "Cor de fundo (se não houver imagem)",
+              default: "#ef4444",
+            },
+            { key: "title", type: "text", label: "Título", bilingue: true, default: "" },
+            { key: "subtitle", type: "text", label: "Subtítulo", bilingue: true, default: "" },
+            { key: "end_date", type: "datahora", label: "Termina em", default: "" },
+            { key: "link_url", type: "url", label: "Link do banner", default: "" },
+            { key: "limit", type: "number", label: "Quantos produtos no carrossel", default: 12 },
+          ],
+        },
+      },
+    },
+  },
+];
