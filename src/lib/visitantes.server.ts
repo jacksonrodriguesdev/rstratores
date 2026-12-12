@@ -46,6 +46,7 @@ export async function resumoVisitantes(
         visitor_id: true,
         ip_hash: true,
         id: true,
+        language: true,
       },
     }),
   ]);
@@ -148,6 +149,25 @@ export async function resumoVisitantes(
     })),
     "sessoes",
   );
+  // Idioma por país: quem entrou em espanhol e quem em /pt, quantas chamaram no WhatsApp e
+  // quantas sessões que entraram em espanhol passaram para o português (faixa de idioma)
+  const idiomaPorPais = ordenar(
+    agrupar((s) => `${s.pais ?? "?"}|${s.idioma ?? "?"}`).map((g) => {
+      const [code, idioma] = g.k.split("|");
+      const doGrupo = lista.filter((s) => (s.pais ?? "?") === code && (s.idioma ?? "?") === idioma);
+      return {
+        code,
+        nome: g.amostra.paisNome ?? code,
+        idioma: (idioma === "?" ? null : idioma) as "es" | "pt" | null,
+        visitantes: g.visitantes,
+        sessoes: g.sessoes,
+        whatsapp: g.whatsapp,
+        trocouParaPt: idioma === "es" ? doGrupo.filter((s) => s.viuPt).length : 0,
+      };
+    }),
+    "sessoes",
+  ).slice(0, 20);
+
   const simples = (f: (s: SessaoBase) => string | null) =>
     ordenar(
       agrupar(f).map((g) => ({ nome: g.k, sessoes: g.sessoes })),
@@ -210,6 +230,7 @@ export async function resumoVisitantes(
       ? 0
       : lista.filter((s) => s.meio === "pago" && s.pais && s.pais !== "UY").length,
     cidades,
+    idiomaPorPais,
     fontes,
     campanhas,
     dispositivos: simples((s) => s.aparelho),
@@ -233,6 +254,7 @@ export async function resumoVisitantes(
       fonte: l.fonte,
       device: l.device,
       browser: l.browser,
+      idioma: l.language?.startsWith("pt:") ? "pt" : l.language?.startsWith("es:") ? "es" : null,
       visitante: (l.visitor_id || l.ip_hash || `v${l.id}`).slice(0, 8),
     })),
   };

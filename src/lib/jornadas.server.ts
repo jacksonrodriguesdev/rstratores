@@ -52,6 +52,10 @@ export type SessaoBase = Omit<Sessao, "visitaN" | "usuario"> & {
   lat: number | null;
   lon: number | null;
   caminhos: Record<string, number>;
+  // Idioma do site na página de entrada ("es" = /, "pt" = /pt; null = antes de gravar o idioma)
+  // e se a sessão chegou a ver alguma página em português (ex.: trocou pela faixa de idioma)
+  idioma: "es" | "pt" | null;
+  viuPt: boolean;
 };
 export type Passo = {
   t: number;
@@ -84,6 +88,7 @@ export type Linha = {
   os: string | null;
   browser: string | null;
   user_id: number | null;
+  language: string | null; // "es:pt-BR" = idioma do site + idioma do navegador
 };
 export const SELECT_LINHA = {
   id: true,
@@ -105,6 +110,7 @@ export const SELECT_LINHA = {
   os: true,
   browser: true,
   user_id: true,
+  language: true,
 } as const;
 
 const visitanteDe = (l: Linha) => l.visitor_id || l.ip_hash || `v${l.id}`;
@@ -182,6 +188,8 @@ function resumir(id: string, ls: Linha[]): SessaoBase {
   let entrada = "",
     saida = "";
   const caminhos: Record<string, number> = {};
+  let idioma: "es" | "pt" | null = null;
+  let viuPt = false;
   for (const l of ls) {
     const e = evento(l.path);
     if (e) {
@@ -199,7 +207,16 @@ function resumir(id: string, ls: Linha[]): SessaoBase {
       }
     } else {
       paginas++;
-      if (!entrada) entrada = l.path;
+      const lingua = l.language?.startsWith("pt:")
+        ? "pt"
+        : l.language?.startsWith("es:")
+          ? "es"
+          : null;
+      if (!entrada) {
+        entrada = l.path;
+        idioma = lingua;
+      }
+      if (lingua === "pt") viuPt = true;
       saida = l.path;
       if (l.path.startsWith("/produto/")) a.produtos++;
       if (l.path.startsWith("/catalogos/ver/")) a.catalogos++;
@@ -238,6 +255,8 @@ function resumir(id: string, ls: Linha[]): SessaoBase {
     acoes: a,
     userId: (pega("user_id") as number | null) ?? null,
     caminhos,
+    idioma,
+    viuPt,
   };
 }
 
@@ -275,6 +294,8 @@ function juntar(a: SessaoBase, b: SessaoBase): SessaoBase {
     lat: p.lat ?? q.lat,
     lon: p.lon ?? q.lon,
     userId: p.userId ?? q.userId,
+    idioma: p.idioma ?? q.idioma ?? null,
+    viuPt: !!(p.viuPt || q.viuPt),
   };
 }
 

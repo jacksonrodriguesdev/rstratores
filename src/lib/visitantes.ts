@@ -35,6 +35,10 @@ export type Visitantes = {
       lon: number | null;
     }
   >;
+  // Sessões por país × idioma da página de entrada (null = antes de gravar o idioma)
+  idiomaPorPais: Array<
+    Grupo & { code: string; nome: string; idioma: "es" | "pt" | null; trocouParaPt: number }
+  >;
   fontes: Array<Grupo & { fonte: string; meio: string }>;
   campanhas: Array<Grupo & { campanha: string; fonte: string; meio: string }>;
   dispositivos: Array<{ nome: string; sessoes: number }>;
@@ -52,6 +56,7 @@ export type Visitantes = {
     fonte: string | null;
     device: string | null;
     browser: string | null;
+    idioma: "es" | "pt" | null;
     visitante: string;
   }>;
 };

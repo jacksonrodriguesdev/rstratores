@@ -30,8 +30,7 @@ import { PopupAcesso } from "@/components/PopupAcesso";
 import { AppPwa } from "@/components/AppInstalavel";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MobileTabBar } from "@/components/MobileTabBar";
-// Popup de sugestão de idioma (pt) desativado — maioria dos usuários é uruguaia.
-// import { SugestaoIdioma } from "@/components/SugestaoIdioma";
+import { SugestaoIdioma } from "@/components/SugestaoIdioma";
 import { IndicacaoAmigo } from "@/components/IndicacaoAmigo";
 import { FotoPiezaModal } from "@/components/FotoPieza";
 import { Toaster } from "@/components/ui/sonner";
@@ -272,6 +271,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SegmentProvider>
         <CartProvider>
+          {/* Faixa "Ver em português / en español" pelo país do IP (só no Brasil ou no Uruguai
+              conforme o idioma da página): src/components/SugestaoIdioma.tsx */}
+          {!etiqueta && <SugestaoIdioma />}
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
           {!etiqueta && (
@@ -281,8 +283,6 @@ function RootComponent() {
               <VisitTracker />
               <AppPwa />
               {!avaliar && <PopupAcesso />}
-              {/* Popup de sugestão de idioma (pt) desativado: a maioria dos usuários é uruguaia. */}
-              {/* {!avaliar && <SugestaoIdioma />} */}
               {!avaliar && <IndicacaoAmigo />}
               {!avaliar && <FotoPiezaModal />}
             </>

@@ -9,7 +9,7 @@ import { localDe } from "./locais-anuncio";
 import { eventosProntos, caminhoDoEvento } from "./eventos-db.server";
 import { sessoesDeLinhas, SELECT_LINHA, type Linha, type SessaoBase } from "./jornadas.server";
 
-export const VERSAO = 3; // 2: grava também as sessões do dia (analise_sessao); 3: sem robôs (whereHumano)
+export const VERSAO = 4; // 2: grava também as sessões do dia (analise_sessao); 3: sem robôs (whereHumano); 4: idioma da sessão (es × /pt)
 const H = 3600_000;
 const FUSO = -3 * H; // Uruguai (UTC−3, sem horário de verão)
 const EV = "/_evento/";

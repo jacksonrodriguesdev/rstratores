@@ -156,6 +156,7 @@ import { Route as ApiPublicCarrinhoRouteImport } from './routes/api/public/carri
 import { Route as ApiPublicContatoWhatsappRouteImport } from './routes/api/public/contato-whatsapp'
 import { Route as ApiPublicEmailBajaRouteImport } from './routes/api/public/email-baja'
 import { Route as ApiPublicEmpresasListaRouteImport } from './routes/api/public/empresas-lista'
+import { Route as ApiPublicPaisRouteImport } from './routes/api/public/pais'
 import { Route as ApiPublicPushRouteImport } from './routes/api/public/push'
 import { Route as ApiPublicQuotesRouteImport } from './routes/api/public/quotes'
 import { Route as ApiPublicResendWebhookRouteImport } from './routes/api/public/resend-webhook'
@@ -972,6 +973,11 @@ const ApiPublicEmpresasListaRoute = ApiPublicEmpresasListaRouteImport.update({
   path: '/api/public/empresas-lista',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaisRoute = ApiPublicPaisRouteImport.update({
+  id: '/api/public/pais',
+  path: '/api/public/pais',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPushRoute = ApiPublicPushRouteImport.update({
   id: '/api/public/push',
   path: '/api/public/push',
@@ -1545,6 +1551,7 @@ export interface FileRoutesByFullPath {
   '/api/public/contato-whatsapp': typeof ApiPublicContatoWhatsappRoute
   '/api/public/email-baja': typeof ApiPublicEmailBajaRoute
   '/api/public/empresas-lista': typeof ApiPublicEmpresasListaRoute
+  '/api/public/pais': typeof ApiPublicPaisRoute
   '/api/public/push': typeof ApiPublicPushRoute
   '/api/public/quotes': typeof ApiPublicQuotesRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
@@ -1769,6 +1776,7 @@ export interface FileRoutesByTo {
   '/api/public/contato-whatsapp': typeof ApiPublicContatoWhatsappRoute
   '/api/public/email-baja': typeof ApiPublicEmailBajaRoute
   '/api/public/empresas-lista': typeof ApiPublicEmpresasListaRoute
+  '/api/public/pais': typeof ApiPublicPaisRoute
   '/api/public/push': typeof ApiPublicPushRoute
   '/api/public/quotes': typeof ApiPublicQuotesRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
@@ -1996,6 +2004,7 @@ export interface FileRoutesById {
   '/api/public/contato-whatsapp': typeof ApiPublicContatoWhatsappRoute
   '/api/public/email-baja': typeof ApiPublicEmailBajaRoute
   '/api/public/empresas-lista': typeof ApiPublicEmpresasListaRoute
+  '/api/public/pais': typeof ApiPublicPaisRoute
   '/api/public/push': typeof ApiPublicPushRoute
   '/api/public/quotes': typeof ApiPublicQuotesRoute
   '/api/public/resend-webhook': typeof ApiPublicResendWebhookRoute
@@ -2224,6 +2233,7 @@ export interface FileRouteTypes {
     | '/api/public/contato-whatsapp'
     | '/api/public/email-baja'
     | '/api/public/empresas-lista'
+    | '/api/public/pais'
     | '/api/public/push'
     | '/api/public/quotes'
     | '/api/public/resend-webhook'
@@ -2448,6 +2458,7 @@ export interface FileRouteTypes {
     | '/api/public/contato-whatsapp'
     | '/api/public/email-baja'
     | '/api/public/empresas-lista'
+    | '/api/public/pais'
     | '/api/public/push'
     | '/api/public/quotes'
     | '/api/public/resend-webhook'
@@ -2674,6 +2685,7 @@ export interface FileRouteTypes {
     | '/api/public/contato-whatsapp'
     | '/api/public/email-baja'
     | '/api/public/empresas-lista'
+    | '/api/public/pais'
     | '/api/public/push'
     | '/api/public/quotes'
     | '/api/public/resend-webhook'
@@ -2841,6 +2853,7 @@ export interface RootRouteChildren {
   ApiPublicContatoWhatsappRoute: typeof ApiPublicContatoWhatsappRoute
   ApiPublicEmailBajaRoute: typeof ApiPublicEmailBajaRoute
   ApiPublicEmpresasListaRoute: typeof ApiPublicEmpresasListaRoute
+  ApiPublicPaisRoute: typeof ApiPublicPaisRoute
   ApiPublicPushRoute: typeof ApiPublicPushRoute
   ApiPublicQuotesRoute: typeof ApiPublicQuotesRoute
   ApiPublicResendWebhookRoute: typeof ApiPublicResendWebhookRoute
@@ -3939,6 +3952,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEmpresasListaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/pais': {
+      id: '/api/public/pais'
+      path: '/api/public/pais'
+      fullPath: '/api/public/pais'
+      preLoaderRoute: typeof ApiPublicPaisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/push': {
       id: '/api/public/push'
       path: '/api/public/push'
@@ -4792,6 +4812,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicContatoWhatsappRoute: ApiPublicContatoWhatsappRoute,
   ApiPublicEmailBajaRoute: ApiPublicEmailBajaRoute,
   ApiPublicEmpresasListaRoute: ApiPublicEmpresasListaRoute,
+  ApiPublicPaisRoute: ApiPublicPaisRoute,
   ApiPublicPushRoute: ApiPublicPushRoute,
   ApiPublicQuotesRoute: ApiPublicQuotesRoute,
   ApiPublicResendWebhookRoute: ApiPublicResendWebhookRoute,

@@ -26,6 +26,8 @@ async function main() {
   assert.ok(t.startsWith("30250100 · "), `código na frente: ${t}`);
   assert.ok(t.length <= 60, `até 60 caracteres: ${t}`);
   assert.equal(t.match(/30250100/g)?.length, 1, "código uma vez só");
+  // Sem "Uruguay" no título: o Google também mostra a versão em espanhol no Brasil
+  assert.ok(!t.includes("Uruguay"), `título es sem Uruguay: ${t}`);
   const repetido = tituloPeca(
     {
       sku: "000026JCT",

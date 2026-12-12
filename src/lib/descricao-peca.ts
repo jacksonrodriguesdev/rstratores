@@ -926,8 +926,10 @@ function tituloPecaCodigo(p: PecaTexto, idioma: Idioma): string {
   if (!nome.includes(" ")) nome += idioma === "pt" ? " para trator" : " para tractor";
   const marcaTxt = marca && !sem(nome).includes(sem(marca)) ? ` ${marca}` : "";
   const inicio = `${codigo} · `;
-  // Português (Sul do Brasil): a região no fim, como o "Uruguay" do espanhol
-  const fim = idioma === "pt" ? " | RS, SC e PR" : " | Uruguay";
+  // Português (Sul do Brasil): a região no fim. Espanhol: só a marca da loja, sem "Uruguay":
+  // o Google mostra a versão em espanhol também para quem busca o código no Brasil, e o
+  // "| Uruguay" no resultado espantava esse cliente (Search Console, dez/2026)
+  const fim = idioma === "pt" ? " | RS, SC e PR" : " | AGRO PARTS";
   const cabe = 60 - inicio.length - marcaTxt.length;
   if (nome.length <= cabe - fim.length) return `${inicio}${nome}${marcaTxt}${fim}`;
   if (nome.length <= cabe) return `${inicio}${nome}${marcaTxt}`;

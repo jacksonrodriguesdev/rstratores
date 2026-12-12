@@ -17,6 +17,9 @@ import { EChart } from "@/components/admin/EChart";
 import { getVisitantesFn, type Visitantes } from "@/lib/visitantes";
 import { cn } from "@/lib/utils";
 import { esc } from "@/lib/email-template";
+import { comPrefixo } from "@/lib/idioma";
+
+const IDIOMA = { es: "🇺🇾 ES", pt: "🇧🇷 PT" } as const;
 
 export const Route = createFileRoute("/admin/visitantes")({
   component: VisitantesPage,
@@ -591,6 +594,28 @@ function Paineis({
         )}
       </Card>
 
+      <Card className="p-4">
+        <h2 className="mb-1 font-semibold">Idioma por país</h2>
+        <p className="mb-3 text-xs text-muted-foreground">
+          Em que versão do site cada sessão entrou (espanhol em «/», português em «/pt»). «Passou
+          para /pt»: entrou em espanhol e depois viu alguma página em português (ex.: pela faixa
+          «Está no Brasil?», que aparece para quem está no Brasil). «Sem dado»: visitas de antes de
+          o idioma ser gravado.
+        </p>
+        <Tabela
+          cab={["País", "Entrou em", "Sessões", "Visitantes", "WhatsApp", "Conv.", "Passou p/ /pt"]}
+          linhas={data.idiomaPorPais.map((g) => [
+            `${bandeira(g.code)} ${nomePais(g.code, g.nome)}`,
+            g.idioma ? IDIOMA[g.idioma] : "sem dado",
+            fmt(g.sessoes),
+            fmt(g.visitantes),
+            fmt(g.whatsapp),
+            taxa(g.whatsapp, g.sessoes),
+            g.idioma === "es" ? `${fmt(g.trocouParaPt)} (${taxa(g.trocouParaPt, g.sessoes)})` : "—",
+          ])}
+        />
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-4">
           <h2 className="mb-2 flex items-center gap-2 font-semibold">
@@ -631,7 +656,7 @@ function Paineis({
         </h2>
         <div className="max-h-[420px] overflow-auto">
           <Tabela
-            cab={["Quando", "Local", "Canal", "Aparelho", "Página", "Visitante"]}
+            cab={["Quando", "Local", "Canal", "Aparelho", "Idioma", "Página", "Visitante"]}
             linhas={data.recentes.map((r) => [
               new Date(r.quando).toLocaleString("pt-BR", {
                 timeZone: "America/Montevideo",
@@ -645,7 +670,9 @@ function Paineis({
                 : `${bandeira(r.code)} ${nomePais(r.code, "Desconhecido")}`,
               r.fonte ? fonteNome(r.fonte) : "—",
               [r.device, r.browser].filter(Boolean).join(" · ") || "—",
-              r.path,
+              r.idioma ? IDIOMA[r.idioma] : "—",
+              // O caminho é gravado sem o "/pt": mostra o endereço que a pessoa viu de verdade
+              r.idioma === "pt" ? comPrefixo(r.path, "pt") : r.path,
               r.visitante,
             ])}
           />

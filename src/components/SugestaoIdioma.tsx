@@ -5,105 +5,124 @@ import { BandeiraBrasil, BandeiraUruguay } from "@/components/Bandeiras";
 import { useIdioma } from "@/lib/idioma";
 import { trocarIdioma } from "@/components/SeletorIdioma";
 
-// Convite para trocar de idioma (sem redirecionar sozinho, que atrapalha o Google e quem
-// escolheu de propósito): na versão em espanhol, para quem parece estar no Brasil (navegador
-// em português ou fuso horário do Brasil); na versão /pt, para navegador em espanhol.
-// Some para sempre depois de escolher um idioma ou fechar.
+// Faixa no topo para trocar de idioma, decidida pelo PAÍS DO IP (não pelo navegador: muito
+// uruguaio tem o celular em português e muito brasileiro da fronteira tem fuso do Uruguai):
+// - página em espanhol + visitante no Brasil  -> "Ver em português, com preço em R$"
+// - página /pt         + visitante no Uruguai -> "Ver en español, con precios en $U"
+// Sem redirecionar sozinho (atrapalha o Google e quem escolheu de propósito). Some na sessão
+// ao fechar e para sempre depois de escolher um idioma no seletor.
 const ESCOLHIDO = "idioma_escolhido";
-const FECHADO = "idioma_sugestao_fechada";
-const FUSOS_BR =
-  /^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Santarem|Noronha)$/;
+const FECHADO = "idioma_faixa_fechada"; // sessionStorage: volta na próxima visita
+const PAIS = "ap_pais"; // sessionStorage: uma consulta por sessão
 
-const ler = (k: string) => {
+function ler(area: "local" | "session", k: string) {
   try {
-    return localStorage.getItem(k);
+    return (area === "local" ? localStorage : sessionStorage).getItem(k);
   } catch {
-    return "x"; // sem acesso ao armazenamento: não incomoda
-  }
-};
-
-function pareceBrasil() {
-  const linguas = navigator.languages?.length ? navigator.languages : [navigator.language];
-  if (linguas.some((l) => /^pt/i.test(l))) return true;
-  try {
-    return FUSOS_BR.test(Intl.DateTimeFormat().resolvedOptions().timeZone);
-  } catch {
-    return false;
+    return "x"; // sem armazenamento: não incomoda
   }
 }
-const navegadorEmEspanhol = () => /^es/i.test(navigator.language || "");
+
+async function paisDoVisitante(): Promise<string> {
+  const salvo = ler("session", PAIS);
+  if (salvo !== null) return salvo;
+  const r = await fetch("/api/public/pais")
+    .then((x) => x.json())
+    .catch(() => ({ pais: null }));
+  const pais = typeof r?.pais === "string" ? r.pais : "";
+  try {
+    sessionStorage.setItem(PAIS, pais);
+  } catch {
+    /* modo privado */
+  }
+  return pais;
+}
+
+// Páginas onde a faixa não faz sentido (admin, áreas só do Uruguai, telas de app)
+const SEM_FAIXA =
+  /^\/(admin|login|despachante|convite-despachante|catalogos\/ver\/|empresas|avaliar|pedido)/;
 
 export function SugestaoIdioma() {
   const idioma = useIdioma();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [mostrar, setMostrar] = useState(false);
+  const [pais, setPais] = useState<string | null>(null);
+  const [fechado, setFechado] = useState(false);
 
   useEffect(() => {
-    if (ler(ESCOLHIDO) || ler(FECHADO)) return;
-    // Site para o Uruguai: na versão em espanhol não oferece mais o português; na versão /pt,
-    // sugere o espanhol para quem tem o navegador em espanhol
-    const sugerir = idioma === "es" ? pareceBrasil() : navegadorEmEspanhol();
-    // Espera um pouco: não aparece junto com o carregamento da página
-    const t = sugerir ? setTimeout(() => setMostrar(true), 2500) : undefined;
-    return () => clearTimeout(t);
+    const escolhido = ler("local", ESCOLHIDO);
+    // Já escolheu o idioma desta página: respeita
+    if (escolhido === idioma || ler("session", FECHADO)) return;
+    let vivo = true;
+    paisDoVisitante().then((p) => vivo && setPais(p));
+    return () => {
+      vivo = false;
+    };
   }, [idioma]);
 
-  // Área de empresas (atacado) é só para o Uruguai, em espanhol
-  if (
-    !mostrar ||
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/despachante") ||
-    pathname.startsWith("/convite-despachante") ||
-    pathname.startsWith("/catalogos/ver/") ||
-    pathname.startsWith("/empresas")
-  )
-    return null;
+  const paraPt = idioma === "es" && pais === "BR";
+  const paraEs = idioma === "pt" && pais === "UY";
+  if (fechado || (!paraPt && !paraEs) || SEM_FAIXA.test(pathname)) return null;
 
   const fechar = () => {
     try {
-      localStorage.setItem(FECHADO, "1");
+      sessionStorage.setItem(FECHADO, "1");
     } catch {
       /* modo privado */
     }
-    setMostrar(false);
+    setFechado(true);
   };
-  const paraPt = idioma === "es";
+  const peca = pathname.startsWith("/produto/");
 
+  // Presa embaixo (o cabeçalho é fixo no topo), logo acima da barra de abas do celular
   return (
     <div
-      role="dialog"
-      data-sugestao-idioma
+      role="region"
+      data-faixa-idioma
       aria-label={paraPt ? "Ver o site em português" : "Ver el sitio en español"}
-      className="fixed inset-x-3 bottom-[calc(var(--barra-inferior,0px)+0.75rem)] z-[90] mx-auto flex max-w-md animate-in slide-in-from-bottom-4 items-center gap-3 rounded-2xl bg-white p-3 pr-2 shadow-2xl ring-1 ring-black/10 md:bottom-5 md:left-5 md:right-auto"
+      className="fixed inset-x-0 bottom-[var(--barra-inferior,0px)] z-[90] bg-zinc-900 text-white shadow-[0_-4px_20px_rgba(0,0,0,0.25)] animate-in slide-in-from-bottom-4"
     >
-      {paraPt ? (
-        <BandeiraBrasil className="h-6 w-9 shrink-0 rounded" />
-      ) : (
-        <BandeiraUruguay className="h-6 w-9 shrink-0 rounded" />
-      )}
-      <div className="min-w-0 flex-1 text-sm">
-        <p className="font-bold text-zinc-900">
-          {paraPt ? "Está no Brasil?" : "¿Estás en Uruguay?"}
-        </p>
-        <p className="text-xs text-zinc-600">
-          {paraPt
-            ? "Veja o site em português, com preços em R$ e envio para o Sul do Brasil."
-            : "Mirá el sitio en español, con precios en $U."}
-        </p>
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2 text-sm">
+        {paraPt ? (
+          <BandeiraBrasil className="h-4 w-6 shrink-0 rounded-sm" />
+        ) : (
+          <BandeiraUruguay className="h-4 w-6 shrink-0 rounded-sm" />
+        )}
+        <button
+          onClick={() => trocarIdioma(paraPt ? "pt" : "es")}
+          className="min-w-0 flex-1 text-left leading-tight"
+        >
+          {paraPt ? (
+            <>
+              <b>Está no Brasil?</b>{" "}
+              <span className="hidden text-white/80 sm:inline">
+                {peca
+                  ? "Veja esta peça em português, com preço em R$."
+                  : "Veja o site em português, com preços em R$."}
+              </span>
+            </>
+          ) : (
+            <>
+              <b>¿Estás en Uruguay?</b>{" "}
+              <span className="hidden text-white/80 sm:inline">
+                Mirá el sitio en español, con precios en $U.
+              </span>
+            </>
+          )}
+        </button>
+        <button
+          onClick={() => trocarIdioma(paraPt ? "pt" : "es")}
+          className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary/90"
+        >
+          {paraPt ? "Ver em português" : "Ver en español"}
+        </button>
+        <button
+          onClick={fechar}
+          aria-label={paraPt ? "Fechar" : "Cerrar"}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
-      <button
-        onClick={() => trocarIdioma(paraPt ? "pt" : "es")}
-        className="shrink-0 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white hover:bg-primary/90"
-      >
-        {paraPt ? "Ver em português" : "Ver en español"}
-      </button>
-      <button
-        onClick={fechar}
-        aria-label={paraPt ? "Fechar" : "Cerrar"}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
-      >
-        <X className="h-4 w-4" />
-      </button>
     </div>
   );
 }
