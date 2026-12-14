@@ -234,6 +234,7 @@ const GRUPOS: Grupo[] = [
   {
     titulo: "Site",
     itens: [
+      { to: "/admin/cms", label: "CMS de Páginas (novo)", icon: LayoutTemplate },
       { to: "/admin/construtor", label: "Construtor da Home", icon: LayoutTemplate },
       { to: "/admin/homepage", label: "Página inicial (clássico)", icon: Home },
       { to: "/admin/banners", label: "Banners", icon: Image },
