@@ -4,7 +4,7 @@
 // - Admin, API e funções do servidor nunca passam pelo cache.
 // - Notificações push: mostra o aviso e abre a página ao tocar (src/lib/push.server.ts envia).
 // Mudou este arquivo? Suba a VERSAO para os aparelhos trocarem o cache antigo.
-const VERSAO = "v1";
+const VERSAO = "v2";
 const FIXOS = `agro-fixos-${VERSAO}`;
 const PRE = [
   "/offline.html",
