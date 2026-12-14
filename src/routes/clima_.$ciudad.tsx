@@ -87,11 +87,44 @@ export const Route = createFileRoute("/clima_/$ciudad")({
             })),
           }),
         },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Clima",
+                item: `${SITE_URL}${comPrefixo("/clima", cidade.idioma)}`,
+              },
+              { "@type": "ListItem", position: 2, name: rotulo(cidade), item: url },
+            ],
+          }),
+        },
       ],
     };
   },
   component: PaginaClimaCidade,
 });
+
+// Resumo textual único da semana (conteúdo próprio por cidade, a partir da previsão).
+function resumoSemana(c: CidadeClima, clima: ClimaResultado): string {
+  if (!clima.ok || !clima.dias.length) return "";
+  const dias = clima.dias;
+  const minS = Math.min(...dias.map((d) => d.min));
+  const maxS = Math.max(...dias.map((d) => d.max));
+  const chuvaS = Math.round(dias.reduce((s, d) => s + d.chuva, 0) * 10) / 10;
+  const diasChuva = dias.filter((d) => d.chuva >= 1).length;
+  const geada = dias.some((d) => d.min <= 3);
+  if (c.idioma === "pt") {
+    const d = diasChuva === 1 ? "dia" : "dias";
+    return `Nos próximos 7 dias em ${c.nome} (${UF_NOME[c.uf] ?? c.uf}), a temperatura varia de ${minS}° a ${maxS}°, com cerca de ${chuvaS} mm de chuva em ${diasChuva} ${d}.${geada ? " Há risco de geada no período — proteja a lavoura." : ""} Veja abaixo a previsão hora a hora, o mapa do clima e a melhor janela para pulverizar.`;
+  }
+  const d = diasChuva === 1 ? "día" : "días";
+  return `En los próximos 7 días en ${c.nome}, la temperatura va de ${minS}° a ${maxS}°, con unos ${chuvaS} mm de lluvia en ${diasChuva} ${d}.${geada ? " Hay riesgo de helada en el período — protegé el cultivo." : ""} Abajo tenés el pronóstico hora a hora, el mapa del clima y la mejor ventana para pulverizar.`;
+}
 
 function perguntas(c: CidadeClima) {
   const onde = rotulo(c);
@@ -160,6 +193,11 @@ function PaginaClimaCidade() {
             `Previsão de 7 dias para ${cidade.nome} (${UF_NOME[cidade.uf] ?? cidade.uf}): temperatura, chuva por hora, vento, geada e a melhor janela para pulverizar. Feito para o produtor rural.`,
           )}
         </p>
+        {resumoSemana(cidade, clima) && (
+          <p className="mt-2 max-w-3xl rounded-xl bg-white p-3 text-sm text-zinc-700 shadow-sm">
+            {resumoSemana(cidade, clima)}
+          </p>
+        )}
 
         <div className="mt-5">
           {!clima.ok ? (
