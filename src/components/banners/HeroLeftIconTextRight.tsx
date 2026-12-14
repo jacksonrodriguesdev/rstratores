@@ -1,12 +1,12 @@
 // Layout de conteúdo (port de hero_left_icon_text_right.vue do Avenida): imagem à esquerda,
 // bloco de ícone + título + subtítulo + botão à direita.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, str, img, type BannerCompProps } from "./_util";
 
 export function HeroLeftIconTextRight({ data, idioma }: BannerCompProps) {
   const wrapperBg = str(data.wrapper_bg) || "#7a7a7a";
-  const image = str(data.image);
-  const icon = str(data.icon);
+  const image = img(data.image);
+  const icon = img(data.icon);
   const title = txt(data, "title", idioma);
   const subtitle = txt(data, "subtitle", idioma);
   const textColor = str(data.text_color) || "#ffffff";

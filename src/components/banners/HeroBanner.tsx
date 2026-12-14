@@ -1,11 +1,11 @@
 // Hero Banner Responsivo (port de HeroBanner.vue do Avenida). Imagem desktop/mobile
 // com textos opcionais sobrepostos e botão. Ver docs/CMS_BANNERS.md.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, str, img, type BannerCompProps } from "./_util";
 
 export function HeroBanner({ data, idioma }: BannerCompProps) {
-  const imageDesktop = str(data.image_desktop);
-  const imageMobile = str(data.image_mobile) || imageDesktop;
+  const imageDesktop = img(data.image_desktop);
+  const imageMobile = img(data.image_mobile) || imageDesktop;
   const href = linkBanner(data.link_url, idioma);
   const title = txt(data, "title", idioma);
   const subtitle = txt(data, "subtitle", idioma);

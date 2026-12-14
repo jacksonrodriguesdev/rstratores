@@ -1,10 +1,10 @@
 // Layout de conteúdo (port de three_cards_main_image_four_thumbs.vue do Avenida): uma imagem
 // principal grande + quatro miniaturas ao lado, todas com link.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, img, type BannerCompProps } from "./_util";
 
 export function ThreeCardsMainImageFourThumbs({ data, idioma }: BannerCompProps) {
-  const mainImage = str(data.main_image);
+  const mainImage = img(data.main_image);
   const mainTitle = txt(data, "main_title", idioma);
   const mainUrl = linkBanner(data.main_url, idioma);
 
@@ -38,13 +38,13 @@ export function ThreeCardsMainImageFourThumbs({ data, idioma }: BannerCompProps)
       )}
       <div className="grid grid-cols-2 gap-4">
         {[1, 2, 3, 4].map((n) => {
-          const img = str(data[`thumb${n}_image`]);
+          const thumb = img(data[`thumb${n}_image`]);
           const url = linkBanner(data[`thumb${n}_url`], idioma);
           const inner = (
             <div className="relative h-[120px] overflow-hidden rounded-lg md:h-full">
-              {img ? (
+              {thumb ? (
                 <img
-                  src={img}
+                  src={thumb}
                   alt=""
                   className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                 />

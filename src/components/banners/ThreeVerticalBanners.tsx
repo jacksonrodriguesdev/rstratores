@@ -1,11 +1,11 @@
 // Três Destaques Verticais (port de ThreeVerticalBanners.vue do Avenida): 3 banners retrato.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, img, type BannerCompProps } from "./_util";
 
 export function ThreeVerticalBanners({ data, idioma }: BannerCompProps) {
   const cards = [1, 2, 3]
     .map((n) => ({
-      image: str(data[`b${n}_image`]),
+      image: img(data[`b${n}_image`]),
       title: txt(data, `b${n}_title`, idioma),
       href: linkBanner(data[`b${n}_link`], idioma),
     }))

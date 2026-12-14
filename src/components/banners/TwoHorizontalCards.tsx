@@ -1,13 +1,13 @@
 // Layout de conteúdo (port de two_horizontal_cards_text_left_image_right.vue do Avenida):
 // dois cards lado a lado, cada um com texto à esquerda e imagem à direita.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, str, img, type BannerCompProps } from "./_util";
 import type { DadosBanner, Idioma } from "../../lib/banners/tipos";
 
 function Card({ data, idioma, n }: { data: DadosBanner; idioma: Idioma; n: number }) {
   const title = txt(data, `card${n}_title`, idioma);
   const text = txt(data, `card${n}_text`, idioma);
-  const image = str(data[`card${n}_image`]);
+  const image = img(data[`card${n}_image`]);
   const url = linkBanner(data[`card${n}_url`], idioma);
   const bg = str(data[`card${n}_bg`]) || "#f4f4f5";
   const color = str(data[`card${n}_color`]) || "#111827";

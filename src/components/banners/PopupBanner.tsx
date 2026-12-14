@@ -2,10 +2,10 @@
 // com botão opcional. Dispensado pelo resto da sessão (sessionStorage).
 import { useEffect, useState } from "react";
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, num, str, type PopupCompProps } from "./_util";
+import { linkBanner, num, str, img, type PopupCompProps } from "./_util";
 
 export function PopupBanner({ id, data, idioma, preview = false }: PopupCompProps) {
-  const image = str(data.image);
+  const image = img(data.image);
   const bg = str(data.background_color) || "#ffffff";
   const width = str(data.popup_width) || "500px";
   const delay = num(data.delay_ms, 1200);

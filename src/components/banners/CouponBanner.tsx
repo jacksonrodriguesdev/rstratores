@@ -3,14 +3,14 @@
 // carrinho fica como gancho futuro, dependente do sistema de cupons. Ver [[carteira-cupons-port]].
 import { useState } from "react";
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, str, img, type BannerCompProps } from "./_util";
 
 export function CouponBanner({ data, idioma }: BannerCompProps) {
   const title =
     txt(data, "title", idioma) || (idioma === "pt" ? "Cupom de desconto" : "Cupón de descuento");
   const subtitle = txt(data, "subtitle", idioma);
   const code = str(data.coupon_code).toUpperCase();
-  const image = str(data.image);
+  const image = img(data.image);
   const bg = str(data.bg_color) || "#111827";
   const textColor = str(data.text_color) || "#ffffff";
   const codeBg = str(data.code_bg_color) || "#ffffff";

@@ -3,10 +3,10 @@
 // Obs.: o efeito de confete do original foi omitido (evita dependência extra).
 import type { CSSProperties } from "react";
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, num, str, type BannerCompProps } from "./_util";
+import { linkBanner, num, str, img, type BannerCompProps } from "./_util";
 
 export function ShoppableImageBanner({ data, idioma }: BannerCompProps) {
-  const bgImage = str(data.bg_image);
+  const bgImage = img(data.bg_image);
   const height = num(data.banner_height, 600);
   const hotspots = [1, 2, 3, 4, 5]
     .map((i) => ({
@@ -14,7 +14,7 @@ export function ShoppableImageBanner({ data, idioma }: BannerCompProps) {
       y: num(data[`h${i}_y`], 50),
       title: txt(data, `h${i}_title`, idioma),
       price: str(data[`h${i}_price`]),
-      image: str(data[`h${i}_image`]),
+      image: img(data[`h${i}_image`]),
       href: linkBanner(data[`h${i}_link`], idioma),
     }))
     .filter((h) => h.title);

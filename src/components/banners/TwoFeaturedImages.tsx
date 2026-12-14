@@ -1,11 +1,11 @@
 // Layout de conteúdo (port de two_featured_images_icon_text_each_side.vue do Avenida):
 // título + duas imagens em destaque, cada uma com título sobreposto e link.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, str, img, type BannerCompProps } from "./_util";
 import type { DadosBanner, Idioma } from "../../lib/banners/tipos";
 
 function Imagem({ data, idioma, n }: { data: DadosBanner; idioma: Idioma; n: number }) {
-  const image = str(data[`card${n}_image`]);
+  const image = img(data[`card${n}_image`]);
   const title = txt(data, `card${n}_title`, idioma);
   const url = linkBanner(data[`card${n}_url`], idioma);
   const inner = (

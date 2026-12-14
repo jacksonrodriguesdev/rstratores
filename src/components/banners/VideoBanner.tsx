@@ -2,7 +2,7 @@
 // (autoplay mudo em loop) e identidade visual lateral.
 import type { CSSProperties } from "react";
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, num, str, type BannerCompProps } from "./_util";
+import { linkBanner, num, str, img, type BannerCompProps } from "./_util";
 
 function youtubeEmbed(url: string): string | null {
   if (!url) return null;
@@ -15,8 +15,8 @@ function youtubeEmbed(url: string): string | null {
 }
 
 export function VideoBanner({ data, idioma }: BannerCompProps) {
-  const bgImage = str(data.background_image);
-  const logo = str(data.logo_image);
+  const bgImage = img(data.background_image);
+  const logo = img(data.logo_image);
   const embed = youtubeEmbed(str(data.youtube_url));
   const title = txt(data, "title", idioma);
   const titleColor = str(data.title_color) || "#ffffff";

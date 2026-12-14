@@ -1,10 +1,10 @@
 // Faixa de Newsletter/Engajamento (port de NewsletterBanner.vue do Avenida).
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, str, img, type BannerCompProps } from "./_util";
 
 export function NewsletterBanner({ data, idioma }: BannerCompProps) {
   const bgColor = str(data.bg_color) || "#1e40af";
-  const bgImage = str(data.bg_image);
+  const bgImage = img(data.bg_image);
   const title = txt(data, "title", idioma);
   const subtitle = txt(data, "subtitle", idioma);
   const buttonText = txt(data, "button_text", idioma);

@@ -1,16 +1,16 @@
 // Mosaico de Categorias (port de MosaicCategoriesBanner.vue do Avenida): 1 banner principal
 // grande à esquerda + 2 secundários à direita.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, img, type BannerCompProps } from "./_util";
 
 export function MosaicCategoriesBanner({ data, idioma }: BannerCompProps) {
   const main = {
-    image: str(data.main_image),
+    image: img(data.main_image),
     title: txt(data, "main_title", idioma),
     href: linkBanner(data.main_link, idioma),
   };
   const secs = [1, 2].map((n) => ({
-    image: str(data[`sec${n}_image`]),
+    image: img(data[`sec${n}_image`]),
     title: txt(data, `sec${n}_title`, idioma),
     href: linkBanner(data[`sec${n}_link`], idioma),
   }));

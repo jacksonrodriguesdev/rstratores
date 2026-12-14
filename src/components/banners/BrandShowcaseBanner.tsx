@@ -3,14 +3,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { resolverProdutosBanner } from "../../lib/banners/banners";
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, num, str, type BannerCompProps } from "./_util";
+import { linkBanner, num, str, img, type BannerCompProps } from "./_util";
 import { ProdutoCard } from "./ProdutoCard";
 
 export function BrandShowcaseBanner({ data, idioma }: BannerCompProps) {
   const title = txt(data, "title", idioma);
   const titleColor = str(data.title_color) || "#111827";
   const bgColor = str(data.background_color) || "#ffffff";
-  const logo = str(data.brand_logo);
+  const logo = img(data.brand_logo);
   const brandLink = linkBanner(data.brand_link, idioma);
   const buttonText =
     txt(data, "brand_button_text", idioma) ||

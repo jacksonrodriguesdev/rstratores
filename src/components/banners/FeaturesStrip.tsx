@@ -1,13 +1,13 @@
 // Barra de Benefícios (port de FeaturesStrip.vue do Avenida): faixa com até 4 benefícios.
 import { txt } from "../../lib/banners/tipos";
-import { str, type BannerCompProps } from "./_util";
+import { str, img, type BannerCompProps } from "./_util";
 
 export function FeaturesStrip({ data, idioma }: BannerCompProps) {
   const bg = str(data.background_color) || "#f8f9fa";
   const color = str(data.text_color) || "#333333";
   const itens = [1, 2, 3, 4]
     .map((n) => ({
-      icon: str(data[`item${n}_icon`]),
+      icon: img(data[`item${n}_icon`]),
       title: txt(data, `item${n}_title`, idioma),
       subtitle: txt(data, `item${n}_subtitle`, idioma),
     }))

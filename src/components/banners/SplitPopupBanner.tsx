@@ -2,7 +2,7 @@
 // botões opcionais à esquerda e imagem à direita. Dispensado pelo resto da sessão.
 import { useEffect, useState } from "react";
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, num, str, type PopupCompProps } from "./_util";
+import { linkBanner, num, str, img, type PopupCompProps } from "./_util";
 
 export function SplitPopupBanner({ id, data, idioma, preview = false }: PopupCompProps) {
   const bg = str(data.background_color) || "#222220";
@@ -14,7 +14,7 @@ export function SplitPopupBanner({ id, data, idioma, preview = false }: PopupCom
   const title = txt(data, "title", idioma);
   const description = txt(data, "description", idioma);
   const footerText = txt(data, "footer_text", idioma);
-  const image = str(data.image);
+  const image = img(data.image);
   const imageBg = str(data.image_background) || "#d97757";
   const delay = num(data.delay_ms, 1200);
 

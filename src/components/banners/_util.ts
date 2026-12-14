@@ -25,3 +25,13 @@ export function linkBanner(link: unknown, idioma: Idioma): string | undefined {
 export const str = (v: unknown): string => (typeof v === "string" ? v : "");
 export const num = (v: unknown, fallback: number): number =>
   typeof v === "number" && Number.isFinite(v) ? v : fallback;
+
+// Resolve a URL de uma imagem do banner. Uploads são gravados como caminho relativo
+// (ex.: "site/hero/123.webp") e servidos em /uploads/. URLs externas (http), absolutas
+// (/...) ou data: passam inalteradas. Idempotente — seguro aplicar em qualquer <img>.
+export const img = (v: unknown): string => {
+  const s = typeof v === "string" ? v.trim() : "";
+  if (!s) return "";
+  if (/^(https?:\/\/|\/|data:)/.test(s)) return s;
+  return `/uploads/${s}`;
+};

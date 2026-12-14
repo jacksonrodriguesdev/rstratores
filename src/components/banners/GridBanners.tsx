@@ -1,6 +1,6 @@
 // Grid de Ofertas (port de GridBanners.vue do Avenida). Mosaico de até 4 banners.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, num, str, type BannerCompProps } from "./_util";
+import { linkBanner, num, img, type BannerCompProps } from "./_util";
 
 const COLS: Record<number, string> = {
   1: "md:grid-cols-1",
@@ -13,7 +13,7 @@ export function GridBanners({ data, idioma }: BannerCompProps) {
   const cols = Math.min(4, Math.max(1, num(data.columns_desktop, 4)));
   const cards = [1, 2, 3, 4]
     .map((n) => ({
-      image: str(data[`card${n}_image`]),
+      image: img(data[`card${n}_image`]),
       href: linkBanner(data[`card${n}_link`], idioma),
       title: txt(data, `card${n}_title`, idioma),
     }))

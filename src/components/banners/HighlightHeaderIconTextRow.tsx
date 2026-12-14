@@ -1,11 +1,11 @@
 // Layout de conteúdo (port de highlight_header_plus_icon_text_row_below.vue do Avenida):
 // cabeçalho em destaque (ícone + título + botão) e uma linha de itens ícone + texto abaixo.
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, str, img, type BannerCompProps } from "./_util";
 import type { DadosBanner, Idioma } from "../../lib/banners/tipos";
 
 function Item({ data, idioma, n }: { data: DadosBanner; idioma: Idioma; n: number }) {
-  const icon = str(data[`item${n}_icon`]);
+  const icon = img(data[`item${n}_icon`]);
   const title = txt(data, `item${n}_title`, idioma);
   const text = txt(data, `item${n}_text`, idioma);
   if (!icon && !title && !text) return null;
@@ -23,7 +23,7 @@ function Item({ data, idioma, n }: { data: DadosBanner; idioma: Idioma; n: numbe
 export function HighlightHeaderIconTextRow({ data, idioma }: BannerCompProps) {
   const headerBg = str(data.header_bg) || "#7642a5";
   const headerColor = str(data.header_color) || "#ffffff";
-  const headerIcon = str(data.header_icon);
+  const headerIcon = img(data.header_icon);
   const headerTitle = txt(data, "header_title", idioma);
   const ctaText = txt(data, "cta_text", idioma);
   const ctaUrl = linkBanner(data.cta_url, idioma);

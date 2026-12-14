@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, str, type BannerCompProps } from "./_util";
+import { linkBanner, str, img, type BannerCompProps } from "./_util";
 
 type Marca = { logo: string; nome: string; link?: string };
 
@@ -11,7 +11,7 @@ export function PartnersCarouselBanner({ data, idioma }: BannerCompProps) {
   const title = txt(data, "title", idioma);
   const marcas: Marca[] = Array.isArray(data.marcas)
     ? (data.marcas as Record<string, unknown>[])
-        .map((m) => ({ logo: str(m.logo), nome: str(m.nome), link: linkBanner(m.link, idioma) }))
+        .map((m) => ({ logo: img(m.logo), nome: str(m.nome), link: linkBanner(m.link, idioma) }))
         .filter((m) => m.logo)
     : [];
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { resolverProdutosBanner } from "../../lib/banners/banners";
 import { txt } from "../../lib/banners/tipos";
-import { linkBanner, num, str, type BannerCompProps } from "./_util";
+import { linkBanner, num, str, img, type BannerCompProps } from "./_util";
 import { ProdutoCard } from "./ProdutoCard";
 
 const z2 = (n: number) => String(Math.max(0, n)).padStart(2, "0");
@@ -34,7 +34,7 @@ const Caixa = ({ v, r }: { v: string; r: string }) => (
 );
 
 export function FlashSaleBanner({ data, idioma }: BannerCompProps) {
-  const bgImage = str(data.bg_image);
+  const bgImage = img(data.bg_image);
   const bgColor = str(data.bg_color) || "#ef4444";
   const title =
     txt(data, "title", idioma) || (idioma === "pt" ? "Oferta Relâmpago!" : "¡Oferta Flash!");
