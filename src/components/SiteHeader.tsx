@@ -18,6 +18,7 @@ import {
   PackageSearch,
   ArrowRight,
   Store,
+  CloudSun,
   Heart,
   Bell,
   BookOpen,
@@ -624,6 +625,12 @@ export function SiteHeader() {
               </Link>
 
               <div className="flex-1" />
+              <Link
+                to="/clima"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-white/85 transition hover:bg-white/10 hover:text-white"
+              >
+                <CloudSun className="h-4 w-4 text-emerald-300" /> {t("Clima", "Clima")}
+              </Link>
               {idioma === "es" && (
                 <Link
                   to="/exportacion"

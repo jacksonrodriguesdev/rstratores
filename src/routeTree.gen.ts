@@ -17,6 +17,7 @@ import { Route as AyudaRouteImport } from './routes/ayuda'
 import { Route as BajaRouteImport } from './routes/baja'
 import { Route as BlackFridayRouteImport } from './routes/black-friday'
 import { Route as CadastroRouteImport } from './routes/cadastro'
+import { Route as ClimaRouteImport } from './routes/clima'
 import { Route as CompararRouteImport } from './routes/comparar'
 import { Route as ConviteDespachanteRouteImport } from './routes/convite-despachante'
 import { Route as CotizarRouteImport } from './routes/cotizar'
@@ -273,6 +274,11 @@ const BlackFridayRoute = BlackFridayRouteImport.update({
 const CadastroRoute = CadastroRouteImport.update({
   id: '/cadastro',
   path: '/cadastro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClimaRoute = ClimaRouteImport.update({
+  id: '/clima',
+  path: '/clima',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompararRoute = CompararRouteImport.update({
@@ -1415,6 +1421,7 @@ export interface FileRoutesByFullPath {
   '/baja': typeof BajaRoute
   '/black-friday': typeof BlackFridayRoute
   '/cadastro': typeof CadastroRoute
+  '/clima': typeof ClimaRoute
   '/comparar': typeof CompararRoute
   '/convite-despachante': typeof ConviteDespachanteRoute
   '/cotizar': typeof CotizarRoute
@@ -1641,6 +1648,7 @@ export interface FileRoutesByTo {
   '/baja': typeof BajaRoute
   '/black-friday': typeof BlackFridayRoute
   '/cadastro': typeof CadastroRoute
+  '/clima': typeof ClimaRoute
   '/comparar': typeof CompararRoute
   '/convite-despachante': typeof ConviteDespachanteRoute
   '/cotizar': typeof CotizarRoute
@@ -1868,6 +1876,7 @@ export interface FileRoutesById {
   '/baja': typeof BajaRoute
   '/black-friday': typeof BlackFridayRoute
   '/cadastro': typeof CadastroRoute
+  '/clima': typeof ClimaRoute
   '/comparar': typeof CompararRoute
   '/convite-despachante': typeof ConviteDespachanteRoute
   '/cotizar': typeof CotizarRoute
@@ -2097,6 +2106,7 @@ export interface FileRouteTypes {
     | '/baja'
     | '/black-friday'
     | '/cadastro'
+    | '/clima'
     | '/comparar'
     | '/convite-despachante'
     | '/cotizar'
@@ -2323,6 +2333,7 @@ export interface FileRouteTypes {
     | '/baja'
     | '/black-friday'
     | '/cadastro'
+    | '/clima'
     | '/comparar'
     | '/convite-despachante'
     | '/cotizar'
@@ -2549,6 +2560,7 @@ export interface FileRouteTypes {
     | '/baja'
     | '/black-friday'
     | '/cadastro'
+    | '/clima'
     | '/comparar'
     | '/convite-despachante'
     | '/cotizar'
@@ -2777,6 +2789,7 @@ export interface RootRouteChildren {
   BajaRoute: typeof BajaRoute
   BlackFridayRoute: typeof BlackFridayRoute
   CadastroRoute: typeof CadastroRoute
+  ClimaRoute: typeof ClimaRoute
   CompararRoute: typeof CompararRoute
   ConviteDespachanteRoute: typeof ConviteDespachanteRoute
   CotizarRoute: typeof CotizarRoute
@@ -2977,6 +2990,13 @@ declare module '@tanstack/react-router' {
       path: '/cadastro'
       fullPath: '/cadastro'
       preLoaderRoute: typeof CadastroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clima': {
+      id: '/clima'
+      path: '/clima'
+      fullPath: '/clima'
+      preLoaderRoute: typeof ClimaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/comparar': {
@@ -4736,6 +4756,7 @@ const rootRouteChildren: RootRouteChildren = {
   BajaRoute: BajaRoute,
   BlackFridayRoute: BlackFridayRoute,
   CadastroRoute: CadastroRoute,
+  ClimaRoute: ClimaRoute,
   CompararRoute: CompararRoute,
   ConviteDespachanteRoute: ConviteDespachanteRoute,
   CotizarRoute: CotizarRoute,

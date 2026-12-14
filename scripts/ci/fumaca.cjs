@@ -57,6 +57,8 @@ const PAGINAS = [
   ["/pt/guias/valtra-o-valmet", 200, ["Valtra ou Valmet"]],
   ["/cotizar", 200, ["<h1"]],
   ["/pt/orcamento", 200, ["<h1"]],
+  ["/clima", 200, ["Clima del campo"]],
+  ["/pt/clima", 200, ["Clima do campo"]],
   ["/pt/ajuda", 200, ["<h1"]],
   ["/pedido-rapido", 200, []],
   ["/login", 200, []],
