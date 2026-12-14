@@ -11,6 +11,7 @@ import type {
   RiscoFogo,
   BalancoHidrico,
   CidadeTemp,
+  Lugar,
 } from "./clima";
 import { CIDADES_MAPA } from "./clima";
 
@@ -285,6 +286,49 @@ function calcularAvisos(dias: DiaClima[], horas: HoraClima[], fogo: RiscoFogo): 
   if (janela) avisos.unshift({ tipo: "janela_pulverizacao", nivel: "info", dia: janela.hora });
 
   return avisos;
+}
+
+// Busca cidades/localidades pelo nome (geocoding Open-Meteo, grátis e sem chave).
+type RespostaGeo = {
+  results?: Array<{
+    name: string;
+    admin1?: string;
+    country?: string;
+    country_code?: string;
+    latitude: number;
+    longitude: number;
+  }>;
+};
+
+export async function buscarLugar(q: string, lang: string): Promise<Lugar[]> {
+  const termo = q.trim();
+  if (termo.length < 2) return [];
+  const params = new URLSearchParams({
+    name: termo,
+    count: "8",
+    language: lang === "es" ? "es" : "pt",
+    format: "json",
+  });
+  const chave = `lugar|${lang}|${termo.toLowerCase()}`;
+  const { emCache } = await import("./cache.server");
+  return emCache(chave, 60 * 60_000, async () => {
+    try {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`, {
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!res.ok) return [];
+      const j = (await res.json()) as RespostaGeo;
+      return (j.results ?? []).map((r) => ({
+        nome: r.name,
+        regiao: r.admin1 ?? null,
+        pais: r.country_code ?? r.country ?? null,
+        lat: r.latitude,
+        lon: r.longitude,
+      }));
+    } catch {
+      return [];
+    }
+  });
 }
 
 // Clima de uma cidade do pSEO (por slug), com cache em memória (stale-while-revalidate).

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ComponentType } from "react";
+import { useState, useRef, type ComponentType } from "react";
 import {
   Sun,
   Moon,
@@ -30,12 +30,15 @@ import {
   Zap,
   Sprout,
   Waves,
+  Search,
+  X,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useT, tr, linksIdioma, type Idioma } from "@/lib/idioma";
 import {
   obterClima,
   temperaturasCidades,
+  buscarLugar,
   descreverCodigo,
   rosaDosVentos,
   type GrupoClima,
@@ -43,6 +46,7 @@ import {
   type ClimaOk,
   type RiscoFogo,
   type BalancoHidrico,
+  type Lugar,
 } from "@/lib/clima";
 import { cidadesDoIdioma, type CidadeClima } from "@/lib/clima-cidades";
 
@@ -243,6 +247,7 @@ function ClimaPage() {
   const { t, idioma } = useT();
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [buscando, setBuscando] = useState(false);
+  const [gpsErro, setGpsErro] = useState<string | null>(null);
 
   const { data: clima = inicial, isFetching } = useQuery({
     queryKey: ["clima", coords?.lat ?? null, coords?.lon ?? null],
@@ -251,16 +256,43 @@ function ClimaPage() {
     staleTime: 10 * 60 * 1000,
   });
 
+  const irPara = (lat: number, lon: number) => {
+    setGpsErro(null);
+    setCoords({ lat, lon });
+  };
+
   const usarMinhaLocalizacao = () => {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) {
+      setGpsErro(
+        t(
+          "Tu navegador no comparte la ubicación. Buscá tu ciudad abajo.",
+          "Seu navegador não compartilha a localização. Busque sua cidade abaixo.",
+        ),
+      );
+      return;
+    }
+    setGpsErro(null);
     setBuscando(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setCoords({ lat: pos.coords.latitude, lon: pos.coords.longitude });
         setBuscando(false);
       },
-      () => setBuscando(false),
-      { timeout: 8000, enableHighAccuracy: true },
+      (err) => {
+        setBuscando(false);
+        setGpsErro(
+          err.code === err.PERMISSION_DENIED
+            ? t(
+                "Permiso denegado. Activá la ubicación para este sitio o buscá tu ciudad.",
+                "Permissão negada. Ative a localização para este site ou busque sua cidade.",
+              )
+            : t(
+                "No pudimos obtener tu ubicación. Probá de nuevo o buscá tu ciudad.",
+                "Não foi possível obter sua localização. Tente de novo ou busque sua cidade.",
+              ),
+        );
+      },
+      { timeout: 10000, enableHighAccuracy: true, maximumAge: 60000 },
     );
   };
 
@@ -291,7 +323,12 @@ function ClimaPage() {
           <PainelClima
             clima={clima}
             idioma={idioma}
-            acaoGps={{ carregando: isFetching || buscando, aoUsar: usarMinhaLocalizacao }}
+            acaoGps={{
+              carregando: isFetching || buscando,
+              aoUsar: usarMinhaLocalizacao,
+              erro: gpsErro,
+              aoEscolherLugar: irPara,
+            }}
           />
         )}
 
@@ -394,6 +431,116 @@ function ClimaPorCidade({ idioma }: { idioma: Idioma }) {
   );
 }
 
+// Busca de cidade/localidade (geocoding): o cliente digita e escolhe o ponto da previsão.
+function BuscaLugar({
+  idioma,
+  aoEscolher,
+}: {
+  idioma: Idioma;
+  aoEscolher: (lat: number, lon: number) => void;
+}) {
+  const t = (es: string, pt: string) => tr(idioma, es, pt);
+  const [q, setQ] = useState("");
+  const [res, setRes] = useState<Lugar[]>([]);
+  const [aberto, setAberto] = useState(false);
+  const [carregando, setCarregando] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pedido = useRef(0);
+
+  const aoDigitar = (v: string) => {
+    setQ(v);
+    if (timer.current) clearTimeout(timer.current);
+    if (v.trim().length < 2) {
+      setRes([]);
+      setAberto(false);
+      setCarregando(false);
+      return;
+    }
+    setCarregando(true);
+    setAberto(true);
+    const meu = ++pedido.current;
+    timer.current = setTimeout(async () => {
+      try {
+        const r = await buscarLugar({ data: { q: v, lang: idioma } });
+        if (meu !== pedido.current) return; // chegou resultado antigo
+        setRes(r);
+      } catch {
+        if (meu === pedido.current) setRes([]);
+      } finally {
+        if (meu === pedido.current) setCarregando(false);
+      }
+    }, 350);
+  };
+
+  const limpar = () => {
+    setQ("");
+    setRes([]);
+    setAberto(false);
+    setCarregando(false);
+  };
+
+  const escolher = (l: Lugar) => {
+    aoEscolher(l.lat, l.lon);
+    setAberto(false);
+    setQ(l.regiao ? `${l.nome}, ${l.regiao}` : l.nome);
+  };
+
+  return (
+    <div className="relative">
+      <div className="flex items-center gap-2 rounded-full bg-white/95 px-3 py-2 shadow">
+        <Search className="h-4 w-4 shrink-0 text-zinc-400" />
+        <input
+          type="text"
+          value={q}
+          onChange={(e) => aoDigitar(e.target.value)}
+          onFocus={() => res.length > 0 && setAberto(true)}
+          placeholder={t("Buscar ciudad o localidad…", "Buscar cidade ou localidade…")}
+          className="w-full min-w-0 bg-transparent text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+          aria-label={t("Buscar ubicación", "Buscar localização")}
+        />
+        {carregando ? (
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-zinc-400" />
+        ) : q ? (
+          <button
+            type="button"
+            onClick={limpar}
+            aria-label={t("Limpiar", "Limpar")}
+            className="shrink-0 text-zinc-400 transition hover:text-zinc-700"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        ) : null}
+      </div>
+      {aberto && (res.length > 0 || (!carregando && q.trim().length >= 2)) && (
+        <ul className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-xl bg-white py-1 text-left shadow-xl ring-1 ring-black/5">
+          {res.length > 0 ? (
+            res.map((l, i) => (
+              <li key={`${l.lat},${l.lon},${i}`}>
+                <button
+                  type="button"
+                  onClick={() => escolher(l)}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-zinc-700 transition hover:bg-zinc-100"
+                >
+                  <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate">
+                    <span className="font-semibold text-zinc-900">{l.nome}</span>
+                    {l.regiao ? `, ${l.regiao}` : ""}
+                    {l.pais ? ` · ${l.pais}` : ""}
+                  </span>
+                </button>
+              </li>
+            ))
+          ) : (
+            <li className="px-3 py-2 text-sm text-zinc-400">
+              {t("Sin resultados", "Sem resultados")}
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // Painel reutilizável (home /clima e páginas de cidade /clima/$ciudad). Quando recebe `acaoGps`,
 // mostra o botão "usar minha localização"; `nomeLocal` sobrescreve o nome exibido.
 export function PainelClima({
@@ -405,7 +552,12 @@ export function PainelClima({
   clima: ClimaOk;
   idioma: Idioma;
   nomeLocal?: string;
-  acaoGps?: { carregando: boolean; aoUsar: () => void };
+  acaoGps?: {
+    carregando: boolean;
+    aoUsar: () => void;
+    erro?: string | null;
+    aoEscolherLugar?: (lat: number, lon: number) => void;
+  };
 }) {
   const t = (es: string, pt: string) => tr(idioma, es, pt);
   const [diaSel, setDiaSel] = useState(0);
@@ -475,25 +627,41 @@ export function PainelClima({
         </div>
 
         {acaoGps && (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              onClick={acaoGps.aoUsar}
-              disabled={acaoGps.carregando}
-              className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-bold text-zinc-900 shadow transition hover:bg-white disabled:opacity-60"
-            >
-              {acaoGps.carregando ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Navigation className="h-4 w-4" />
-              )}
-              {t("Usar mi ubicación exacta", "Usar minha localização exata")}
-            </button>
-            {!local.preciso && (
-              <span className="text-xs text-white/80">
-                {t(
-                  "Mostramos tu región por el IP. Para tu campo exacto, tocá el botón.",
-                  "Mostramos sua região pelo IP. Para o seu campo exato, toque no botão.",
+          <div className="mt-5 space-y-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <button
+                onClick={acaoGps.aoUsar}
+                disabled={acaoGps.carregando}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-bold text-zinc-900 shadow transition hover:bg-white disabled:opacity-60"
+              >
+                {acaoGps.carregando ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Navigation className="h-4 w-4" />
                 )}
+                {t("Usar mi ubicación", "Usar minha localização")}
+              </button>
+              {acaoGps.aoEscolherLugar && (
+                <div className="sm:max-w-sm sm:flex-1">
+                  <BuscaLugar idioma={idioma} aoEscolher={acaoGps.aoEscolherLugar} />
+                </div>
+              )}
+            </div>
+            {acaoGps.erro ? (
+              <p className="flex items-center gap-1.5 rounded-lg bg-red-900/30 px-3 py-1.5 text-xs font-semibold text-white">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                {acaoGps.erro}
+              </p>
+            ) : !local.preciso ? (
+              <span className="block text-xs text-white/80">
+                {t(
+                  "Mostramos tu región por el IP. Tocá el botón o buscá tu ciudad para el pronóstico exacto.",
+                  "Mostramos sua região pelo IP. Toque no botão ou busque sua cidade para a previsão exata.",
+                )}
+              </span>
+            ) : (
+              <span className="block text-xs text-white/80">
+                {t("Mostrando el pronóstico de tu punto.", "Mostrando a previsão do seu ponto.")}
               </span>
             )}
           </div>

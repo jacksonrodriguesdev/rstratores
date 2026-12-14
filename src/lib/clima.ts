@@ -162,6 +162,25 @@ export const obterClima = createServerFn({ method: "GET" })
     return await (await import("./clima.server")).obterClima(data);
   });
 
+// Resultado da busca de um lugar (geocoding), para o cliente escolher a localização.
+export type Lugar = {
+  nome: string;
+  regiao: string | null;
+  pais: string | null;
+  lat: number;
+  lon: number;
+};
+
+// Busca cidades/localidades pelo nome (geocoding Open-Meteo) para a barra de localização.
+export const buscarLugar = createServerFn({ method: "GET" })
+  .validator((d: { q: string; lang?: string }) => ({
+    q: String(d?.q ?? "").slice(0, 80),
+    lang: d?.lang === "es" ? "es" : "pt",
+  }))
+  .handler(async ({ data }): Promise<Lugar[]> => {
+    return await (await import("./clima.server")).buscarLugar(data.q, data.lang);
+  });
+
 // Cidades do mapa: principais do Uruguai + Sul do Brasil (RS). nome, lat, lon, país.
 export const CIDADES_MAPA: { nome: string; lat: number; lon: number; pais: "UY" | "BR" }[] = [
   { nome: "Montevideo", lat: -34.9, lon: -56.19, pais: "UY" },
