@@ -9,11 +9,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type Dispatch,
   type SetStateAction,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import {
   ArrowDown,
@@ -344,35 +346,21 @@ function CMS() {
               </Button>
             </div>
           ) : (
-            <div
-              className={cn(
-                "mx-auto bg-white shadow-sm transition-all",
-                vista === "mobile"
-                  ? "w-[390px] max-w-full rounded-[2rem] ring-8 ring-zinc-900/90"
-                  : "w-full rounded-xl",
+            <PreviewFiel
+              banners={ordem.map((b) =>
+                b.id === sel && edit
+                  ? { ...b, internal_title: edit.titulo, pais: edit.pais, data: edit.data }
+                  : b,
               )}
-            >
-              <div className="overflow-hidden rounded-[inherit]">
-                {ordem.map((b, i) => (
-                  <BannerNoCanvas
-                    key={b.id}
-                    banner={
-                      b.id === sel && edit
-                        ? { ...b, internal_title: edit.titulo, pais: edit.pais, data: edit.data }
-                        : b
-                    }
-                    index={i}
-                    total={ordem.length}
-                    idioma={idioma}
-                    selecionado={sel === b.id}
-                    aoSelecionar={() => setSel(b.id)}
-                    aoSubir={() => mover(i, -1)}
-                    aoDescer={() => mover(i, 1)}
-                    aoApagar={() => apagar(b)}
-                  />
-                ))}
-              </div>
-            </div>
+              idioma={idioma}
+              largura={vista === "mobile" ? 390 : 1280}
+              vista={vista}
+              sel={sel}
+              onSelecionar={setSel}
+              onSubir={(i) => mover(i, -1)}
+              onDescer={(i) => mover(i, 1)}
+              onApagar={(b) => apagar(b)}
+            />
           )}
         </div>
 
@@ -502,101 +490,212 @@ function CanvasBtn({
   );
 }
 
-function BannerNoCanvas({
-  banner,
-  index,
-  total,
-  idioma,
-  selecionado,
-  aoSelecionar,
-  aoSubir,
-  aoDescer,
-  aoApagar,
-}: {
-  banner: Banner;
-  index: number;
-  total: number;
-  idioma: Idioma;
-  selecionado: boolean;
-  aoSelecionar: () => void;
-  aoSubir: () => void;
-  aoDescer: () => void;
-  aoApagar: () => void;
-}) {
+// Render fiel de um banner (o que aparece no site), usado dentro do iframe de prévia.
+function RenderFiel({ banner, idioma }: { banner: Banner; idioma: Idioma }) {
   const key = banner.template?.key;
   const ehPopup = !!key && POPUPS.has(key);
   const temRender = !!key && TEMPLATES_RENDERIZAVEIS.includes(key);
+  return (
+    <div className={cn(banner.status !== "published" && "opacity-60")}>
+      {ehPopup ? (
+        <div className="bg-zinc-800 px-4 py-8 text-center text-sm font-semibold text-white">
+          Pop-up — aparece sobre o site (não entra no fluxo da página)
+        </div>
+      ) : temRender ? (
+        <BannersDisplay banners={[banner]} idioma={idioma} />
+      ) : (
+        <div className="px-4 py-10 text-center text-sm text-zinc-500">
+          Render deste modelo ainda não portado. Os dados são salvos normalmente.
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Prévia FIEL: renderiza a página num iframe com a largura real do dispositivo (1280 desktop /
+// 390 mobile) e escala para caber na coluna. Dentro do iframe o CSS responde à largura própria,
+// então as quebras responsivas (md:), hero e botões ficam idênticos ao site. A seleção e as ações
+// ficam numa camada por cima (no admin), posicionada sobre cada banner.
+function PreviewFiel({
+  banners,
+  idioma,
+  largura,
+  vista,
+  sel,
+  onSelecionar,
+  onSubir,
+  onDescer,
+  onApagar,
+}: {
+  banners: Banner[];
+  idioma: Idioma;
+  largura: number;
+  vista: "desktop" | "mobile";
+  sel: number | null;
+  onSelecionar: (id: number) => void;
+  onSubir: (i: number) => void;
+  onDescer: (i: number) => void;
+  onApagar: (b: Banner) => void;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [doc, setDoc] = useState<Document | null>(null);
+  const [escala, setEscala] = useState(1);
+  const [altura, setAltura] = useState(600);
+  const [boxes, setBoxes] = useState<Record<number, { top: number; height: number }>>({});
+
+  // Escala conforme a largura disponível na coluna.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const medir = () => setEscala(Math.min(1, el.clientWidth / largura));
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [largura]);
+
+  // Copia os estilos do app (Tailwind) para dentro do iframe; acompanha o HMR do Vite em dev.
+  useEffect(() => {
+    if (!doc) return;
+    const copiar = () => {
+      doc.head.querySelectorAll("[data-cms-estilo]").forEach((n) => n.remove());
+      document.querySelectorAll('style, link[rel="stylesheet"]').forEach((n) => {
+        const c = n.cloneNode(true) as HTMLElement;
+        c.setAttribute("data-cms-estilo", "");
+        doc.head.appendChild(c);
+      });
+    };
+    copiar();
+    doc.body.style.margin = "0";
+    doc.body.style.background = "#fff";
+    const mo = new MutationObserver(copiar);
+    mo.observe(document.head, { childList: true });
+    return () => mo.disconnect();
+  }, [doc]);
+
+  // Mede a altura do conteúdo e a posição de cada banner (para posicionar os overlays).
+  useEffect(() => {
+    if (!doc) return;
+    const medir = () => {
+      setAltura(doc.body.scrollHeight || 600);
+      const novo: Record<number, { top: number; height: number }> = {};
+      doc.body.querySelectorAll<HTMLElement>("[data-bid]").forEach((el) => {
+        novo[Number(el.getAttribute("data-bid"))] = {
+          top: el.offsetTop,
+          height: el.offsetHeight,
+        };
+      });
+      setBoxes(novo);
+    };
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(doc.body);
+    return () => obs.disconnect();
+  }, [doc, banners, idioma, largura]);
+
+  const total = banners.length;
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={aoSelecionar}
-      aria-label={`Selecionar ${banner.internal_title}`}
-      className={cn(
-        "group relative block min-h-[60px] w-full cursor-pointer text-left",
-        selecionado
-          ? "z-10 ring-2 ring-inset ring-primary"
-          : "ring-2 ring-inset ring-transparent hover:ring-primary/30",
-      )}
-    >
-      {/* Render do banner — não interativo (cliques servem para selecionar) */}
+    <div ref={wrapRef} className="w-full">
       <div
         className={cn(
-          "pointer-events-none select-none",
-          banner.status !== "published" && "opacity-60",
+          "relative mx-auto overflow-hidden bg-white shadow-sm",
+          vista === "mobile" ? "rounded-[2rem] ring-8 ring-zinc-900/90" : "rounded-xl",
         )}
+        style={{ width: largura * escala, height: altura * escala }}
       >
-        {ehPopup ? (
-          <div className="bg-zinc-800 px-4 py-8 text-center text-sm font-semibold text-white">
-            Pop-up — aparece sobre o site (não entra no fluxo da página)
-          </div>
-        ) : temRender ? (
-          <BannersDisplay banners={[banner]} idioma={idioma} />
-        ) : (
-          <div className="px-4 py-10 text-center text-sm text-zinc-500">
-            Render deste modelo ainda não portado. Os dados são salvos normalmente.
-          </div>
-        )}
-      </div>
+        <iframe
+          ref={iframeRef}
+          title="Prévia do site"
+          srcDoc="<!DOCTYPE html><html><head></head><body></body></html>"
+          onLoad={() => setDoc(iframeRef.current?.contentDocument ?? null)}
+          scrolling="no"
+          style={{
+            width: largura,
+            height: altura,
+            border: 0,
+            transform: `scale(${escala})`,
+            transformOrigin: "top left",
+          }}
+        />
+        {doc
+          ? createPortal(
+              <div>
+                {banners.map((b) => (
+                  <div key={b.id} data-bid={b.id}>
+                    <RenderFiel banner={b} idioma={idioma} />
+                  </div>
+                ))}
+              </div>,
+              doc.body,
+            )
+          : null}
 
-      {/* Etiquetas: posição, título, país, status */}
-      <div className="pointer-events-none absolute left-2 top-2 z-30 flex max-w-[70%] flex-wrap items-center gap-1">
-        <span className="truncate rounded bg-zinc-900/85 px-1.5 py-0.5 text-[10px] font-bold text-white">
-          {index + 1}. {banner.internal_title}
-        </span>
-        <span className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-zinc-700 ring-1 ring-zinc-200">
-          {PAIS_ROTULO[banner.pais]}
-        </span>
-        <span
-          className={cn(
-            "rounded px-1.5 py-0.5 text-[10px] font-bold",
-            banner.status === "published"
-              ? "bg-green-500 text-white"
-              : "bg-amber-400 text-amber-950",
-          )}
-        >
-          {banner.status === "published" ? "no ar" : "rascunho"}
-        </span>
+        {/* Camada de interação: seleção + ações, por cima do iframe */}
+        <div className="absolute inset-0">
+          {banners.map((b, i) => {
+            const box = boxes[b.id];
+            if (!box) return null;
+            const selecionado = sel === b.id;
+            return (
+              <div
+                key={b.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelecionar(b.id)}
+                aria-label={`Selecionar ${b.internal_title}`}
+                className={cn(
+                  "group absolute left-0 w-full cursor-pointer",
+                  selecionado
+                    ? "ring-2 ring-inset ring-primary"
+                    : "ring-2 ring-inset ring-transparent hover:ring-primary/40",
+                )}
+                style={{ top: box.top * escala, height: box.height * escala }}
+              >
+                <div className="pointer-events-none absolute left-2 top-2 flex max-w-[70%] flex-wrap items-center gap-1">
+                  <span className="truncate rounded bg-zinc-900/85 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {i + 1}. {b.internal_title}
+                  </span>
+                  <span className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-zinc-700 ring-1 ring-zinc-200">
+                    {PAIS_ROTULO[b.pais]}
+                  </span>
+                  <span
+                    className={cn(
+                      "rounded px-1.5 py-0.5 text-[10px] font-bold",
+                      b.status === "published"
+                        ? "bg-green-500 text-white"
+                        : "bg-amber-400 text-amber-950",
+                    )}
+                  >
+                    {b.status === "published" ? "no ar" : "rascunho"}
+                  </span>
+                </div>
+                <div
+                  className={cn(
+                    "absolute right-2 top-2 flex gap-1 transition-opacity",
+                    selecionado ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+                  )}
+                >
+                  <CanvasBtn rotulo="Subir" onClick={() => onSubir(i)} disabled={i === 0}>
+                    <ArrowUp className="h-4 w-4" />
+                  </CanvasBtn>
+                  <CanvasBtn rotulo="Descer" onClick={() => onDescer(i)} disabled={i === total - 1}>
+                    <ArrowDown className="h-4 w-4" />
+                  </CanvasBtn>
+                  <CanvasBtn rotulo="Apagar" onClick={() => onApagar(b)} perigo>
+                    <Trash2 className="h-4 w-4" />
+                  </CanvasBtn>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
-
-      {/* Ações: subir/descer/apagar (aparecem no hover ou quando selecionado) */}
-      <div
-        className={cn(
-          "absolute right-2 top-2 z-30 flex gap-1 transition-opacity",
-          selecionado ? "opacity-100" : "opacity-0 group-hover:opacity-100",
-        )}
-      >
-        <CanvasBtn rotulo="Subir" onClick={aoSubir} disabled={index === 0}>
-          <ArrowUp className="h-4 w-4" />
-        </CanvasBtn>
-        <CanvasBtn rotulo="Descer" onClick={aoDescer} disabled={index === total - 1}>
-          <ArrowDown className="h-4 w-4" />
-        </CanvasBtn>
-        <CanvasBtn rotulo="Apagar" onClick={aoApagar} perigo>
-          <Trash2 className="h-4 w-4" />
-        </CanvasBtn>
-      </div>
+      <p className="mt-2 text-center text-[11px] text-zinc-400">
+        {vista === "mobile" ? "Simulando celular (390px)" : "Simulando desktop (1280px)"} · prévia
+        fiel do site
+      </p>
     </div>
   );
 }
