@@ -193,3 +193,10 @@ export const temperaturasCidades = createServerFn({ method: "GET" }).handler(
     return await (await import("./clima.server")).temperaturasCidades();
   },
 );
+
+// Clima de uma cidade do pSEO (por slug), com cache no servidor.
+export const climaCidade = createServerFn({ method: "GET" })
+  .validator((d: { slug: string }) => ({ slug: String(d?.slug ?? "").slice(0, 60) }))
+  .handler(async ({ data }): Promise<ClimaResultado> => {
+    return await (await import("./clima.server")).climaCidade(data.slug);
+  });

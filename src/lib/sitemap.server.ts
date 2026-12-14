@@ -293,6 +293,16 @@ export async function sitemapParte(arquivo: string): Promise<string | null> {
           );
         return linhas;
       })()),
+      // Central do Clima: hub (bilíngue es/pt) + 1 página por cidade (UY em es, Brasil em pt).
+      // changefreq=daily: a previsão muda todo dia, o Google deve recravar com frequência.
+      url(`/clima`, "<changefreq>daily</changefreq><priority>0.8</priority>"),
+      ...(await import("./clima-cidades")).CIDADES_CLIMA.map((c) =>
+        urlUnica(
+          `/clima/${c.slug}`,
+          c.idioma,
+          "<changefreq>daily</changefreq><priority>0.6</priority>",
+        ),
+      ),
       url(`/catalogos`, "<changefreq>weekly</changefreq><priority>0.7</priority>"),
       ...(await catalogosPublicos()).map((c) =>
         url(c.caminho, `<lastmod>${c.data}</lastmod><priority>0.7</priority>`),

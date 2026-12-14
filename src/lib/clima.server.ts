@@ -287,6 +287,15 @@ function calcularAvisos(dias: DiaClima[], horas: HoraClima[], fogo: RiscoFogo): 
   return avisos;
 }
 
+// Clima de uma cidade do pSEO (por slug), com cache em memória (stale-while-revalidate).
+export async function climaCidade(slug: string): Promise<ClimaResultado> {
+  const { cidadePorSlug } = await import("./clima-cidades");
+  const c = cidadePorSlug(slug);
+  if (!c) return { ok: false, erro: "cidade_desconhecida" };
+  const { emCache } = await import("./cache.server");
+  return emCache(`clima-cidade|${slug}`, 20 * 60_000, () => obterClima({ lat: c.lat, lon: c.lon }));
+}
+
 // Temperatura atual de cada cidade do mapa, numa única chamada multi-ponto da Open-Meteo.
 export async function temperaturasCidades(): Promise<CidadeTemp[]> {
   const params = new URLSearchParams({

@@ -80,6 +80,7 @@ import { Route as AdminVisitantesRouteImport } from './routes/admin.visitantes'
 import { Route as AvaliarCodigoRouteImport } from './routes/avaliar.$codigo'
 import { Route as CatalogosIndexRouteImport } from './routes/catalogos.index'
 import { Route as CatalogosSlugRouteImport } from './routes/catalogos.$slug'
+import { Route as ClimaCiudadRouteImport } from './routes/clima_.$ciudad'
 import { Route as DespachanteIndexRouteImport } from './routes/despachante.index'
 import { Route as DespachanteCotacoesRouteImport } from './routes/despachante.cotacoes'
 import { Route as DespachanteEmpresasRouteImport } from './routes/despachante.empresas'
@@ -589,6 +590,11 @@ const CatalogosIndexRoute = CatalogosIndexRouteImport.update({
 const CatalogosSlugRoute = CatalogosSlugRouteImport.update({
   id: '/catalogos/$slug',
   path: '/catalogos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClimaCiudadRoute = ClimaCiudadRouteImport.update({
+  id: '/clima_/$ciudad',
+  path: '/clima/$ciudad',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DespachanteIndexRoute = DespachanteIndexRouteImport.update({
@@ -1482,6 +1488,7 @@ export interface FileRoutesByFullPath {
   '/admin/visitantes': typeof AdminVisitantesRoute
   '/avaliar/$codigo': typeof AvaliarCodigoRoute
   '/catalogos/$slug': typeof CatalogosSlugRoute
+  '/clima/$ciudad': typeof ClimaCiudadRoute
   '/despachante/cotacoes': typeof DespachanteCotacoesRoute
   '/despachante/empresas': typeof DespachanteEmpresasRoute
   '/despachante/ferramentas': typeof DespachanteFerramentasRoute
@@ -1708,6 +1715,7 @@ export interface FileRoutesByTo {
   '/admin/visitantes': typeof AdminVisitantesRoute
   '/avaliar/$codigo': typeof AvaliarCodigoRoute
   '/catalogos/$slug': typeof CatalogosSlugRoute
+  '/clima/$ciudad': typeof ClimaCiudadRoute
   '/despachante/cotacoes': typeof DespachanteCotacoesRoute
   '/despachante/empresas': typeof DespachanteEmpresasRoute
   '/despachante/ferramentas': typeof DespachanteFerramentasRoute
@@ -1937,6 +1945,7 @@ export interface FileRoutesById {
   '/admin/visitantes': typeof AdminVisitantesRoute
   '/avaliar/$codigo': typeof AvaliarCodigoRoute
   '/catalogos/$slug': typeof CatalogosSlugRoute
+  '/clima_/$ciudad': typeof ClimaCiudadRoute
   '/despachante/cotacoes': typeof DespachanteCotacoesRoute
   '/despachante/empresas': typeof DespachanteEmpresasRoute
   '/despachante/ferramentas': typeof DespachanteFerramentasRoute
@@ -2167,6 +2176,7 @@ export interface FileRouteTypes {
     | '/admin/visitantes'
     | '/avaliar/$codigo'
     | '/catalogos/$slug'
+    | '/clima/$ciudad'
     | '/despachante/cotacoes'
     | '/despachante/empresas'
     | '/despachante/ferramentas'
@@ -2393,6 +2403,7 @@ export interface FileRouteTypes {
     | '/admin/visitantes'
     | '/avaliar/$codigo'
     | '/catalogos/$slug'
+    | '/clima/$ciudad'
     | '/despachante/cotacoes'
     | '/despachante/empresas'
     | '/despachante/ferramentas'
@@ -2621,6 +2632,7 @@ export interface FileRouteTypes {
     | '/admin/visitantes'
     | '/avaliar/$codigo'
     | '/catalogos/$slug'
+    | '/clima_/$ciudad'
     | '/despachante/cotacoes'
     | '/despachante/empresas'
     | '/despachante/ferramentas'
@@ -2804,6 +2816,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AvaliarCodigoRoute: typeof AvaliarCodigoRoute
   CatalogosSlugRoute: typeof CatalogosSlugRoute
+  ClimaCiudadRoute: typeof ClimaCiudadRoute
   DieselSplatRoute: typeof DieselSplatRoute
   EmpresasPortalRoute: typeof EmpresasPortalRoute
   EmpresasRegistroRoute: typeof EmpresasRegistroRoute
@@ -3431,6 +3444,13 @@ declare module '@tanstack/react-router' {
       path: '/catalogos/$slug'
       fullPath: '/catalogos/$slug'
       preLoaderRoute: typeof CatalogosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clima_/$ciudad': {
+      id: '/clima_/$ciudad'
+      path: '/clima/$ciudad'
+      fullPath: '/clima/$ciudad'
+      preLoaderRoute: typeof ClimaCiudadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/despachante/': {
@@ -4771,6 +4791,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   AvaliarCodigoRoute: AvaliarCodigoRoute,
   CatalogosSlugRoute: CatalogosSlugRoute,
+  ClimaCiudadRoute: ClimaCiudadRoute,
   DieselSplatRoute: DieselSplatRoute,
   EmpresasPortalRoute: EmpresasPortalRoute,
   EmpresasRegistroRoute: EmpresasRegistroRoute,

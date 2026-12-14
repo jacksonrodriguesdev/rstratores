@@ -59,6 +59,8 @@ const PAGINAS = [
   ["/pt/orcamento", 200, ["<h1"]],
   ["/clima", 200, ["Clima del campo"]],
   ["/pt/clima", 200, ["Clima do campo"]],
+  ["/clima/salto", 200, ["Clima en Salto"]],
+  ["/pt/clima/pelotas-rs", 200, ["Clima em Pelotas"]],
   ["/pt/ajuda", 200, ["<h1"]],
   ["/pedido-rapido", 200, []],
   ["/login", 200, []],

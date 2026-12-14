@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ComponentType } from "react";
 import {
@@ -44,14 +44,15 @@ import {
   type RiscoFogo,
   type BalancoHidrico,
 } from "@/lib/clima";
+import { cidadesDoIdioma, type CidadeClima } from "@/lib/clima-cidades";
 
 export const Route = createFileRoute("/clima")({
   head: ({ match }) => {
     const idioma: Idioma = match.context?.idioma ?? "es";
     const t = (es: string, pt: string) => tr(idioma, es, pt);
     const titulo = t(
-      "Clima del campo — Pronóstico agrícola | AGRO PARTS",
-      "Clima do campo — Previsão agrícola | AGRO PARTS",
+      "Clima del agro hoy y 7 días por ciudad — Uruguay | AGRO PARTS Clima",
+      "Clima do agro hoje e 7 dias por cidade — Brasil | AGRO PARTS Clima",
     );
     return {
       meta: [
@@ -59,8 +60,8 @@ export const Route = createFileRoute("/clima")({
         {
           name: "description",
           content: t(
-            "Pronóstico del clima para tu campo por ubicación: lluvia, viento, heladas y ventana para pulverizar. Datos para el productor agrícola.",
-            "Previsão do tempo para o seu campo por localização: chuva, vento, geada e janela para pulverizar. Dados para o produtor rural.",
+            "Clima y pronóstico agrícola de 7 días por ciudad en todo Uruguay: lluvia por hora, viento, heladas, riesgo de incendio, balance hídrico, mapa del clima y ventana para pulverizar. Para el productor agrícola.",
+            "Clima e previsão agrícola de 7 dias por cidade em todo o Brasil: chuva por hora, vento, geada, risco de incêndio, balanço hídrico, mapa do clima e janela para pulverizar. Para o produtor rural.",
           ),
         },
         { property: "og:title", content: titulo },
@@ -287,28 +288,124 @@ function ClimaPage() {
             )}
           </div>
         ) : (
-          <ClimaConteudo
+          <PainelClima
             clima={clima}
             idioma={idioma}
-            carregando={isFetching || buscando}
-            aoUsarLocalizacao={usarMinhaLocalizacao}
+            acaoGps={{ carregando: isFetching || buscando, aoUsar: usarMinhaLocalizacao }}
           />
         )}
+
+        <ClimaPorCidade idioma={idioma} />
       </main>
     </div>
   );
 }
 
-function ClimaConteudo({
+// Nomes dos estados (BR) para agrupar as cidades do pillar.
+const UF_NOME_HUB: Record<string, string> = {
+  RS: "Rio Grande do Sul",
+  SC: "Santa Catarina",
+  PR: "Paraná",
+  SP: "São Paulo",
+  MT: "Mato Grosso",
+  MS: "Mato Grosso do Sul",
+  GO: "Goiás",
+  PI: "Piauí",
+  BA: "Bahia",
+  MA: "Maranhão",
+  TO: "Tocantins",
+  PE: "Pernambuco",
+  CE: "Ceará",
+  RN: "Rio Grande do Norte",
+  PB: "Paraíba",
+  SE: "Sergipe",
+  AL: "Alagoas",
+  MG: "Minas Gerais",
+};
+const ORDEM_UF = [
+  "RS",
+  "SC",
+  "PR",
+  "SP",
+  "MT",
+  "MS",
+  "GO",
+  "PI",
+  "MA",
+  "TO",
+  "BA",
+  "PE",
+  "CE",
+  "RN",
+  "PB",
+  "SE",
+  "AL",
+  "MG",
+];
+
+// Pillar: links para todas as cidades (descoberta no Google + navegação). No /clima (es), cidades
+// do Uruguai; no /pt/clima, cidades do Brasil agrupadas por estado.
+function ClimaPorCidade({ idioma }: { idioma: Idioma }) {
+  const t = (es: string, pt: string) => tr(idioma, es, pt);
+  const cidades = cidadesDoIdioma(idioma);
+  if (!cidades.length) return null;
+
+  const grupos: { titulo: string; lista: CidadeClima[] }[] =
+    idioma === "es"
+      ? [{ titulo: "Uruguay", lista: cidades }]
+      : ORDEM_UF.map((uf) => ({
+          titulo: UF_NOME_HUB[uf] ?? uf,
+          lista: cidades.filter((c) => c.uf === uf),
+        })).filter((g) => g.lista.length > 0);
+
+  return (
+    <section className="mt-6 rounded-2xl bg-white p-4 shadow-sm md:p-6">
+      <h2 className="text-lg font-black text-zinc-900">
+        {t("Clima del agro por ciudad", "Clima do agro por cidade")}
+      </h2>
+      <p className="mb-4 text-sm text-zinc-500">
+        {t(
+          "Pronóstico agrícola de 7 días para las principales zonas productivas de Uruguay.",
+          "Previsão agrícola de 7 dias para as principais regiões produtoras do Brasil.",
+        )}
+      </p>
+      <div className="space-y-4">
+        {grupos.map((g) => (
+          <div key={g.titulo}>
+            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-zinc-400">
+              {g.titulo}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {g.lista.map((c) => (
+                <Link
+                  key={c.slug}
+                  to="/clima/$ciudad"
+                  params={{ ciudad: c.slug }}
+                  className="rounded-full bg-zinc-100 px-3 py-1.5 text-sm font-semibold text-zinc-700 transition hover:bg-primary hover:text-white"
+                >
+                  {t("Clima en", "Clima em")} {c.nome}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// Painel reutilizável (home /clima e páginas de cidade /clima/$ciudad). Quando recebe `acaoGps`,
+// mostra o botão "usar minha localização"; `nomeLocal` sobrescreve o nome exibido.
+export function PainelClima({
   clima,
   idioma,
-  carregando,
-  aoUsarLocalizacao,
+  nomeLocal: nomeLocalProp,
+  acaoGps,
 }: {
   clima: ClimaOk;
   idioma: Idioma;
-  carregando: boolean;
-  aoUsarLocalizacao: () => void;
+  nomeLocal?: string;
+  acaoGps?: { carregando: boolean; aoUsar: () => void };
 }) {
   const t = (es: string, pt: string) => tr(idioma, es, pt);
   const [diaSel, setDiaSel] = useState(0);
@@ -316,9 +413,11 @@ function ClimaConteudo({
   const { local, atual, horas, dias, avisos, acumulo7d, fogo, balanco } = clima;
   const cond = descreverCodigo(atual.codigo);
   const IconeAtual = iconeDe(atual.codigo, atual.dia);
-  const nomeLocal = local.preciso
-    ? t("Mi ubicación", "Minha localização")
-    : local.cidade || t("Tu región", "Sua região");
+  const nomeLocal =
+    nomeLocalProp ??
+    (local.preciso
+      ? t("Mi ubicación", "Minha localização")
+      : local.cidade || t("Tu región", "Sua região"));
 
   const horas24 = horas.slice(0, 24);
   const maxChuva = Math.max(1, ...horas24.map((h) => h.chuva));
@@ -375,28 +474,30 @@ function ClimaConteudo({
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
-            onClick={aoUsarLocalizacao}
-            disabled={carregando}
-            className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-bold text-zinc-900 shadow transition hover:bg-white disabled:opacity-60"
-          >
-            {carregando ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Navigation className="h-4 w-4" />
-            )}
-            {t("Usar mi ubicación exacta", "Usar minha localização exata")}
-          </button>
-          {!local.preciso && (
-            <span className="text-xs text-white/80">
-              {t(
-                "Mostramos tu región por el IP. Para tu campo exacto, tocá el botón.",
-                "Mostramos sua região pelo IP. Para o seu campo exato, toque no botão.",
+        {acaoGps && (
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              onClick={acaoGps.aoUsar}
+              disabled={acaoGps.carregando}
+              className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-bold text-zinc-900 shadow transition hover:bg-white disabled:opacity-60"
+            >
+              {acaoGps.carregando ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Navigation className="h-4 w-4" />
               )}
-            </span>
-          )}
-        </div>
+              {t("Usar mi ubicación exacta", "Usar minha localização exata")}
+            </button>
+            {!local.preciso && (
+              <span className="text-xs text-white/80">
+                {t(
+                  "Mostramos tu región por el IP. Para tu campo exacto, tocá el botón.",
+                  "Mostramos sua região pelo IP. Para o seu campo exato, toque no botão.",
+                )}
+              </span>
+            )}
+          </div>
+        )}
       </section>
 
       {/* DADOS ATUAIS COMPLETOS */}
