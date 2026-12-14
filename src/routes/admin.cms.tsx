@@ -25,6 +25,7 @@ import {
   Monitor,
   MousePointerClick,
   Plus,
+  Power,
   Rocket,
   Save,
   Smartphone,
@@ -49,6 +50,8 @@ import {
   updateBanner,
   deleteBanner,
   reorderBanners,
+  getHomeCmsAtivo,
+  setHomeCmsAtivo,
 } from "@/lib/banners/banners";
 import {
   PAGINAS,
@@ -138,6 +141,33 @@ function CMS() {
   const atual = ordem.find((b) => b.id === sel) ?? null;
   const recarregar = () => qc.invalidateQueries({ queryKey: ["banners"] });
 
+  // Interruptor da home: liga o CMS novo e desliga o Construtor antigo (evita conflito).
+  const { data: homeCmsAtivo = false } = useQuery({
+    queryKey: ["home-cms-ativo"],
+    queryFn: () => getHomeCmsAtivo(),
+  });
+  const alternarHomeCms = async () => {
+    const novo = !homeCmsAtivo;
+    if (
+      !confirm(
+        novo
+          ? "Ligar a home pelo CMS? A home do site passa a ser montada pelos banners publicados aqui (página Home) e o Construtor antigo deixa de aparecer."
+          : "Desligar a home pelo CMS? A home volta a ser montada pelo Construtor antigo.",
+      )
+    )
+      return;
+    setOcupado(true);
+    try {
+      await setHomeCmsAtivo({ data: { ativo: novo } });
+      qc.invalidateQueries({ queryKey: ["home-cms-ativo"] });
+      toast.success(novo ? "Home agora é montada pelo CMS." : "Home voltou ao Construtor antigo.");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
   // Edição ao vivo do banner selecionado: o canvas renderiza estes valores enquanto você digita.
   const [edit, setEdit] = useState<EditState | null>(null);
   useEffect(() => {
@@ -217,6 +247,40 @@ function CMS() {
         </div>
         <Button onClick={() => setGaleria(true)} className="gap-1.5">
           <Plus className="h-4 w-4" /> Adicionar banner
+        </Button>
+      </div>
+
+      {/* Interruptor da home: liga o CMS novo e desliga o Construtor antigo (sem conflito) */}
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 ring-1",
+          homeCmsAtivo ? "bg-emerald-50 ring-emerald-200" : "bg-amber-50 ring-amber-200",
+        )}
+      >
+        <div className="flex items-start gap-2.5">
+          <Power
+            className={cn("mt-0.5 h-5 w-5", homeCmsAtivo ? "text-emerald-600" : "text-amber-600")}
+          />
+          <div>
+            <p className="text-sm font-bold text-zinc-900">
+              Home do site:{" "}
+              {homeCmsAtivo ? "montada por este CMS" : "montada pelo Construtor antigo"}
+            </p>
+            <p className="text-xs text-zinc-600">
+              {homeCmsAtivo
+                ? "Os banners publicados na página Home aparecem no site. O Construtor antigo está desligado."
+                : "Quando a nova home estiver pronta, ligue aqui: o site passa a usar os banners deste CMS e o Construtor antigo é desligado automaticamente."}
+            </p>
+          </div>
+        </div>
+        <Button
+          onClick={alternarHomeCms}
+          disabled={ocupado}
+          variant={homeCmsAtivo ? "outline" : "default"}
+          className="gap-1.5"
+        >
+          <Power className="h-4 w-4" />
+          {homeCmsAtivo ? "Desligar (voltar ao antigo)" : "Ligar a home pelo CMS"}
         </Button>
       </div>
 

@@ -36,6 +36,7 @@ import { ProductRail } from "@/components/home/ProductRail";
 import { listProducts } from "@/lib/products";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { listActiveBanners } from "@/lib/banners";
+import { BannersDisplay } from "@/components/banners/BannersDisplay";
 import { HeroCampanhaHome } from "@/components/campanha/Campanha";
 import { guiaInicio, ldPerguntas } from "@/lib/seo-guias";
 import { GuiaSeoBloco, linksBuscasPrincipais, PerguntasBloco } from "@/components/GuiaSeo";
@@ -155,6 +156,10 @@ export const Route = createFileRoute("/")({
   // Blocos e banners do topo vêm do servidor: o banner já sai no HTML (é a maior imagem da página)
   loader: async () => {
     const banners = await import("@/lib/banners");
+    // Interruptor da home: montada pelo CMS novo ou pelo Construtor antigo.
+    const homeCms = await import("@/lib/banners/banners")
+      .then((m) => m.getHomeCmsAtivo())
+      .catch(() => false);
     const [blocos, heroDiesel, heroAgricola] = await Promise.all([
       import("@/lib/homepage").then((m) => m.listHomepageBlocks()),
       banners.listActiveBanners("hero", "DIESEL").catch(() => [] as Banner[]),
@@ -162,7 +167,7 @@ export const Route = createFileRoute("/")({
     ]);
     // Slider principal da linha nova (injeção). Sem banners Diesel ainda, mostra os agrícolas.
     const hero = heroDiesel.length ? heroDiesel : heroAgricola;
-    return { blocos, hero };
+    return { blocos, hero, homeCms };
   },
   component: HomePage,
 });
@@ -230,7 +235,7 @@ function HomePage() {
 
   // Os blocos vêm prontos do servidor (loader): a página já nasce com a estrutura certa,
   // sem os retângulos provisórios que depois "pulavam" ao trocar pelo conteúdo.
-  const { blocos: iniciais, hero: heroInicial } = Route.useLoaderData();
+  const { blocos: iniciais, hero: heroInicial, homeCms } = Route.useLoaderData();
   const { t, idioma, href } = useT();
   const { data: blocks = [], isLoading } = useQuery({
     queryKey: ["homepage_blocks"],
@@ -274,8 +279,9 @@ function HomePage() {
       <SiteHeader />
 
       <main>
-        {/* Um H1 só: o fixo sai quando um hero do Construtor foi marcado como título principal */}
-        {!temH1(blocks) && (
+        {/* Um H1 só: o fixo sai quando um hero do Construtor foi marcado como título principal.
+            Com a home pelo CMS, o H1 fixo sempre entra (os banners do CMS não trazem H1). */}
+        {(homeCms || !temH1(blocks)) && (
           <h1 className="sr-only">
             {t(
               "Repuestos para tractores y maquinaria agrícola en Uruguay",
@@ -285,7 +291,10 @@ function HomePage() {
         )}
         {/* Campanha no ar (Black Friday…): hero no topo, se a campanha pediu e não está no Construtor */}
         {!ativos.some((b) => b.type === "CAMPANHA_CONTAGEM") && <HeroCampanhaHome />}
-        {(isLoading || ativos.length === 0) && (
+        {/* Interruptor: home montada pelo CMS novo (BannersDisplay) em vez do Construtor antigo.
+            Evita conflito — quando o CMS está ligado, os blocos do Construtor não são renderizados. */}
+        {homeCms && <HomeCmsBanners idioma={idioma} />}
+        {!homeCms && (isLoading || ativos.length === 0) && (
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 pb-8 pt-1 md:gap-5 md:px-4 md:pt-4">
             {isLoading &&
               Array.from({ length: 3 }).map((_, i) => (
@@ -308,36 +317,37 @@ function HomePage() {
           </div>
         )}
 
-        {trechos.map((trecho, n) => (
-          <Fragment key={"total" in trecho ? `t${trecho.total.id}` : `g${trecho.grupo[0].id}`}>
-            {"total" in trecho ? (
-              <div className={n > 0 ? "mt-3 md:mt-5" : undefined}>
-                <Bloco
-                  block={trecho.total}
-                  heroInicial={heroInicial}
-                  prioridade={trecho.total.id === primeiroId}
-                />
-              </div>
-            ) : (
-              <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 pb-8 pt-1 md:gap-5 md:px-4 md:pt-4">
-                {trecho.grupo.map((b) => {
-                  const i = resto.indexOf(b);
-                  return (
-                    <Fragment key={b.id}>
-                      <Bloco block={b} prioridade={b.id === primeiroId} />
-                      {/* Logo depois do primeiro bloco: quem volta ao site vê o que já estava olhando */}
-                      {i === 0 && <ParaVoceBlock />}
-                      {i === posCta && <CatalogosCtaBlock />}
-                      {i === posCotizacao && <CotizacionDistribuidorBlock />}
-                    </Fragment>
-                  );
-                })}
-              </div>
-            )}
-            {/* Anúncios logo abaixo do carrossel principal (primeiro bloco = hero). */}
-            {n === 0 && <AnuncioSlider />}
-          </Fragment>
-        ))}
+        {!homeCms &&
+          trechos.map((trecho, n) => (
+            <Fragment key={"total" in trecho ? `t${trecho.total.id}` : `g${trecho.grupo[0].id}`}>
+              {"total" in trecho ? (
+                <div className={n > 0 ? "mt-3 md:mt-5" : undefined}>
+                  <Bloco
+                    block={trecho.total}
+                    heroInicial={heroInicial}
+                    prioridade={trecho.total.id === primeiroId}
+                  />
+                </div>
+              ) : (
+                <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 pb-8 pt-1 md:gap-5 md:px-4 md:pt-4">
+                  {trecho.grupo.map((b) => {
+                    const i = resto.indexOf(b);
+                    return (
+                      <Fragment key={b.id}>
+                        <Bloco block={b} prioridade={b.id === primeiroId} />
+                        {/* Logo depois do primeiro bloco: quem volta ao site vê o que já estava olhando */}
+                        {i === 0 && <ParaVoceBlock />}
+                        {i === posCta && <CatalogosCtaBlock />}
+                        {i === posCotizacao && <CotizacionDistribuidorBlock />}
+                      </Fragment>
+                    );
+                  })}
+                </div>
+              )}
+              {/* Anúncios logo abaixo do carrossel principal (primeiro bloco = hero). */}
+              {n === 0 && <AnuncioSlider />}
+            </Fragment>
+          ))}
 
         <VitrineColheitadeiras />
 
@@ -408,6 +418,21 @@ function ConviteImportacao() {
       </div>
     </section>
   );
+}
+
+// Home montada pelo CMS novo (quando o interruptor está ligado em /admin/cms). Os banners
+// publicados na página "home" são compostos pelo servidor (filtro por país/idioma) e
+// renderizados pelo despachante. idioma = es (Uruguai) ou pt (Brasil/RS).
+function HomeCmsBanners({ idioma }: { idioma: Idioma }) {
+  const { data: banners = [] } = useQuery({
+    queryKey: ["cms-home", idioma],
+    queryFn: () =>
+      import("@/lib/banners/banners").then((m) =>
+        m.composePage({ data: { page: "home", idioma } }),
+      ),
+    staleTime: 60 * 1000,
+  });
+  return <BannersDisplay banners={banners} idioma={idioma} padded={false} />;
 }
 
 // Carrossel de anúncios logo abaixo do hero. Banners do tipo "anuncio" (gerenciados em

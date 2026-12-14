@@ -197,3 +197,23 @@ export async function composePage(page: Pagina, idioma: Idioma): Promise<Banner[
   });
   return rows.map(mapBanner).filter((b) => bannerVisivel(b.pais, idioma));
 }
+
+// -------------------------------------------------------------------- Interruptor da home
+// Flag global: a home é montada pelo CMS novo (true) ou pelo Construtor antigo (false).
+// Guardado em `configuracoes` (chave home_cms_ativo = "1"/"0"). Padrão: desligado.
+const CHAVE_HOME_CMS = "home_cms_ativo";
+
+export async function getHomeCmsAtivo(): Promise<boolean> {
+  const r = await prisma.configuracoes.findUnique({ where: { chave: CHAVE_HOME_CMS } });
+  return r?.valor === "1";
+}
+
+export async function setHomeCmsAtivo(ativo: boolean): Promise<boolean> {
+  const valor = ativo ? "1" : "0";
+  await prisma.configuracoes.upsert({
+    where: { chave: CHAVE_HOME_CMS },
+    create: { chave: CHAVE_HOME_CMS, valor },
+    update: { valor },
+  });
+  return ativo;
+}

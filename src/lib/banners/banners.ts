@@ -26,6 +26,19 @@ export const composePage = createServerFn({ method: "GET" })
     return await (await import("./banners.server")).composePage(data.page, data.idioma);
   });
 
+// Interruptor da home: CMS novo (true) ou Construtor antigo (false). Leitura pública
+// (a home decide o que renderizar); a escrita exige admin.
+export const getHomeCmsAtivo = createServerFn({ method: "GET" }).handler(async () => {
+  return await (await import("./banners.server")).getHomeCmsAtivo();
+});
+
+export const setHomeCmsAtivo = createServerFn({ method: "POST" })
+  .validator((d: { ativo: boolean }) => d)
+  .handler(async ({ data }) => {
+    await (await import("../auth.server")).assertAdmin();
+    return await (await import("./banners.server")).setHomeCmsAtivo(data.ativo);
+  });
+
 export const createBanner = createServerFn({ method: "POST" })
   .validator(
     (d: {
