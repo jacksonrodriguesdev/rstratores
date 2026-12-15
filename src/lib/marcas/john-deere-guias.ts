@@ -1298,4 +1298,424 @@ export const GUIAS_JD: MantM[] = [
       },
     ],
   },
+  // ---------------------------------------------------------------- lote 4: sintomas e como-fazer
+  {
+    slug: "como-purgar-el-combustible",
+    categoria: "motor",
+    titulo_es: "Cómo purgar el sistema de combustible del John Deere",
+    titulo_pt: "Como sangrar o sistema de combustível do John Deere",
+    resumen_es:
+      "Después de quedarte sin gasoil o de cambiar filtros, hay que sacar el aire para que arranque. Cómo hacerlo sin dañar la inyección.",
+    resumen_pt:
+      "Depois de ficar sem diesel ou trocar filtros, é preciso tirar o ar para pegar. Como fazer sem danificar a injeção.",
+    secciones: [
+      {
+        h_es: "Por qué entra aire",
+        p_es: "Al cambiar filtros o quedarte sin combustible, entra aire a las cañerías. Un circuito con aire no deja arrancar o hace tironear hasta que se purga.",
+        h_pt: "Por que entra ar",
+        p_pt: "Ao trocar filtros ou ficar sem combustível, entra ar nas tubulações. Um circuito com ar não deixa pegar ou faz dar trancos até ser sangrado.",
+      },
+      {
+        h_es: "Con el cebador",
+        p_es: "La mayoría trae una bomba de cebado manual: se acciona hasta sentir firmeza, aflojando el tornillo de purga hasta que salga combustible sin burbujas, y después se cierra.",
+        h_pt: "Com a bomba de escorva",
+        p_pt: "A maioria traz uma bomba de escorva manual: aciona-se até sentir firmeza, afrouxando o parafuso de sangria até sair combustível sem bolhas, e depois fecha.",
+      },
+      {
+        h_es: "Common-rail con cuidado",
+        p_es: "En los electrónicos no fuerces el arranque mucho rato: podés dañar la bomba. Seguí el procedimiento del manual y, si no ceba, revisá por dónde entra el aire.",
+        h_pt: "Common-rail com cuidado",
+        p_pt: "Nos eletrônicos não force a partida por muito tempo: pode danificar a bomba. Siga o procedimento do manual e, se não escorva, veja por onde entra o ar.",
+      },
+    ],
+  },
+  {
+    slug: "como-cambiar-filtro-hidraulico",
+    categoria: "hidraulica",
+    titulo_es: "Cómo cambiar el filtro hidráulico del John Deere sin errores",
+    titulo_pt: "Como trocar o filtro hidráulico do John Deere sem erro",
+    resumen_es:
+      "El filtro hidráulico protege bomba, válvulas y embragues. Cómo cambiarlo bien y no meter suciedad en el sistema.",
+    resumen_pt:
+      "O filtro hidráulico protege bomba, válvulas e embreagens. Como trocar certo e não meter sujeira no sistema.",
+    secciones: [
+      {
+        h_es: "Cuándo y por qué",
+        p_es: "Cambialo junto con el aceite de transmisión-hidráulica, en el intervalo del manual. Un filtro saturado deriva por el by-pass y deja pasar aceite sucio a todo el sistema.",
+        h_pt: "Quando e por quê",
+        p_pt: "Troque junto com o óleo de transmissão-hidráulica, no intervalo do manual. Um filtro saturado desvia pelo by-pass e deixa passar óleo sujo para todo o sistema.",
+      },
+      {
+        h_es: "Limpieza al montar",
+        p_es: "Limpiá la base, lubricá la junta nueva con aceite limpio y apretá a mano según indicación (no con fuerza bruta). La suciedad al montar es la causa de muchas fallas posteriores.",
+        h_pt: "Limpeza ao montar",
+        p_pt: "Limpe a base, lubrifique a junta nova com óleo limpo e aperte à mão conforme indicação (não na força bruta). A sujeira ao montar causa muitas falhas depois.",
+      },
+      {
+        h_es: "Revisá nivel y fugas",
+        p_es: "Tras el cambio, completá nivel, arrancá y hacé trabajar la hidráulica, y volvé a controlar nivel y posibles fugas en el filtro. Recién ahí el trabajo está terminado.",
+        h_pt: "Confira nível e vazamentos",
+        p_pt: "Após a troca, complete o nível, dê partida e faça a hidráulica trabalhar, e confira de novo o nível e possíveis vazamentos no filtro. Só então o serviço está pronto.",
+      },
+    ],
+  },
+  {
+    slug: "consumo-alto-de-gasoil",
+    categoria: "motor",
+    titulo_es: "Consumo alto de gasoil en el John Deere: por qué y cómo bajarlo",
+    titulo_pt: "Consumo alto de diesel no John Deere: por que e como baixar",
+    resumen_es:
+      "Si el tractor 'toma' más gasoil que antes, hay causas concretas. Cómo encontrarlas y reducir el consumo.",
+    resumen_pt:
+      "Se o trator 'bebe' mais diesel que antes, há causas concretas. Como achá-las e reduzir o consumo.",
+    secciones: [
+      {
+        h_es: "Motor e inyección",
+        p_es: "Filtro de aire sucio, inyectores goteando o inyección fuera de punto hacen quemar de más. Humo negro con consumo alto apunta a exceso de combustible o falta de aire.",
+        h_pt: "Motor e injeção",
+        p_pt: "Filtro de ar sujo, bicos pingando ou injeção fora de ponto fazem queimar demais. Fumaça preta com consumo alto aponta para excesso de combustível ou falta de ar.",
+      },
+      {
+        h_es: "Lastre, presión y uso",
+        p_es: "Trabajar con lastre o presión de neumáticos mal puestos, o en una marcha equivocada, hace patinar y gastar más. Elegir la marcha y las revoluciones correctas ahorra mucho.",
+        h_pt: "Lastro, pressão e uso",
+        p_pt: "Trabalhar com lastro ou pressão de pneus mal ajustados, ou numa marcha errada, faz patinar e gastar mais. Escolher a marcha e as rotações certas economiza muito.",
+      },
+      {
+        h_es: "Mantenimiento al día",
+        p_es: "Un motor con filtros limpios, buena refrigeración y transmisión en orden consume lo que debe. El consumo que sube de golpe casi siempre avisa de un problema a revisar.",
+        h_pt: "Manutenção em dia",
+        p_pt: "Um motor com filtros limpos, bom arrefecimento e transmissão em ordem consome o que deve. O consumo que sobe de repente quase sempre avisa de um problema a revisar.",
+      },
+    ],
+  },
+  {
+    slug: "consume-aceite-el-motor",
+    categoria: "motor",
+    titulo_es: "El motor John Deere consume aceite: causas",
+    titulo_pt: "O motor John Deere consome óleo: causas",
+    resumen_es:
+      "Si tenés que agregar aceite seguido, el motor lo está quemando o perdiendo. Cómo distinguir una cosa de la otra.",
+    resumen_pt:
+      "Se precisa completar óleo com frequência, o motor está queimando ou vazando. Como distinguir uma coisa da outra.",
+    secciones: [
+      {
+        h_es: "¿Lo quema o lo pierde?",
+        p_es: "Humo azul y bujías/escape aceitosos: lo quema (anillos, guías o turbo). Sin humo pero con manchas abajo: lo pierde (retenes, juntas). Empezá por descartar las pérdidas visibles.",
+        h_pt: "Queima ou vaza?",
+        p_pt: "Fumaça azul e escape oleoso: queima (anéis, guias ou turbo). Sem fumaça mas com manchas embaixo: vaza (retentores, juntas). Comece descartando os vazamentos visíveis.",
+      },
+      {
+        h_es: "Turbo pasando aceite",
+        p_es: "Un turbo con el eje gastado pasa aceite a la admisión o al escape y el motor lo 'come' sin perder por fuera. Revisá mangueras de admisión con restos de aceite.",
+        h_pt: "Turbo passando óleo",
+        p_pt: "Um turbo com o eixo gasto passa óleo para a admissão ou o escape e o motor 'come' sem vazar por fora. Verifique mangueiras de admissão com resíduo de óleo.",
+      },
+      {
+        h_es: "Desgaste interno",
+        p_es: "Si descartaste pérdidas y turbo, el consumo es desgaste de anillos o guías de válvula. Una medición de compresión orienta antes de abrir el motor.",
+        h_pt: "Desgaste interno",
+        p_pt: "Se descartou vazamentos e turbo, o consumo é desgaste de anéis ou guias de válvula. Uma medição de compressão orienta antes de abrir o motor.",
+      },
+    ],
+  },
+  {
+    slug: "marcha-que-no-entra",
+    categoria: "transmision",
+    titulo_es: "Una marcha no entra en el John Deere: qué revisar",
+    titulo_pt: "Uma marcha não entra no John Deere: o que revisar",
+    resumen_es:
+      "Marchas que cuestan, raspan o no entran tienen causas distintas según el tipo de transmisión. Cómo orientarse.",
+    resumen_pt:
+      "Marchas que custam, raspam ou não entram têm causas distintas conforme o tipo de transmissão. Como se orientar.",
+    secciones: [
+      {
+        h_es: "Embrague que no corta",
+        p_es: "Si todas las marchas cuestan y el tractor empuja con el embrague pisado, el embrague no corta bien: ajuste, aire en el mando o disco. Es lo primero a descartar.",
+        h_pt: "Embreagem que não corta",
+        p_pt: "Se todas as marchas custam e o trator empurra com a embreagem pisada, a embreagem não corta bem: regulagem, ar no comando ou disco. É o primeiro a descartar.",
+      },
+      {
+        h_es: "Sincronizada vs powershift",
+        p_es: "En cajas sincronizadas, una marcha que raspa suele ser sincronizado gastado. En PowrQuad/powershift, una marcha bajo carga que no entra puede ser presión o solenoide: pide diagnóstico.",
+        h_pt: "Sincronizada vs powershift",
+        p_pt: "Em caixas sincronizadas, uma marcha que raspa costuma ser sincronizador gasto. Em PowrQuad/powershift, uma marcha sob carga que não entra pode ser pressão ou solenoide: pede diagnóstico.",
+      },
+      {
+        h_es: "Aceite correcto",
+        p_es: "El aceite vencido o de especificación equivocada hace cambios duros en frío. Usar el tipo Hy-Gard correcto mejora el accionamiento, sobre todo en invierno.",
+        h_pt: "Óleo correto",
+        p_pt: "O óleo vencido ou de especificação errada deixa as trocas duras a frio. Usar o tipo Hy-Gard correto melhora o acionamento, sobretudo no inverno.",
+      },
+    ],
+  },
+  {
+    slug: "transmision-recalienta",
+    categoria: "transmision",
+    titulo_es: "La transmisión del John Deere se recalienta: causas",
+    titulo_pt: "A transmissão do John Deere superaquece: causas",
+    resumen_es:
+      "Una transmisión-hidráulica que levanta temperatura avisa de un problema. Qué revisar antes de que se dañe.",
+    resumen_pt:
+      "Uma transmissão-hidráulica que esquenta demais avisa de um problema. O que revisar antes que se danifique.",
+    secciones: [
+      {
+        h_es: "Nivel y estado del aceite",
+        p_es: "Nivel bajo o aceite vencido es la causa más común: menos aceite disipa menos calor y lubrica peor. Controlá nivel y color antes que nada.",
+        h_pt: "Nível e estado do óleo",
+        p_pt: "Nível baixo ou óleo vencido é a causa mais comum: menos óleo dissipa menos calor e lubrifica pior. Confira nível e cor antes de tudo.",
+      },
+      {
+        h_es: "Enfriador y filtros",
+        p_es: "Muchos tienen un enfriador de aceite (a veces junto al radiador) que se tapa con tierra. Un enfriador sucio o un filtro saturado suben la temperatura.",
+        h_pt: "Resfriador e filtros",
+        p_pt: "Muitos têm um resfriador de óleo (às vezes junto ao radiador) que entope com terra. Um resfriador sujo ou um filtro saturado sobem a temperatura.",
+      },
+      {
+        h_es: "Embrague patinando",
+        p_es: "Un embrague húmedo que patina genera mucho calor en el aceite. Si recalienta con carga, puede ser el embrague o una presión baja en el sistema.",
+        h_pt: "Embreagem patinando",
+        p_pt: "Uma embreagem úmida que patina gera muito calor no óleo. Se esquenta com carga, pode ser a embreagem ou uma pressão baixa no sistema.",
+      },
+    ],
+  },
+  {
+    slug: "tdf-no-hace-fuerza",
+    categoria: "transmision",
+    titulo_es: "La toma de fuerza (TDF) no hace fuerza: qué pasa",
+    titulo_pt: "A tomada de força (TDF) não faz força: o que é",
+    resumen_es:
+      "Si la TDF patina o se para con carga, el implemento no rinde. Las causas más comunes y cómo encararlas.",
+    resumen_pt:
+      "Se a TDF patina ou para com carga, o implemento não rende. As causas mais comuns e como encarar.",
+    secciones: [
+      {
+        h_es: "Embrague de la TDF",
+        p_es: "La TDF tiene su propio embrague (seco o húmedo según modelo). Si patina con carga, suele estar gastado o, en los húmedos, con presión o aceite deficiente.",
+        h_pt: "Embreagem da TDF",
+        p_pt: "A TDF tem a própria embreagem (seca ou úmida conforme o modelo). Se patina com carga, costuma estar gasta ou, nas úmidas, com pressão ou óleo deficiente.",
+      },
+      {
+        h_es: "Revoluciones correctas",
+        p_es: "Si el implemento pide 540 y la pusiste en 1000 (o al revés), trabaja mal y parece 'sin fuerza'. Confirmá que la salida coincida con lo que pide el implemento.",
+        h_pt: "Rotações corretas",
+        p_pt: "Se o implemento pede 540 e você pôs em 1000 (ou o contrário), trabalha mal e parece 'sem força'. Confirme que a saída coincida com o que o implemento pede.",
+      },
+      {
+        h_es: "Accionamiento",
+        p_es: "En TDF electrohidráulicas, un solenoide o un sensor pueden hacer que no enganche con fuerza. Si lo mecánico está bien, revisá el mando eléctrico.",
+        h_pt: "Acionamento",
+        p_pt: "Em TDFs eletro-hidráulicas, um solenoide ou sensor pode fazer não engatar com força. Se o mecânico está bom, revise o comando elétrico.",
+      },
+    ],
+  },
+  {
+    slug: "aire-acondicionado-no-enfria",
+    categoria: "mantenimiento",
+    titulo_es: "El aire acondicionado del John Deere no enfría: diagnóstico",
+    titulo_pt: "O ar-condicionado do John Deere não gela: diagnóstico",
+    resumen_es:
+      "En verano, el A/A de la cabina es salud y productividad. Pasos para encontrar por qué enfría poco o nada.",
+    resumen_pt:
+      "No verão, o A/C da cabine é saúde e produtividade. Passos para achar por que gela pouco ou nada.",
+    secciones: [
+      {
+        h_es: "Condensador y filtro",
+        p_es: "El condensador tapado con tierra y paja (como el radiador) y el filtro de cabina sucio son la causa número uno. Limpialos antes de pensar en gas o compresor.",
+        h_pt: "Condensador e filtro",
+        p_pt: "O condensador entupido com terra e palha (como o radiador) e o filtro de cabine sujo são a causa número um. Limpe antes de pensar em gás ou compressor.",
+      },
+      {
+        h_es: "Correa y compresor",
+        p_es: "Si la correa del compresor patina o el embrague del compresor no engancha, no enfría. Escuchá si el compresor 'clava' al prender el A/A.",
+        h_pt: "Correia e compressor",
+        p_pt: "Se a correia do compressor patina ou a embreagem do compressor não engata, não gela. Ouça se o compressor 'trava' ao ligar o A/C.",
+      },
+      {
+        h_es: "Carga de gas",
+        p_es: "Si todo lo anterior está bien y enfría poco, puede faltar gas por una fuga. La carga y la detección de fugas son trabajo de taller con equipo, no 'a ojo'.",
+        h_pt: "Carga de gás",
+        p_pt: "Se tudo acima está bom e gela pouco, pode faltar gás por um vazamento. A carga e a detecção de vazamento são trabalho de oficina com equipamento, não 'no olho'.",
+      },
+    ],
+  },
+  {
+    slug: "tablero-y-fallas-electronicas",
+    categoria: "electrica",
+    titulo_es: "El tablero del John Deere falla o no enciende",
+    titulo_pt: "O painel do John Deere falha ou não acende",
+    resumen_es:
+      "Un tablero que no enciende, se reinicia o tira alarmas raras suele ser alimentación o masa, no el tablero en sí.",
+    resumen_pt:
+      "Um painel que não acende, reinicia ou dá alarmes estranhos costuma ser alimentação ou massa, não o painel em si.",
+    secciones: [
+      {
+        h_es: "Alimentación y masa",
+        p_es: "Antes de condenar el tablero, revisá que le llegue tensión estable y que la masa esté firme. Un contacto flojo hace que se reinicie o muestre lecturas locas.",
+        h_pt: "Alimentação e massa",
+        p_pt: "Antes de condenar o painel, veja se chega tensão estável e se a massa está firme. Um contato frouxo faz reiniciar ou mostrar leituras malucas.",
+      },
+      {
+        h_es: "Fusibles y conectores",
+        p_es: "Revisá el fusible del tablero y el conector trasero (humedad y verdín). Muchos 'tableros muertos' vuelven a la vida limpiando un conector.",
+        h_pt: "Fusíveis e conectores",
+        p_pt: "Revise o fusível do painel e o conector traseiro (umidade e zinabre). Muitos 'painéis mortos' voltam à vida limpando um conector.",
+      },
+      {
+        h_es: "Códigos de alarma",
+        p_es: "Si muestra códigos, anotalos: son pistas del circuito afectado. No cambies el tablero sin confirmar que no es un sensor o un cable el que lo hace fallar.",
+        h_pt: "Códigos de alarme",
+        p_pt: "Se mostra códigos, anote-os: são pistas do circuito afetado. Não troque o painel sem confirmar que não é um sensor ou um fio que o faz falhar.",
+      },
+    ],
+  },
+  {
+    slug: "ruidos-y-vibraciones",
+    categoria: "mantenimiento",
+    titulo_es: "Ruidos y vibraciones en el John Deere: cómo ubicarlos",
+    titulo_pt: "Ruídos e vibrações no John Deere: como localizar",
+    resumen_es:
+      "Un ruido nuevo es un aviso. Cómo ubicar de dónde viene antes de que se transforme en una rotura.",
+    resumen_pt: "Um ruído novo é um aviso. Como localizar de onde vem antes que vire uma quebra.",
+    secciones: [
+      {
+        h_es: "¿Cambia con las revoluciones o con la velocidad?",
+        p_es: "Un ruido que cambia con las revoluciones del motor apunta al motor o sus accesorios; uno que cambia con la velocidad de avance, a transmisión, mazas o rodamientos. Es la primera pista.",
+        h_pt: "Muda com as rotações ou com a velocidade?",
+        p_pt: "Um ruído que muda com as rotações do motor aponta para o motor ou seus acessórios; um que muda com a velocidade de avanço, para transmissão, cubos ou rolamentos. É a primeira pista.",
+      },
+      {
+        h_es: "Vibración",
+        p_es: "Vibraciones suelen ser cardán, desbalanceo de ruedas, crucetas o un soporte de motor roto. Localizar a qué régimen aparece ayuda a acotar.",
+        h_pt: "Vibração",
+        p_pt: "Vibrações costumam ser cardã, desbalanceamento de rodas, cruzetas ou um coxim de motor rompido. Localizar em que regime aparece ajuda a delimitar.",
+      },
+      {
+        h_es: "No convivir con el ruido",
+        p_es: "Un rodamiento o una cruceta que 'canta' terminan rompiendo algo mayor. Atender el ruido temprano es mucho más barato que la consecuencia.",
+        h_pt: "Não conviver com o ruído",
+        p_pt: "Um rolamento ou cruzeta que 'canta' acaba quebrando algo maior. Atender o ruído cedo é muito mais barato que a consequência.",
+      },
+    ],
+  },
+  {
+    slug: "pierde-refrigerante",
+    categoria: "motor",
+    titulo_es: "El John Deere pierde refrigerante: dónde buscar",
+    titulo_pt: "O John Deere perde líquido de arrefecimento: onde procurar",
+    resumen_es:
+      "Si tenés que agregar agua/refrigerante seguido, hay una fuga o algo peor. Cómo ubicar el problema.",
+    resumen_pt:
+      "Se precisa completar água/líquido com frequência, há um vazamento ou algo pior. Como localizar o problema.",
+    secciones: [
+      {
+        h_es: "Fugas externas",
+        p_es: "Mangueras, abrazaderas, radiador, bomba de agua y tapón son los puntos típicos. Con el motor caliente y presión, la fuga suele hacerse visible; buscá rastros blancos o verdes secos.",
+        h_pt: "Vazamentos externos",
+        p_pt: "Mangueiras, abraçadeiras, radiador, bomba d'água e tampa são os pontos típicos. Com o motor quente e pressão, o vazamento costuma aparecer; procure rastros brancos ou verdes secos.",
+      },
+      {
+        h_es: "Sin fuga visible: ojo",
+        p_es: "Si baja el nivel sin charco, el refrigerante puede irse al motor (junta de tapa): humo blanco dulzón o aceite 'amayonesado'. Eso pide atención urgente.",
+        h_pt: "Sem vazamento visível: atenção",
+        p_pt: "Se o nível baixa sem poça, o líquido pode ir para o motor (junta do cabeçote): fumaça branca adocicada ou óleo 'emulsionado'. Isso pede atenção urgente.",
+      },
+      {
+        h_es: "Tapón y presión",
+        p_es: "Un tapón que no sella deja escapar refrigerante al calentar. Es barato y conviene descartarlo temprano antes de buscar cosas más caras.",
+        h_pt: "Tampa e pressão",
+        p_pt: "Uma tampa que não veda deixa escapar líquido ao esquentar. É barata e convém descartá-la cedo antes de procurar coisas mais caras.",
+      },
+    ],
+  },
+  {
+    slug: "cargador-frontal",
+    categoria: "hidraulica",
+    titulo_es: "Cargador frontal en el John Deere: uso y cuidado",
+    titulo_pt: "Pá carregadeira frontal no John Deere: uso e cuidado",
+    resumen_es:
+      "El cargador (pala) exige mucho a la hidráulica y al tren delantero. Cómo usarlo sin castigar el tractor.",
+    resumen_pt:
+      "A pá carregadeira exige muito da hidráulica e do trem dianteiro. Como usar sem castigar o trator.",
+    secciones: [
+      {
+        h_es: "Hidráulica exigida",
+        p_es: "Levantar carga seguido calienta y exige la bomba y los cilindros. Mantené aceite y filtros al día y no sobrepases la capacidad del cargador.",
+        h_pt: "Hidráulica exigida",
+        p_pt: "Levantar carga o tempo todo esquenta e exige a bomba e os cilindros. Mantenha óleo e filtros em dia e não ultrapasse a capacidade da carregadeira.",
+      },
+      {
+        h_es: "Peso y estabilidad",
+        p_es: "El cargador carga el eje delantero y las ruedas; conviene contrapeso atrás para estabilidad y para no castigar el tren delantero. Nunca circules con la pala alta.",
+        h_pt: "Peso e estabilidade",
+        p_pt: "A carregadeira pesa sobre o eixo dianteiro e os pneus; convém contrapeso atrás para estabilidade e para não castigar o trem dianteiro. Nunca circule com a pá alta.",
+      },
+      {
+        h_es: "Pasadores y engrase",
+        p_es: "Los pasadores, bujes y rótulas del cargador trabajan mucho: engrasalos seguido y revisá juego. Un pasador gastado da juego y desgasta todo el conjunto.",
+        h_pt: "Pinos e lubrificação",
+        p_pt: "Os pinos, buchas e articulações da carregadeira trabalham muito: lubrifique com frequência e verifique folga. Um pino gasto dá folga e desgasta todo o conjunto.",
+      },
+    ],
+  },
+  {
+    slug: "gps-y-piloto-automatico",
+    categoria: "electrica",
+    titulo_es: "GPS y piloto automático en John Deere: lo básico",
+    titulo_pt: "GPS e piloto automático no John Deere: o básico",
+    resumen_es:
+      "La agricultura de precisión (guía por GPS) ahorra insumos y cansa menos al operador. Qué saber para empezar.",
+    resumen_pt:
+      "A agricultura de precisão (piloto por GPS) economiza insumos e cansa menos o operador. O que saber para começar.",
+    secciones: [
+      {
+        h_es: "Qué hace",
+        p_es: "La guía por GPS mantiene el tractor en línea recta y evita solapes y saltos en siembra y pulverización. Eso ahorra semilla, fertilizante y combustible, y permite trabajar de noche.",
+        h_pt: "O que faz",
+        p_pt: "O piloto por GPS mantém o trator na linha reta e evita sobreposições e falhas no plantio e na pulverização. Isso economiza semente, fertilizante e combustível, e permite trabalhar à noite.",
+      },
+      {
+        h_es: "Precisión según la señal",
+        p_es: "La precisión depende de la señal/corrección usada: desde una básica de pocos centímetros hasta correcciones de alta precisión. A mayor precisión, mayor costo de suscripción.",
+        h_pt: "Precisão conforme o sinal",
+        p_pt: "A precisão depende do sinal/correção usada: de uma básica de poucos centímetros até correções de alta precisão. Quanto maior a precisão, maior o custo de assinatura.",
+      },
+      {
+        h_es: "Cuidado del equipo",
+        p_es: "El receptor, el monitor y el volante eléctrico son equipos sensibles. Conexiones firmes, buena masa y actualizaciones al día evitan la mayoría de las fallas.",
+        h_pt: "Cuidado do equipamento",
+        p_pt: "O receptor, o monitor e o volante elétrico são equipamentos sensíveis. Conexões firmes, boa massa e atualizações em dia evitam a maioria das falhas.",
+      },
+    ],
+  },
+  {
+    slug: "guardar-el-tractor",
+    categoria: "mantenimiento",
+    titulo_es: "Guardar el John Deere fuera de temporada: cómo dejarlo",
+    titulo_pt: "Guardar o John Deere fora de temporada: como deixar",
+    resumen_es:
+      "Un tractor parado meses se puede arruinar si se guarda mal. Cómo dejarlo listo para arrancar sin problemas.",
+    resumen_pt:
+      "Um trator parado meses pode se arruinar se guardado errado. Como deixá-lo pronto para pegar sem problema.",
+    secciones: [
+      {
+        h_es: "Combustible y fluidos",
+        p_es: "Dejá el tanque lleno (menos condensación), con fluidos y filtros en buen estado. Un aceite viejo con ácidos ataca el motor estando parado.",
+        h_pt: "Combustível e fluidos",
+        p_pt: "Deixe o tanque cheio (menos condensação), com fluidos e filtros em bom estado. Um óleo velho com ácidos ataca o motor mesmo parado.",
+      },
+      {
+        h_es: "Batería y neumáticos",
+        p_es: "Desconectá o cargá la batería cada tanto, y guardá el tractor con buena presión de neumáticos y, si podés, sin peso sobre las cubiertas para que no se deformen.",
+        h_pt: "Bateria e pneus",
+        p_pt: "Desconecte ou recarregue a bateria de vez em quando, e guarde o trator com boa pressão de pneus e, se puder, sem peso sobre eles para não deformarem.",
+      },
+      {
+        h_es: "Protección y arranque",
+        p_es: "Guardalo techado, con cilindros retraídos y engrasado. Cada tanto, hacelo arrancar y mover la hidráulica: así se lubrica todo y detectás problemas antes de la temporada.",
+        h_pt: "Proteção e partida",
+        p_pt: "Guarde coberto, com cilindros recolhidos e lubrificado. De vez em quando, dê partida e mexa a hidráulica: assim tudo se lubrifica e você detecta problemas antes da temporada.",
+      },
+    ],
+  },
 ];
