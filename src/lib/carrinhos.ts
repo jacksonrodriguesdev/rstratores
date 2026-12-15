@@ -37,6 +37,9 @@ export type Carrinho = {
   nota: string | null;
   valor_fechado: number | null;
   contatos: number;
+  // Contato deixado pelo visitante sem cadastro (campo "te mando o preço no WhatsApp" do carrinho)
+  contato_wa: string | null;
+  contato_nome: string | null;
   contatado_em: string | null;
   enviado_em: string | null;
   created_at: string;
@@ -82,9 +85,15 @@ export const listarCarrinhosFn = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     await admin();
     const { prisma } = await import("./prisma");
+    await (await import("./carrinhos.server")).garantirColunasCarrinho();
     const desde = new Date(Date.now() - data.dias * 86400000);
     const limiteAbandono = new Date(Date.now() - HORAS_ABANDONO * 3600000);
     const base: any = { updated_at: { gte: desde } };
+    // Dá para chamar: cliente cadastrado com celular OU visitante que deixou o WhatsApp no carrinho
+    const temContato = [
+      { user: { is: { telefone: { not: null } } } },
+      { contato_wa: { not: null } },
+    ];
 
     // Números do topo (sempre do período inteiro, sem os outros filtros)
     const [total, abandonados, enviados, comContato, porEtapa, ganho] = await Promise.all([
@@ -93,7 +102,7 @@ export const listarCarrinhosFn = createServerFn({ method: "GET" })
         where: { ...base, status: "ABERTO", updated_at: { gte: desde, lt: limiteAbandono } },
       }),
       prisma.carrinhos.count({ where: { ...base, status: "ENVIADO" } }),
-      prisma.carrinhos.count({ where: { ...base, user: { is: { telefone: { not: null } } } } }),
+      prisma.carrinhos.count({ where: { ...base, OR: temContato } }),
       prisma.carrinhos.groupBy({ by: ["etapa"], _count: true, where: base }),
       prisma.carrinhos.aggregate({
         _sum: { valor_fechado: true },
@@ -106,11 +115,13 @@ export const listarCarrinhosFn = createServerFn({ method: "GET" })
     if (data.situacao === "abandonados")
       Object.assign(where, { status: "ABERTO", updated_at: { gte: desde, lt: limiteAbandono } });
     if (data.situacao === "enviados") where.status = "ENVIADO";
-    if (data.soContato) where.user = { is: { telefone: { not: null } } };
+    if (data.soContato) where.AND = [{ OR: temContato }];
     if (data.busca) {
       where.OR = [
         { itens: { contains: data.busca } },
         { nota: { contains: data.busca } },
+        { contato_nome: { contains: data.busca } },
+        { contato_wa: { contains: data.busca.replace(/\D/g, "") || data.busca } },
         {
           user: {
             is: {
@@ -182,6 +193,8 @@ export const listarCarrinhosFn = createServerFn({ method: "GET" })
         nota: r.nota,
         valor_fechado: r.valor_fechado,
         contatos: r.contatos,
+        contato_wa: r.contato_wa,
+        contato_nome: r.contato_nome,
         contatado_em: r.contatado_em?.toISOString() ?? null,
         enviado_em: r.enviado_em?.toISOString() ?? null,
         created_at: r.created_at.toISOString(),
@@ -232,6 +245,7 @@ export const atualizarCarrinhoFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await admin();
     const { prisma } = await import("./prisma");
+    await (await import("./carrinhos.server")).garantirColunasCarrinho();
     const upd: any = {};
     if (data.etapa !== undefined) {
       if (!(ETAPAS as readonly string[]).includes(data.etapa)) throw new Error("Etapa inválida");
@@ -258,6 +272,7 @@ export const registrarContatoFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await admin();
     const { prisma } = await import("./prisma");
+    await (await import("./carrinhos.server")).garantirColunasCarrinho();
     const c = await prisma.carrinhos.findUnique({ where: { id: data.id } });
     if (!c) return { ok: false };
     await prisma.carrinhos.update({
@@ -277,6 +292,7 @@ export const emailCarrinhoFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await admin();
     const { prisma } = await import("./prisma");
+    await (await import("./carrinhos.server")).garantirColunasCarrinho();
     const c = await prisma.carrinhos.findUnique({
       where: { id: Number(data.id) },
       include: { user: true },

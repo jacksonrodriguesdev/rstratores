@@ -13,6 +13,8 @@ export type CartItem = {
   quantity: number;
 };
 
+export type ContatoCarrinho = { nome?: string; wa?: string };
+
 type CartContextType = {
   items: CartItem[];
   addItem: (item: CartItem) => void;
@@ -21,6 +23,9 @@ type CartContextType = {
   clearCart: () => void;
   // Avisa o painel de vendas que esta lista foi enviada pelo WhatsApp (chamar antes de clearCart)
   marcarEnviado: () => void;
+  // Contato que o visitante deixa no carrinho sem precisar de cadastro ("te mando o preço no WhatsApp")
+  contato: ContatoCarrinho | null;
+  salvarContato: (c: ContatoCarrinho) => void;
   isCartOpen: boolean;
   setIsCartOpen: (isOpen: boolean) => void;
 };
@@ -28,16 +33,17 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = "rs_cart_items";
+const CONTATO_STORAGE_KEY = "rs_cart_contato";
 
 // Copia o carrinho para o servidor (Admin → Carrinhos). Nunca atrapalha a navegação.
-function sincronizar(items: CartItem[], enviado = false) {
+function sincronizar(items: CartItem[], enviado = false, contato?: ContatoCarrinho | null) {
   try {
     const vid = visitanteAtual().visitorId;
     if (!vid) return;
     fetch("/api/public/carrinho", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ vid, itens: items, enviado }),
+      body: JSON.stringify({ vid, itens: items, enviado, contato: contato ?? undefined }),
       keepalive: true,
     }).catch(() => {});
   } catch {
@@ -47,8 +53,12 @@ function sincronizar(items: CartItem[], enviado = false) {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [contato, setContato] = useState<ContatoCarrinho | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
+  // O contato mais recente vai junto na sincronização automática da lista
+  const contatoRef = useRef<ContatoCarrinho | null>(null);
+  contatoRef.current = contato;
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -57,6 +67,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (stored) {
         setItems(JSON.parse(stored));
       }
+      const c = localStorage.getItem(CONTATO_STORAGE_KEY);
+      if (c) setContato(JSON.parse(c));
     } catch (e) {
       console.error("Failed to load cart from localStorage", e);
     }
@@ -78,11 +90,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
       primeira.current = false;
       if (!items.length) return;
     }
-    const t = setTimeout(() => sincronizar(items), 1500);
+    const t = setTimeout(() => sincronizar(items, false, contatoRef.current), 1500);
     return () => clearTimeout(t);
   }, [items, isInitialized]);
 
-  const marcarEnviado = () => sincronizar(items, true);
+  const marcarEnviado = () => sincronizar(items, true, contatoRef.current);
+
+  // Visitante deixou o contato no carrinho: guarda no aparelho e já sobe para o painel
+  const salvarContato = (c: ContatoCarrinho) => {
+    const limpo: ContatoCarrinho = {
+      nome: c.nome?.trim().slice(0, 120) || undefined,
+      wa: c.wa?.replace(/\D/g, "").slice(0, 20) || undefined,
+    };
+    setContato(limpo);
+    try {
+      localStorage.setItem(CONTATO_STORAGE_KEY, JSON.stringify(limpo));
+    } catch {
+      /* sem armazenamento: segue só nesta sessão */
+    }
+    if (items.length) sincronizar(items, false, limpo);
+  };
 
   const addItem = (newItem: CartItem) => {
     // AddToCart (Meta) / add_to_cart (GA4)
@@ -134,6 +161,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         updateQuantity,
         clearCart,
         marcarEnviado,
+        contato,
+        salvarContato,
         isCartOpen,
         setIsCartOpen,
       }}

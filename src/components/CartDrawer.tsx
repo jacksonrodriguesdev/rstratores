@@ -1,4 +1,5 @@
-import { X, Trash2, ShoppingCart, Send } from "lucide-react";
+import { useState } from "react";
+import { X, Trash2, ShoppingCart, Send, Phone, Check } from "lucide-react";
 import { useCart } from "@/components/CartContext";
 import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/ProductImage";
@@ -158,6 +159,8 @@ export function CartDrawer() {
               )}
             </p>
 
+            <ContatoLead />
+
             <button
               onClick={clearCart}
               className="w-full text-sm font-semibold text-zinc-500 hover:text-zinc-800 transition-colors py-2"
@@ -168,5 +171,76 @@ export function CartDrawer() {
         )}
       </div>
     </>
+  );
+}
+
+// Captura leve: o visitante deixa o WhatsApp sem precisar de cadastro. Assim, mesmo que ele não
+// clique em "Pedir preço", a lista já nasce com um contato para a equipe retomar (Admin → Carrinhos).
+function ContatoLead() {
+  const { contato, salvarContato } = useCart();
+  const { t } = useT();
+  const [nome, setNome] = useState(contato?.nome ?? "");
+  const [wa, setWa] = useState(contato?.wa ?? "");
+  const [editando, setEditando] = useState(false);
+  const salvo = !!contato?.wa && !editando;
+
+  const podeSalvar = wa.replace(/\D/g, "").length >= 6;
+  const guardar = () => {
+    if (!podeSalvar) return;
+    salvarContato({ nome, wa });
+    setEditando(false);
+  };
+
+  if (salvo) {
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
+        <span className="flex items-center gap-1.5 font-medium text-emerald-700">
+          <Check className="h-4 w-4 shrink-0" />
+          {t("Listo, te escribimos nosotros", "Pronto, a gente te chama no WhatsApp")}
+        </span>
+        <button
+          onClick={() => setEditando(true)}
+          className="shrink-0 text-xs font-semibold text-emerald-700 underline"
+        >
+          {t("Editar", "Editar")}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2 rounded-lg border border-zinc-200 bg-white p-3">
+      <p className="text-xs font-semibold text-zinc-700">
+        {t(
+          "¿Preferís que te escribamos nosotros? Dejanos tu WhatsApp 👇",
+          "Prefere que a gente te chame? Deixe seu WhatsApp 👇",
+        )}
+      </p>
+      <div className="flex gap-2">
+        <input
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          placeholder={t("Nombre (opcional)", "Nome (opcional)")}
+          className="h-10 w-1/2 rounded-md border border-zinc-300 px-2.5 text-sm focus:border-primary focus:outline-none"
+        />
+        <input
+          value={wa}
+          onChange={(e) => setWa(e.target.value)}
+          inputMode="tel"
+          type="tel"
+          placeholder={t("Tu WhatsApp", "Seu WhatsApp")}
+          className="h-10 w-1/2 rounded-md border border-zinc-300 px-2.5 text-sm focus:border-primary focus:outline-none"
+        />
+      </div>
+      <Button
+        onClick={guardar}
+        disabled={!podeSalvar}
+        variant="outline"
+        className="w-full border-primary/40 text-primary hover:bg-primary/5"
+      >
+        <Phone className="mr-1.5 h-4 w-4" />
+        {t("Guardá mi WhatsApp", "Salvar meu WhatsApp")}
+      </Button>
+    </div>
   );
 }

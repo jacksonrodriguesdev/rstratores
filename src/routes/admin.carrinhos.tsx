@@ -70,6 +70,9 @@ function ha(iso: string) {
   return `há ${d} ${d === 1 ? "dia" : "dias"}`;
 }
 const nomeItem = (i: Carrinho["itens"][number]) => i.nameEs || i.name;
+// Nome e WhatsApp valem tanto do cliente cadastrado quanto do contato deixado no carrinho sem conta
+const nomeCarrinho = (c: Carrinho) => c.cliente?.nome ?? c.contato_nome ?? null;
+const telCarrinho = (c: Carrinho) => c.cliente?.telefone ?? c.contato_wa ?? null;
 const primeiro = (n?: string | null) => {
   const p = (n ?? "").trim().split(/\s+/)[0] ?? "";
   return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : "";
@@ -81,25 +84,25 @@ const MODELOS = [
     id: "recuperar",
     rotulo: "Retomar a lista",
     texto: (c: Carrinho, _d: number) =>
-      `¡Hola${primeiro(c.cliente?.nome) ? " " + primeiro(c.cliente?.nome) : ""}! 👋 Te escribimos de *AGRO PARTS*.\n\nVimos que armaste esta lista en nuestro sitio:\n${listaTexto(c)}\n\n¿Querés que te pasemos *precio y disponibilidad*?`,
+      `¡Hola${primeiro(nomeCarrinho(c)) ? " " + primeiro(nomeCarrinho(c)) : ""}! 👋 Te escribimos de *AGRO PARTS*.\n\nVimos que armaste esta lista en nuestro sitio:\n${listaTexto(c)}\n\n¿Querés que te pasemos *precio y disponibilidad*?`,
   },
   {
     id: "desconto",
     rotulo: "Oferta com desconto",
     texto: (c: Carrinho, d: number) =>
-      `¡Hola${primeiro(c.cliente?.nome) ? " " + primeiro(c.cliente?.nome) : ""}! Soy de *AGRO PARTS* 🚜\n\nTenemos una propuesta especial para tu lista:\n${listaTexto(c)}\n\n🎁 *${d}% de descuento* si confirmás tu pedido hoy. ¿Te paso el precio final?`,
+      `¡Hola${primeiro(nomeCarrinho(c)) ? " " + primeiro(nomeCarrinho(c)) : ""}! Soy de *AGRO PARTS* 🚜\n\nTenemos una propuesta especial para tu lista:\n${listaTexto(c)}\n\n🎁 *${d}% de descuento* si confirmás tu pedido hoy. ¿Te paso el precio final?`,
   },
   {
     id: "frete",
     rotulo: "Envío sin costo",
     texto: (c: Carrinho, _d: number) =>
-      `¡Hola${primeiro(c.cliente?.nome) ? " " + primeiro(c.cliente?.nome) : ""}! Te escribe *AGRO PARTS*.\n\nPara tu lista de repuestos:\n${listaTexto(c)}\n\n🎁 Te ofrecemos el *envío sin costo*. ¿Lo coordinamos?`,
+      `¡Hola${primeiro(nomeCarrinho(c)) ? " " + primeiro(nomeCarrinho(c)) : ""}! Te escribe *AGRO PARTS*.\n\nPara tu lista de repuestos:\n${listaTexto(c)}\n\n🎁 Te ofrecemos el *envío sin costo*. ¿Lo coordinamos?`,
   },
   {
     id: "duvida",
     rotulo: "Ajudar a escolher",
     texto: (c: Carrinho, _d: number) =>
-      `¡Hola${primeiro(c.cliente?.nome) ? " " + primeiro(c.cliente?.nome) : ""}! Somos *AGRO PARTS*.\n\nVimos que estabas buscando:\n${listaTexto(c)}\n\n¿Tenés alguna duda sobre la pieza correcta para tu tractor? Pasanos el modelo y año y te confirmamos 👍`,
+      `¡Hola${primeiro(nomeCarrinho(c)) ? " " + primeiro(nomeCarrinho(c)) : ""}! Somos *AGRO PARTS*.\n\nVimos que estabas buscando:\n${listaTexto(c)}\n\n¿Tenés alguna duda sobre la pieza correcta para tu tractor? Pasanos el modelo y año y te confirmamos 👍`,
   },
 ];
 function listaTexto(c: Carrinho) {
@@ -185,7 +188,7 @@ function CarrinhosPage() {
           icone={Phone}
           rotulo="Com celular"
           valor={r?.comContato}
-          dica="Cliente cadastrado: dá para chamar"
+          dica="Cadastrado ou deixou o WhatsApp: dá para chamar"
           onClick={() => setF({ ...f, soContato: true })}
         />
         <Kpi
@@ -350,7 +353,9 @@ function Linha({
       toast.error(e?.message);
     }
   };
-  const tel = c.cliente?.telefone;
+  const tel = telCarrinho(c);
+  const nomeExibido = nomeCarrinho(c);
+  const soWa = !c.cliente && !!c.contato_wa; // lead anônimo que deixou o WhatsApp na lista
   const lugar =
     [c.cliente?.cidade, c.cliente?.departamento].filter(Boolean).join(", ") ||
     [c.local?.cidade, c.local?.regiao].filter(Boolean).join(", ");
@@ -369,11 +374,11 @@ function Linha({
           <span
             className={cn(
               "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-              c.cliente ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+              tel ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
             )}
           >
-            {c.cliente ? (
-              c.cliente.nome
+            {nomeExibido ? (
+              nomeExibido
                 .split(/\s+/)
                 .slice(0, 2)
                 .map((p) => p[0])
@@ -384,9 +389,19 @@ function Linha({
             )}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-semibold">{c.cliente?.nome ?? "Visitante sem cadastro"}</p>
+            <p className="truncate font-semibold">
+              {nomeExibido ?? "Visitante sem cadastro"}
+              {soWa && !c.contato_nome && " (deixou WhatsApp)"}
+            </p>
             {tel ? (
-              <p className="text-sm text-muted-foreground">{formatarCelularUY(tel)}</p>
+              <p className="text-sm text-muted-foreground">
+                {c.cliente?.telefone ? formatarCelularUY(tel) : tel}
+                {soWa && (
+                  <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    deixou o WhatsApp
+                  </span>
+                )}
+              </p>
             ) : (
               <p className="text-xs text-muted-foreground">Sem celular: só dá para ver a lista</p>
             )}
@@ -630,7 +645,8 @@ function DialogWhats({
     setTexto(m.texto(c, desconto));
   }, [c, modelo, desconto]);
   if (!c) return null;
-  const tel = c.cliente?.telefone ?? "";
+  const tel = telCarrinho(c) ?? "";
+  const telExibido = c.cliente?.telefone ? formatarCelularUY(tel) : tel;
   const abrir = async () => {
     window.open(waLink(tel, texto), "_blank");
     await registrarContatoFn({ data: { id: c.id } }).catch(() => {});
@@ -645,10 +661,10 @@ function DialogWhats({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-[#25D366]" /> Chamar{" "}
-            {primeiro(c.cliente?.nome) || "cliente"} no WhatsApp
+            {primeiro(nomeCarrinho(c)) || "cliente"} no WhatsApp
           </DialogTitle>
           <DialogDescription>
-            {formatarCelularUY(tel)} · escolha uma mensagem e ajuste antes de enviar.
+            {telExibido} · escolha uma mensagem e ajuste antes de enviar.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap gap-1.5">
@@ -711,7 +727,7 @@ function DialogEmail({
   const [enviando, setEnviando] = useState(false);
   useEffect(() => {
     if (!c) return;
-    setAssunto(`${primeiro(c.cliente?.nome) || "Hola"}, ¿te ayudamos con tus repuestos?`);
+    setAssunto(`${primeiro(nomeCarrinho(c)) || "Hola"}, ¿te ayudamos con tus repuestos?`);
     setDestaque("");
     setMensagem(
       "Vimos que armaste una lista de repuestos en nuestro sitio. **Te pasamos precio y disponibilidad** sin compromiso.\n\nRespondé este e-mail o escribinos por WhatsApp.",

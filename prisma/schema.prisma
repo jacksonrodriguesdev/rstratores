@@ -482,6 +482,10 @@ model carrinhos {
   fbp            String?   @db.VarChar(255)
   fbc            String?   @db.VarChar(255)
   capi_compra_em DateTime?
+  // Contato que o visitante ANÔNIMO deixou no carrinho ("te mando o preço no WhatsApp"): permite
+  // recuperar a lista mesmo sem cadastro. Criadas em garantirColunasCarrinho() (produção não roda db push).
+  contato_wa     String?   @db.VarChar(32)
+  contato_nome   String?   @db.VarChar(120)
   created_at     DateTime  @default(now())
   updated_at     DateTime  @updatedAt
 

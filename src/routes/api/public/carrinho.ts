@@ -32,8 +32,15 @@ export const Route = createFileRoute("/api/public/carrinho")({
           if (sessao?.role === "ADMIN") return ok(); // testes do admin não poluem o painel
 
           const { prisma } = await import("@/lib/prisma");
+          await (await import("@/lib/carrinhos.server")).garantirColunasCarrinho();
           const itens = limparItens(body.itens);
           const enviado = body.enviado === true;
+
+          // Contato que o visitante deixou no carrinho (sem cadastro): WhatsApp só com dígitos.
+          const wa = String(body?.contato?.wa ?? "").replace(/\D/g, "");
+          const contatoWa = wa.length >= 6 && wa.length <= 20 ? wa : undefined;
+          const contatoNome = texto(body?.contato?.nome, 120);
+
           const aberto = await prisma.carrinhos.findFirst({
             where: { visitante_id: vid, status: "ABERTO" },
             orderBy: { id: "desc" },
@@ -41,7 +48,15 @@ export const Route = createFileRoute("/api/public/carrinho")({
 
           if (!itens.length) {
             // Esvaziou a lista sem pedir preço: some do painel se ninguém mexeu nele ainda
-            if (aberto && aberto.etapa === "NOVO" && !aberto.contatos && !aberto.nota) {
+            // (mas guarda se o visitante já deixou um contato — é um lead).
+            if (
+              aberto &&
+              aberto.etapa === "NOVO" &&
+              !aberto.contatos &&
+              !aberto.nota &&
+              !aberto.contato_wa &&
+              !contatoWa
+            ) {
               await prisma.carrinhos.delete({ where: { id: aberto.id } });
             }
             return ok();
@@ -56,6 +71,8 @@ export const Route = createFileRoute("/api/public/carrinho")({
             itens: JSON.stringify(itens),
             qtd_itens: itens.reduce((s, i) => s + i.quantity, 0),
             ...(sessao && { user_id: sessao.id }),
+            ...(contatoWa && { contato_wa: contatoWa }),
+            ...(contatoNome && { contato_nome: contatoNome }),
             ...(enviado && { status: "ENVIADO", enviado_em: new Date() }),
           };
           if (aberto) await prisma.carrinhos.update({ where: { id: aberto.id }, data: dados });
