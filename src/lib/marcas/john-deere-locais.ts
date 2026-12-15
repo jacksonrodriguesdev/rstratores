@@ -2,6 +2,7 @@
 // texto PRÓPRIO (zona agrícola real → séries JD típicas → peças ligadas por tema), para não ser
 // conteúdo repetido/doorway. Só espanhol (Uruguai). Primeira leva — escala em lotes.
 import { slugify } from "../seo-paginas";
+import { CIUDADES_EXPORT, ciudadesVecinas, type CiudadExport } from "../seo-exportacion";
 import type { LocalM } from "../marca-seo";
 
 const L = (
@@ -470,3 +471,134 @@ export const LOCAIS_JD: LocalM[] = [
     "Por el arroz, en Lascano lo más pedido son piezas de cosechadora e hidráulica.",
   ),
 ];
+
+// --- Cobertura de TODO el Uruguay ---
+// Las 40 ciudades de arriba son curadas (texto 100% propio). Para el resto de las ciudades del
+// país (lista canónica CIUDADES_EXPORT), generamos el contenido a partir de la zona agrícola del
+// departamento: así cubrimos todo el Uruguay diferenciando por zona + ciudad + vecinas, sin repetir
+// texto palabra por palabra.
+type ZonaKey = "granos" | "arroz" | "leche" | "ganaderia" | "granja" | "citrus" | "mixto";
+
+const ZONA_DEP: Record<string, ZonaKey> = {
+  Artigas: "arroz",
+  Canelones: "granja",
+  "Cerro Largo": "arroz",
+  Colonia: "leche",
+  Durazno: "ganaderia",
+  Flores: "granos",
+  Florida: "leche",
+  Lavalleja: "ganaderia",
+  Maldonado: "ganaderia",
+  Montevideo: "mixto",
+  Paysandú: "granos",
+  "Río Negro": "granos",
+  Rivera: "ganaderia",
+  Rocha: "arroz",
+  Salto: "citrus",
+  "San José": "leche",
+  Soriano: "granos",
+  Tacuarembó: "ganaderia",
+  "Treinta y Tres": "arroz",
+};
+
+const ZONA: Record<
+  ZonaKey,
+  {
+    zona: string;
+    series: string[];
+    foco: string;
+    foco2: string;
+    intro: (ciudad: string, dep: string) => string;
+    gancho: (ciudad: string) => string;
+  }
+> = {
+  granos: {
+    zona: "agricultura de granos",
+    series: ["serie-6m", "serie-7000", "serie-8r"],
+    foco: "filtros",
+    foco2: "hidraulica",
+    intro: (c, d) =>
+      `${c}, en ${d}, es zona de agricultura de granos (soja, trigo, maíz y cebada). Ahí los tractores John Deere de media y alta potencia —6M, 7J y 8R— trabajan en siembra directa, pulverización y cosecha.`,
+    gancho: (c) =>
+      `En ${c} lo más pedido son filtros e hidráulica para aguantar la temporada de chacra sin paradas.`,
+  },
+  arroz: {
+    zona: "arroz y ganadería",
+    series: ["serie-6000", "serie-6m"],
+    foco: "cosechadoras",
+    foco2: "hidraulica",
+    intro: (c, d) =>
+      `${c}, en ${d}, es zona arrocera y ganadera. Ahí trabajan tractores John Deere 6000 y 6M junto a cosechadoras en terreno húmedo y exigente.`,
+    gancho: (c) => `Por el arroz, en ${c} se piden mucho piezas de cosechadora e hidráulica.`,
+  },
+  leche: {
+    zona: "lechería y chacra",
+    series: ["serie-5e", "serie-6000"],
+    foco: "hidraulica",
+    foco2: "filtros",
+    intro: (c, d) =>
+      `${c}, en ${d}, está en zona de lechería y chacra. La maquinaria típica son tractores John Deere 5E y 6000 trabajando a diario con mixer, segadora y enfardadora.`,
+    gancho: (c) => `Por el uso diario del tambo, en ${c} se piden mucho hidráulica y filtros.`,
+  },
+  ganaderia: {
+    zona: "ganadería y campo natural",
+    series: ["serie-6000", "serie-6m"],
+    foco: "motor",
+    foco2: "hidraulica",
+    intro: (c, d) =>
+      `${c}, en ${d}, es zona de ganadería y campo natural. Los tractores John Deere 6000 y 6M hacen el trabajo diario de campo, muchas veces lejos del taller.`,
+    gancho: (c) =>
+      `Por el uso de campo, en ${c} el motor, los frenos y la hidráulica son lo más pedido.`,
+  },
+  granja: {
+    zona: "granja y horticultura",
+    series: ["serie-5e", "serie-6000"],
+    foco: "filtros",
+    foco2: "hidraulica",
+    intro: (c, d) =>
+      `${c}, en ${d}, está en zona de granja, horticultura y viña. Ahí los tractores John Deere compactos 5E y clásicos 6000 trabajan en quinta y chacra.`,
+    gancho: (c) => `Por la horticultura, en ${c} los filtros y la hidráulica son lo más pedido.`,
+  },
+  citrus: {
+    zona: "citricultura y horticultura",
+    series: ["serie-5e", "serie-6000"],
+    foco: "filtros",
+    foco2: "hidraulica",
+    intro: (c, d) =>
+      `${c}, en ${d}, es zona de citricultura y horticultura con riego. La maquinaria típica son tractores John Deere 5E y 6000 para el monte citrícola y la quinta.`,
+    gancho: (c) =>
+      `Por el riego y el trabajo de citrus, en ${c} se piden mucho filtros e hidráulica.`,
+  },
+  mixto: {
+    zona: "talleres y servicios",
+    series: ["serie-5e", "serie-6000"],
+    foco: "filtros",
+    foco2: "hidraulica",
+    intro: (c, d) =>
+      `${c}, en ${d}, concentra talleres, transporte y servicios además de la chacra de los alrededores. Ahí los tractores John Deere 5E y 6000 cubren tareas de campo y de servicio.`,
+    gancho: (c) => `En ${c} los filtros y la hidráulica son lo que más se cambia en el uso diario.`,
+  },
+};
+
+function gerarLocal(c: CiudadExport): LocalM {
+  const z = ZONA[ZONA_DEP[c.departamento] ?? "mixto"];
+  return {
+    slug: c.slug,
+    ciudad: c.nombre,
+    departamento: c.departamento,
+    zona: z.zona,
+    series: z.series,
+    foco: z.foco,
+    foco2: z.foco2,
+    vizinhos: ciudadesVecinas(c, 4).map((v) => v.slug),
+    intro_es: z.intro(c.nombre, c.departamento),
+    gancho_es: z.gancho(c.nombre),
+  };
+}
+
+const curadasPorSlug = new Map(LOCAIS_JD.map((l) => [l.slug, l]));
+// Todas las ciudades del Uruguay: curada cuando existe, si no generada por zona.
+export const TODOS_LOCAIS_JD: LocalM[] = [
+  ...CIUDADES_EXPORT.map((c) => curadasPorSlug.get(c.slug) ?? gerarLocal(c)),
+  ...LOCAIS_JD.filter((l) => !CIUDADES_EXPORT.some((c) => c.slug === l.slug)),
+].sort((a, b) => a.ciudad.localeCompare(b.ciudad, "es"));

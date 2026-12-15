@@ -172,6 +172,16 @@ export function PaginaMarcaSEO({
           .map((s) => (config.locais ?? []).find((l) => l.slug === s))
           .filter((l): l is NonNullable<typeof l> => !!l)
       : [];
+  // Hub: cidades agrupadas por departamento (silo geográfico) para descoberta
+  const locaisPorDepto =
+    facet.kind === "hub" && config.locais
+      ? Object.entries(
+          config.locais.reduce<Record<string, NonNullable<typeof config.locais>>>((acc, l) => {
+            (acc[l.departamento] ??= []).push(l);
+            return acc;
+          }, {}),
+        ).sort((a, b) => a[0].localeCompare(b[0], "es"))
+      : [];
 
   const cidades = cidadesTop(pt ? "RS" : "UY");
 
@@ -479,16 +489,29 @@ export function PaginaMarcaSEO({
               <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
                 <MapPin className="h-5 w-5 text-primary" /> Repuestos {marca} por ciudad en Uruguay
               </h2>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {config.locais!.map((l) => (
-                  <a
-                    key={l.slug}
-                    href={href(`${base}/${l.slug}`)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-black/10 hover:text-primary hover:ring-primary/40"
-                    title={`${l.ciudad}, ${l.departamento}`}
-                  >
-                    <MapPin className="h-4 w-4 text-primary" /> {l.ciudad}
-                  </a>
+              <p className="mt-2 text-sm text-zinc-600">
+                Llegamos a todo el país. Elegí tu ciudad para ver repuestos {marca} y las piezas más
+                pedidas en tu zona.
+              </p>
+              <div className="mt-5 space-y-5">
+                {locaisPorDepto.map(([depto, ciudades]) => (
+                  <div key={depto}>
+                    <h3 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+                      {depto}
+                    </h3>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {ciudades.map((l) => (
+                        <a
+                          key={l.slug}
+                          href={href(`${base}/${l.slug}`)}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-black/10 hover:text-primary hover:ring-primary/40"
+                          title={`${l.ciudad}, ${l.departamento}`}
+                        >
+                          <MapPin className="h-4 w-4 text-primary" /> {l.ciudad}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             </section>
