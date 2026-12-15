@@ -64,6 +64,8 @@ const PAGINAS = [
   ["/ayuda", 200, ["<h1"]],
   ["/guias", 200, ["Guías"]],
   ["/pt/guias/valtra-o-valmet", 200, ["Valtra ou Valmet"]],
+  ["/guias/mantenimiento-de-caja-y-transmision", 200, ["caja y la transmisión"]],
+  ["/guias/mantenimiento-de-motores-diesel", 200, ["motores diésel"]],
   ["/cotizar", 200, ["<h1"]],
   ["/pt/orcamento", 200, ["<h1"]],
   ["/clima", 200, ["Clima del campo"]],
