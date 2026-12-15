@@ -186,6 +186,40 @@ export function PaginaMarcaSEO({
 
   const cidades = cidadesTop(pt ? "RS" : "UY");
 
+  // Página de modelo: FAQ (mesmo texto do JSON-LD FAQPage) para aprofundar o conteúdo.
+  const faqModelo =
+    facet.kind === "modelo"
+      ? pt
+        ? [
+            {
+              q: `Quais peças vocês têm para o ${marca} ${facet.modelo.modelo}?`,
+              a: `Na AGRO PARTS você encontra peças para o ${marca} ${facet.modelo.modelo}: motor, transmissão, tração, hidráulica, direção, freios, embreagem, filtros, rolamentos e retentores, com código original. Se não achar a peça, fale no WhatsApp que a gente procura.`,
+            },
+            {
+              q: `Como sei se a peça serve no meu ${facet.modelo.modelo}?`,
+              a: `Mande o código original da peça ou o número de série do trator e confirmamos a compatibilidade antes da compra. Um mesmo modelo pode ter variações conforme o ano.`,
+            },
+            {
+              q: `Vocês enviam peças do ${facet.modelo.modelo} para o Rio Grande do Sul?`,
+              a: `Sim. Enviamos peças ${marca} para todo o RS, com nota fiscal e transportadora. Faça seu orçamento pelo WhatsApp e combinamos o envio.`,
+            },
+          ]
+        : [
+            {
+              q: `¿Qué repuestos tienen para el ${marca} ${facet.modelo.modelo}?`,
+              a: `En AGRO PARTS conseguís repuestos para el ${marca} ${facet.modelo.modelo}: motor, transmisión, tracción, hidráulica, dirección, frenos, embrague, filtros, rodamientos y sellos, con código original. Si no ves la pieza, cotizá por WhatsApp y la buscamos.`,
+            },
+            {
+              q: `¿Cómo sé si la pieza sirve en mi ${facet.modelo.modelo}?`,
+              a: `Mandanos el código original de la pieza o el número de serie del tractor y te confirmamos la compatibilidad antes de comprar. Un mismo modelo puede tener variantes según el año.`,
+            },
+            {
+              q: `¿Hacen envíos del ${facet.modelo.modelo} a todo Uruguay?`,
+              a: `Sí. Enviamos repuestos ${marca} a todo Uruguay. Cotizá por WhatsApp y coordinamos el envío a tu localidad.`,
+            },
+          ]
+      : [];
+
   return (
     <div className="min-h-screen bg-[#f3f5f1]">
       <SiteHeader />
@@ -305,6 +339,82 @@ export function PaginaMarcaSEO({
                 </a>
               </div>
             </article>
+          )}
+
+          {/* Modelo: descrição (reaproveita texto da série) + ficha rápida */}
+          {facet.kind === "modelo" && (
+            <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 md:p-8">
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
+                <div>
+                  <h2 className="text-xl font-extrabold text-zinc-900 md:text-2xl">
+                    {marca} {facet.modelo.modelo}
+                  </h2>
+                  {serieDoModelo && (
+                    <p className="mt-3 leading-relaxed text-zinc-700">
+                      {t(
+                        `El ${marca} ${facet.modelo.modelo} integra la ${rotuloSerieI(serieDoModelo, idioma)}. `,
+                        `O ${marca} ${facet.modelo.modelo} faz parte da ${rotuloSerieI(serieDoModelo, idioma)}. `,
+                      )}
+                      {pt ? serieDoModelo.resumen_pt : serieDoModelo.resumen_es}
+                    </p>
+                  )}
+                  <p className="mt-3 leading-relaxed text-zinc-700">
+                    {t(
+                      `En AGRO PARTS trabajamos repuestos para el ${facet.modelo.modelo} con código original: encontrá la pieza, confirmá la compatibilidad por número de serie y cotizá por WhatsApp.`,
+                      `Na AGRO PARTS trabalhamos peças para o ${facet.modelo.modelo} com código original: ache a peça, confirme a compatibilidade pelo número de série e faça seu orçamento pelo WhatsApp.`,
+                    )}
+                  </p>
+                </div>
+                <dl className="h-fit rounded-xl bg-[#f3f5f1] p-5 text-sm ring-1 ring-black/5">
+                  <div className="flex justify-between gap-3 py-1.5">
+                    <dt className="text-zinc-500">{t("Marca", "Marca")}</dt>
+                    <dd className="font-semibold text-zinc-900">{marca}</dd>
+                  </div>
+                  {serieDoModelo && (
+                    <div className="flex justify-between gap-3 border-t border-black/5 py-1.5">
+                      <dt className="text-zinc-500">{t("Serie", "Série")}</dt>
+                      <dd className="text-right font-semibold text-zinc-900">
+                        {rotuloSerieI(serieDoModelo, idioma)}
+                      </dd>
+                    </div>
+                  )}
+                  {facet.modelo.hp && (
+                    <div className="flex justify-between gap-3 border-t border-black/5 py-1.5">
+                      <dt className="text-zinc-500">{t("Potencia", "Potência")}</dt>
+                      <dd className="font-semibold text-zinc-900">{facet.modelo.hp}</dd>
+                    </div>
+                  )}
+                  {facet.modelo.motor && (
+                    <div className="flex justify-between gap-3 border-t border-black/5 py-1.5">
+                      <dt className="text-zinc-500">{t("Motor", "Motor")}</dt>
+                      <dd className="font-semibold text-zinc-900">{facet.modelo.motor}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+            </section>
+          )}
+
+          {/* Modelo: FAQ */}
+          {facet.kind === "modelo" && faqModelo.length > 0 && (
+            <section>
+              <h2 className="text-xl font-extrabold text-zinc-900 md:text-2xl">
+                {t("Preguntas frecuentes", "Perguntas frequentes")}
+              </h2>
+              <div className="mt-4 space-y-3">
+                {faqModelo.map((f) => (
+                  <details
+                    key={f.q}
+                    className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5"
+                  >
+                    <summary className="cursor-pointer list-none font-bold text-zinc-900">
+                      {f.q}
+                    </summary>
+                    <p className="mt-2 text-sm leading-relaxed text-zinc-600">{f.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
           )}
 
           {/* Série do modelo */}

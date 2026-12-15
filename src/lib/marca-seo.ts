@@ -496,6 +496,35 @@ export function headMarca(
   }
   if (facet.kind === "modelo") {
     const m = facet.modelo;
+    const faq = pt
+      ? [
+          {
+            q: `Quais peças vocês têm para o ${c.marca} ${m.modelo}?`,
+            a: `Na AGRO PARTS você encontra peças para o ${c.marca} ${m.modelo}: motor, transmissão, tração, hidráulica, direção, freios, embreagem, filtros, rolamentos e retentores, com código original. Se não achar a peça, fale no WhatsApp que a gente procura.`,
+          },
+          {
+            q: `Como sei se a peça serve no meu ${m.modelo}?`,
+            a: `Mande o código original da peça ou o número de série do trator e confirmamos a compatibilidade antes da compra. Um mesmo modelo pode ter variações conforme o ano.`,
+          },
+          {
+            q: `Vocês enviam peças do ${m.modelo} para o Rio Grande do Sul?`,
+            a: `Sim. Enviamos peças ${c.marca} para todo o RS, com nota fiscal e transportadora. Faça seu orçamento pelo WhatsApp e combinamos o envio.`,
+          },
+        ]
+      : [
+          {
+            q: `¿Qué repuestos tienen para el ${c.marca} ${m.modelo}?`,
+            a: `En AGRO PARTS conseguís repuestos para el ${c.marca} ${m.modelo}: motor, transmisión, tracción, hidráulica, dirección, frenos, embrague, filtros, rodamientos y sellos, con código original. Si no ves la pieza, cotizá por WhatsApp y la buscamos.`,
+          },
+          {
+            q: `¿Cómo sé si la pieza sirve en mi ${m.modelo}?`,
+            a: `Mandanos el código original de la pieza o el número de serie del tractor y te confirmamos la compatibilidad antes de comprar. Un mismo modelo puede tener variantes según el año.`,
+          },
+          {
+            q: `¿Hacen envíos del ${m.modelo} a todo Uruguay?`,
+            a: `Sí. Enviamos repuestos ${c.marca} a todo Uruguay. Cotizá por WhatsApp y coordinamos el envío a tu localidad.`,
+          },
+        ];
     return montarHead({
       path: `${base}/modelo/${m.slug}`,
       title: `${PECA_CAP(idioma)} ${c.marca} ${m.modelo} ${pt ? "no" : "en"} ${region}${sufixo}`,
@@ -511,6 +540,15 @@ export function headMarca(
           total,
           idioma,
         }),
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        },
       ],
     });
   }
@@ -558,7 +596,7 @@ export function headMarca(
           mainEntity: [
             {
               "@type": "Question",
-              name: `¿Venden repuestos John Deere en ${l.ciudad}?`,
+              name: `¿Venden repuestos ${c.marca} en ${l.ciudad}?`,
               acceptedAnswer: {
                 "@type": "Answer",
                 text: `Sí. Enviamos repuestos ${c.marca} a ${l.ciudad} y todo ${l.departamento}. Buscá la pieza por código original o cotizá por WhatsApp; te confirmamos precio y disponibilidad.`,
