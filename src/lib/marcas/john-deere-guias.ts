@@ -1718,4 +1718,425 @@ export const GUIAS_JD: MantM[] = [
       },
     ],
   },
+  // ---------------------------------------------------------------- lote 5
+  {
+    slug: "seguridad-rops-y-cinturon",
+    categoria: "mantenimiento",
+    titulo_es: "Seguridad en el John Deere: arco (ROPS), cinturón y vuelcos",
+    titulo_pt: "Segurança no John Deere: arco (ROPS), cinto e tombamentos",
+    resumen_es:
+      "El vuelco es el accidente más grave con tractores. El arco de seguridad y el cinturón salvan vidas: por qué no hay que quitarlos.",
+    resumen_pt:
+      "O tombamento é o acidente mais grave com tratores. O arco de segurança e o cinto salvam vidas: por que não se deve tirá-los.",
+    secciones: [
+      {
+        h_es: "Qué es el ROPS",
+        p_es: "El ROPS es la estructura (arco o cabina reforzada) que protege al operador si el tractor vuelca. Nunca hay que cortarlo, perforarlo ni bajarlo de forma permanente: es lo que crea el espacio de supervivencia.",
+        h_pt: "O que é o ROPS",
+        p_pt: "O ROPS é a estrutura (arco ou cabine reforçada) que protege o operador se o trator tomba. Nunca se deve cortar, furar nem rebaixar permanentemente: é o que cria o espaço de sobrevivência.",
+      },
+      {
+        h_es: "El cinturón",
+        p_es: "El ROPS protege solo si el operador queda dentro del arco: por eso el cinturón es obligatorio con ROPS. Sin cinturón, un vuelco puede eyectar al operador justo donde cae el tractor.",
+        h_pt: "O cinto",
+        p_pt: "O ROPS protege só se o operador ficar dentro do arco: por isso o cinto é obrigatório com ROPS. Sem cinto, um tombamento pode ejetar o operador justo onde o trator cai.",
+      },
+      {
+        h_es: "Prevenir el vuelco",
+        p_es: "Trocha ancha en pendiente, bajar implementos para bajar el centro de gravedad, no girar brusco y cuidar la barra de tiro (tirar bajo, no alto) previenen la mayoría de los vuelcos.",
+        h_pt: "Prevenir o tombamento",
+        p_pt: "Bitola larga em declive, baixar implementos para abaixar o centro de gravidade, não fazer curva brusca e cuidar da barra de tração (puxar baixo, não alto) previnem a maioria dos tombamentos.",
+      },
+    ],
+  },
+  {
+    slug: "mangueras-hidraulicas",
+    categoria: "hidraulica",
+    titulo_es: "Mangueras hidráulicas John Deere: medir, armar y reemplazar",
+    titulo_pt: "Mangueiras hidráulicas John Deere: medir, montar e trocar",
+    resumen_es:
+      "Una manguera que revienta para el trabajo y es peligrosa. Cómo elegir el reemplazo correcto y evitar que falle.",
+    resumen_pt:
+      "Uma mangueira que estoura para o trabalho e é perigosa. Como escolher a substituta certa e evitar que falhe.",
+    secciones: [
+      {
+        h_es: "Medidas y presión",
+        p_es: "Al reemplazar, respetá diámetro interno, tipo de terminal (rosca/cono) y, sobre todo, la presión de trabajo y el número de mallas. Una manguera de menor presión revienta.",
+        h_pt: "Medidas e pressão",
+        p_pt: "Ao substituir, respeite o diâmetro interno, o tipo de terminal (rosca/cone) e, sobretudo, a pressão de trabalho e o número de tramas. Uma mangueira de menor pressão estoura.",
+      },
+      {
+        h_es: "Ruteo y roce",
+        p_es: "La mayoría de las mangueras no fallan por presión sino por roce: pasalas por su recorrido original, sin rozar partes fijas ni quedar tensas o retorcidas.",
+        h_pt: "Roteamento e atrito",
+        p_pt: "A maioria das mangueiras não falha por pressão e sim por atrito: passe-as pelo trajeto original, sem roçar partes fixas nem ficar tensas ou torcidas.",
+      },
+      {
+        h_es: "Seguridad",
+        p_es: "Nunca busques una fuga de alta presión con la mano: un chorro fino puede inyectar aceite en la piel. Despresurizá antes de desarmar y buscá fugas con un cartón.",
+        h_pt: "Segurança",
+        p_pt: "Nunca procure um vazamento de alta pressão com a mão: um jato fino pode injetar óleo na pele. Despressurize antes de desmontar e procure vazamentos com um papelão.",
+      },
+    ],
+  },
+  {
+    slug: "mandos-finales-planetarios",
+    categoria: "transmision",
+    titulo_es: "Mandos finales (planetarios) John Deere: ruidos y aceite",
+    titulo_pt: "Comandos finais (planetários) John Deere: ruídos e óleo",
+    resumen_es:
+      "Los mandos finales transmiten la fuerza a las ruedas. Un ruido o pérdida ahí no hay que dejarlo pasar.",
+    resumen_pt:
+      "Os comandos finais transmitem a força às rodas. Um ruído ou vazamento ali não pode ser ignorado.",
+    secciones: [
+      {
+        h_es: "Qué hacen",
+        p_es: "Los mandos finales (reducción planetaria en las puntas de eje) multiplican el par antes de la rueda. Trabajan con mucha carga y tienen su propio aceite en muchos modelos.",
+        h_pt: "O que fazem",
+        p_pt: "Os comandos finais (redução planetária nas pontas de eixo) multiplicam o torque antes da roda. Trabalham com muita carga e têm óleo próprio em muitos modelos.",
+      },
+      {
+        h_es: "Nivel y pérdidas",
+        p_es: "Revisá el nivel de aceite de cada mando final y buscá pérdidas por el retén de rueda. Un retén que pierde deja entrar tierra y agua y arruina los planetarios.",
+        h_pt: "Nível e vazamentos",
+        p_pt: "Verifique o nível de óleo de cada comando final e procure vazamentos pelo retentor de roda. Um retentor que vaza deixa entrar terra e água e arruína os planetários.",
+      },
+      {
+        h_es: "Ruido con la velocidad",
+        p_es: "Un zumbido o golpeteo que cambia con la velocidad de avance puede ser un planetario o rodamiento del mando final. Atenderlo temprano evita una rotura mayor del conjunto.",
+        h_pt: "Ruído com a velocidade",
+        p_pt: "Um zumbido ou batida que muda com a velocidade de avanço pode ser um planetário ou rolamento do comando final. Atender cedo evita uma quebra maior do conjunto.",
+      },
+    ],
+  },
+  {
+    slug: "aceite-de-ejes-y-mandos",
+    categoria: "lubricantes",
+    titulo_es: "Aceite de ejes y mandos finales del John Deere",
+    titulo_pt: "Óleo de eixos e comandos finais do John Deere",
+    resumen_es:
+      "No todo el tractor usa el mismo aceite. Qué lleva cada eje y mando final y por qué importa respetarlo.",
+    resumen_pt:
+      "Nem todo o trator usa o mesmo óleo. O que cada eixo e comando final leva e por que importa respeitar.",
+    secciones: [
+      {
+        h_es: "Varios depósitos, varios aceites",
+        p_es: "Además del aceite de motor y del de transmisión-hidráulica, el eje delantero de tracción y los mandos finales suelen tener su propio aceite. Cada uno con su especificación y su nivel.",
+        h_pt: "Vários reservatórios, vários óleos",
+        p_pt: "Além do óleo de motor e do de transmissão-hidráulica, o eixo dianteiro de tração e os comandos finais costumam ter óleo próprio. Cada um com sua especificação e seu nível.",
+      },
+      {
+        h_es: "Especificación correcta",
+        p_es: "Usar el aceite equivocado (viscosidad o tipo) desgasta engranajes y rodamientos. Consultá el manual: a veces es el mismo Hy-Gard, a veces un aceite de ejes específico.",
+        h_pt: "Especificação correta",
+        p_pt: "Usar o óleo errado (viscosidade ou tipo) desgasta engrenagens e rolamentos. Consulte o manual: às vezes é o mesmo Hy-Gard, às vezes um óleo de eixos específico.",
+      },
+      {
+        h_es: "No olvidar los niveles",
+        p_es: "El aceite de ejes y mandos se olvida porque no se toca seguido, pero un nivel bajo ahí es tan grave como en el motor. Agregalo a tu rutina de control.",
+        h_pt: "Não esquecer os níveis",
+        p_pt: "O óleo de eixos e comandos é esquecido porque não se mexe sempre, mas um nível baixo ali é tão grave quanto no motor. Inclua no seu controle de rotina.",
+      },
+    ],
+  },
+  {
+    slug: "soldar-en-el-tractor",
+    categoria: "electrica",
+    titulo_es: "Soldar en el John Deere sin dañar la electrónica",
+    titulo_pt: "Soldar no John Deere sem danificar a eletrônica",
+    resumen_es:
+      "Una soldadura mal hecha puede quemar la central y los sensores. Cómo soldar seguro en un tractor electrónico.",
+    resumen_pt:
+      "Uma solda mal feita pode queimar a central e os sensores. Como soldar com segurança num trator eletrônico.",
+    secciones: [
+      {
+        h_es: "Desconectar la batería",
+        p_es: "Antes de soldar, desconectá ambos bornes de la batería. La corriente de soldadura puede buscar camino por la electrónica y quemar módulos carísimos.",
+        h_pt: "Desconectar a bateria",
+        p_pt: "Antes de soldar, desconecte os dois bornes da bateria. A corrente de solda pode buscar caminho pela eletrônica e queimar módulos caríssimos.",
+      },
+      {
+        h_es: "La masa, bien cerca",
+        p_es: "Poné la pinza de masa de la soldadora lo más cerca posible del punto a soldar, nunca del otro extremo del tractor. Así la corriente no atraviesa cables ni centrales.",
+        h_pt: "A massa, bem perto",
+        p_pt: "Coloque a garra de massa da máquina de solda o mais perto possível do ponto a soldar, nunca na outra ponta do trator. Assim a corrente não atravessa fios nem centrais.",
+      },
+      {
+        h_es: "Proteger sensores",
+        p_es: "Si soldás cerca de una central o sensores, en lo posible desconectalos. Ante la duda con un tractor muy electrónico, conviene consultar antes de soldar.",
+        h_pt: "Proteger sensores",
+        p_pt: "Se soldar perto de uma central ou sensores, se possível desconecte-os. Na dúvida com um trator muito eletrônico, convém consultar antes de soldar.",
+      },
+    ],
+  },
+  {
+    slug: "luces-de-advertencia-tablero",
+    categoria: "electrica",
+    titulo_es: "Testigos del tablero John Deere: qué significan",
+    titulo_pt: "Luzes de advertência do painel John Deere: o que significam",
+    resumen_es:
+      "Las luces del tablero avisan a tiempo. Qué hacer cuando se prende la de presión de aceite, temperatura o carga.",
+    resumen_pt:
+      "As luzes do painel avisam a tempo. O que fazer quando acende a de pressão de óleo, temperatura ou carga.",
+    secciones: [
+      {
+        h_es: "Presión de aceite",
+        p_es: "Si se prende la luz de presión de aceite del motor, pará de inmediato: seguir andando sin presión funde el motor en minutos. Revisá nivel y causa antes de volver a arrancar.",
+        h_pt: "Pressão de óleo",
+        p_pt: "Se acende a luz de pressão de óleo do motor, pare já: seguir sem pressão funde o motor em minutos. Verifique nível e causa antes de ligar de novo.",
+      },
+      {
+        h_es: "Temperatura y carga",
+        p_es: "La de temperatura avisa sobrecalentamiento (ver refrigeración); la de carga (batería), que el alternador no carga. Ninguna de las dos conviene ignorarla.",
+        h_pt: "Temperatura e carga",
+        p_pt: "A de temperatura avisa superaquecimento (ver arrefecimento); a de carga (bateria), que o alternador não carrega. Nenhuma das duas convém ignorar.",
+      },
+      {
+        h_es: "Rojo vs amarillo",
+        p_es: "Como regla, un testigo rojo pide parar; uno amarillo, revisar pronto. En tractores con pantalla, anotá el texto o código que acompaña a la luz para el diagnóstico.",
+        h_pt: "Vermelho vs amarelo",
+        p_pt: "Como regra, uma luz vermelha pede parar; uma amarela, revisar logo. Em tratores com display, anote o texto ou código que acompanha a luz para o diagnóstico.",
+      },
+    ],
+  },
+  {
+    slug: "compresion-del-motor",
+    categoria: "motor",
+    titulo_es: "Compresión del motor John Deere: qué dice y cómo se mide",
+    titulo_pt: "Compressão do motor John Deere: o que diz e como se mede",
+    resumen_es:
+      "La compresión es la mejor pista del estado interno del motor. Cuándo medirla y qué significan los resultados.",
+    resumen_pt:
+      "A compressão é a melhor pista do estado interno do motor. Quando medir e o que significam os resultados.",
+    secciones: [
+      {
+        h_es: "Para qué sirve",
+        p_es: "Medir compresión muestra el desgaste de anillos, camisas y válvulas. Es clave antes de comprar un usado o de decidir si un motor que consume aceite necesita rectificación.",
+        h_pt: "Para que serve",
+        p_pt: "Medir compressão mostra o desgaste de anéis, camisas e válvulas. É fundamental antes de comprar um usado ou de decidir se um motor que consome óleo precisa de retífica.",
+      },
+      {
+        h_es: "Parejo entre cilindros",
+        p_es: "Más que el número absoluto, importa que los cilindros estén parejos entre sí. Un cilindro muy por debajo delata anillos, válvula o junta en ese punto.",
+        h_pt: "Uniforme entre cilindros",
+        p_pt: "Mais que o número absoluto, importa que os cilindros estejam uniformes entre si. Um cilindro muito abaixo denuncia anéis, válvula ou junta naquele ponto.",
+      },
+      {
+        h_es: "Trabajo de taller",
+        p_es: "Se mide con un compresómetro de diésel y el motor a temperatura, siguiendo el procedimiento del manual. Es rápido y evita abrir el motor a ciegas.",
+        h_pt: "Trabalho de oficina",
+        p_pt: "Mede-se com um compressômetro de diesel e o motor na temperatura, seguindo o procedimento do manual. É rápido e evita abrir o motor no escuro.",
+      },
+    ],
+  },
+  {
+    slug: "biodiesel-y-combustible",
+    categoria: "motor",
+    titulo_es: "Biodiésel y gasoil en el John Deere: cuidados",
+    titulo_pt: "Biodiesel e diesel no John Deere: cuidados",
+    resumen_es:
+      "Las mezclas con biodiésel son comunes hoy. Qué cuidar para que no afecten filtros, inyección ni el arranque en frío.",
+    resumen_pt:
+      "As misturas com biodiesel são comuns hoje. O que cuidar para não afetar filtros, injeção nem a partida a frio.",
+    secciones: [
+      {
+        h_es: "Más sensible a la suciedad",
+        p_es: "El biodiésel limpia depósitos y puede tapar filtros al principio, y absorbe más agua. Con mezclas altas conviene revisar y cambiar filtros más seguido.",
+        h_pt: "Mais sensível à sujeira",
+        p_pt: "O biodiesel limpa depósitos e pode entupir filtros no início, e absorve mais água. Com misturas altas convém revisar e trocar filtros com mais frequência.",
+      },
+      {
+        h_es: "Respetar la mezcla del fabricante",
+        p_es: "Cada motor admite hasta cierto porcentaje de biodiésel según el fabricante. Pasarse de esa mezcla puede afectar inyección y juntas: seguí lo que indica el manual.",
+        h_pt: "Respeitar a mistura do fabricante",
+        p_pt: "Cada motor admite até certo percentual de biodiesel conforme o fabricante. Passar dessa mistura pode afetar injeção e juntas: siga o que o manual indica.",
+      },
+      {
+        h_es: "Frío y almacenamiento",
+        p_es: "El biodiésel gelifica antes con frío y se degrada si queda mucho tiempo en el tanque. En invierno y en equipos parados, es un punto a vigilar.",
+        h_pt: "Frio e armazenamento",
+        p_pt: "O biodiesel gelifica antes no frio e se degrada se fica muito tempo no tanque. No inverno e em equipamentos parados, é um ponto a vigiar.",
+      },
+    ],
+  },
+  {
+    slug: "filtro-de-aire-mantenimiento",
+    categoria: "motor",
+    titulo_es: "Filtro de aire del John Deere: limpieza y cuándo cambiarlo",
+    titulo_pt: "Filtro de ar do John Deere: limpeza e quando trocar",
+    resumen_es:
+      "El filtro de aire protege el motor del polvo del campo. Mal mantenido, baja potencia y desgasta el motor.",
+    resumen_pt:
+      "O filtro de ar protege o motor da poeira do campo. Mal mantido, baixa potência e desgasta o motor.",
+    secciones: [
+      {
+        h_es: "Dos elementos",
+        p_es: "Muchos llevan un filtro primario (el que se limpia) y uno secundario de seguridad (que no se limpia, se cambia). El secundario protege el motor justo cuando el primario falla.",
+        h_pt: "Dois elementos",
+        p_pt: "Muitos levam um filtro primário (o que se limpa) e um secundário de segurança (que não se limpa, troca-se). O secundário protege o motor justo quando o primário falha.",
+      },
+      {
+        h_es: "Limpiar sin romper",
+        p_es: "El primario se sopla de adentro hacia afuera con aire a baja presión, nunca a golpes. Un soplado agresivo rompe el papel y deja pasar polvo directo al motor.",
+        h_pt: "Limpar sem romper",
+        p_pt: "O primário se sopra de dentro para fora com ar de baixa pressão, nunca na batida. Um sopro agressivo rompe o papel e deixa passar poeira direto ao motor.",
+      },
+      {
+        h_es: "El indicador de restricción",
+        p_es: "Muchos tienen un indicador que avisa cuando el filtro está saturado. Hacele caso: cambiar o limpiar a tiempo recupera potencia y ahorra combustible.",
+        h_pt: "O indicador de restrição",
+        p_pt: "Muitos têm um indicador que avisa quando o filtro está saturado. Dê atenção: trocar ou limpar a tempo recupera potência e economiza combustível.",
+      },
+    ],
+  },
+  {
+    slug: "distribucion-por-engranajes",
+    categoria: "motor",
+    titulo_es: "Distribución por engranajes del PowerTech: una ventaja",
+    titulo_pt: "Distribuição por engrenagens do PowerTech: uma vantagem",
+    resumen_es:
+      "A diferencia de muchos motores de auto, los PowerTech no usan correa de distribución. Qué significa eso para el mantenimiento.",
+    resumen_pt:
+      "Diferente de muitos motores de carro, os PowerTech não usam correia dentada. O que isso significa para a manutenção.",
+    secciones: [
+      {
+        h_es: "Sin correa de distribución",
+        p_es: "El motor PowerTech sincroniza el cigüeñal y el árbol con engranajes, no con una correa dentada que haya que cambiar cada tantos kilómetros. Es más robusto y confiable para el campo.",
+        h_pt: "Sem correia dentada",
+        p_pt: "O motor PowerTech sincroniza o virabrequim e o comando com engrenagens, não com uma correia dentada que precise trocar a cada tantos quilômetros. É mais robusto e confiável para o campo.",
+      },
+      {
+        h_es: "La correa que sí hay",
+        p_es: "La correa que tiene es la de accesorios (alternador, bomba de agua, A/A), no la de distribución. Esa sí se revisa y se cambia cuando está gastada.",
+        h_pt: "A correia que existe",
+        p_pt: "A correia que ele tem é a de acessórios (alternador, bomba d'água, A/C), não a de distribuição. Essa sim se revisa e se troca quando está gasta.",
+      },
+      {
+        h_es: "Qué cuidar igual",
+        p_es: "Sin correa de distribución que falle, el cuidado se centra en aceite limpio y a tiempo: los engranajes de distribución y toda la parte interna dependen de esa lubricación.",
+        h_pt: "O que cuidar mesmo assim",
+        p_pt: "Sem correia de distribuição para falhar, o cuidado se concentra em óleo limpo e em dia: as engrenagens de distribuição e toda a parte interna dependem dessa lubrificação.",
+      },
+    ],
+  },
+  {
+    slug: "remolcar-un-tractor",
+    categoria: "mantenimiento",
+    titulo_es: "Cómo remolcar o auxiliar un John Deere sin dañarlo",
+    titulo_pt: "Como rebocar ou socorrer um John Deere sem danificar",
+    resumen_es:
+      "Remolcar mal un tractor puede arruinar la transmisión. Cómo hacerlo seguro cuando quedó parado en el campo.",
+    resumen_pt:
+      "Rebocar errado um trator pode arruinar a transmissão. Como fazer com segurança quando ficou parado no campo.",
+    secciones: [
+      {
+        h_es: "Cuidado con la transmisión",
+        p_es: "Remolcar un tractor con transmisión hidrostática o continua a velocidad o distancia equivocadas puede dañarla por falta de lubricación. Consultá el manual antes de arrastrarlo lejos.",
+        h_pt: "Cuidado com a transmissão",
+        p_pt: "Rebocar um trator com transmissão hidrostática ou contínua em velocidade ou distância erradas pode danificá-la por falta de lubrificação. Consulte o manual antes de arrastá-lo longe.",
+      },
+      {
+        h_es: "Punto de tiro correcto",
+        p_es: "Enganchá siempre en la barra de tiro o los puntos previstos, nunca alto ni en el eje: tirar alto puede levantar el frente del tractor y volcarlo hacia atrás.",
+        h_pt: "Ponto de tração correto",
+        p_pt: "Engate sempre na barra de tração ou nos pontos previstos, nunca alto nem no eixo: puxar alto pode levantar a frente do trator e tombá-lo para trás.",
+      },
+      {
+        h_es: "Despacio y comunicado",
+        p_es: "Remolcá despacio, con ambos operadores comunicados y el tractor remolcado con frenos y dirección en condiciones. Un arranque brusco revienta el cable o el enganche.",
+        h_pt: "Devagar e comunicado",
+        p_pt: "Reboque devagar, com os dois operadores comunicados e o trator rebocado com freios e direção em condições. Um arranque brusco arrebenta o cabo ou o engate.",
+      },
+    ],
+  },
+  {
+    slug: "transporte-en-carreton",
+    categoria: "mantenimiento",
+    titulo_es: "Transporte del John Deere en carretón: amarre y seguridad",
+    titulo_pt: "Transporte do John Deere em prancha: amarração e segurança",
+    resumen_es:
+      "Mover el tractor en carretón pide amarre correcto para que no se mueva ni se dañe. Cómo hacerlo bien.",
+    resumen_pt:
+      "Mover o trator em prancha pede amarração correta para não se mexer nem danificar. Como fazer certo.",
+    secciones: [
+      {
+        h_es: "Subir y bajar",
+        p_es: "Subí y bajá por rampa firme, en línea recta y a baja velocidad, con la doble tracción si hace falta. La mayoría de los accidentes de carga pasan en la rampa.",
+        h_pt: "Subir e descer",
+        p_pt: "Suba e desça por rampa firme, em linha reta e em baixa velocidade, com a tração dianteira se preciso. A maioria dos acidentes de carga acontece na rampa.",
+      },
+      {
+        h_es: "Amarre y freno",
+        p_es: "Trabá el freno de estacionamiento, dejá una marcha puesta y amarrá por los puntos previstos con tensores adecuados a los cuatro sentidos. Calzá las ruedas.",
+        h_pt: "Amarração e freio",
+        p_pt: "Trave o freio de estacionamento, deixe uma marcha engatada e amarre pelos pontos previstos com cintas adequadas nos quatro sentidos. Calce as rodas.",
+      },
+      {
+        h_es: "Altura y ancho",
+        p_es: "Controlá la altura total (cabina, escape) y el ancho con ruedas o duales: hay que respetar gálibos y, si corresponde, señalización de carga ancha.",
+        h_pt: "Altura e largura",
+        p_pt: "Controle a altura total (cabine, escapamento) e a largura com rodas ou rodado duplo: é preciso respeitar os limites e, se for o caso, a sinalização de carga larga.",
+      },
+    ],
+  },
+  {
+    slug: "calibracion-de-sembradora",
+    categoria: "mantenimiento",
+    titulo_es: "Calibración de la sembradora: siembra pareja, mejor rinde",
+    titulo_pt: "Calibração da plantadeira: plantio uniforme, melhor rendimento",
+    resumen_es:
+      "Una sembradora mal calibrada tira de más o de menos y desparejo. Qué revisar para sembrar bien con tu tractor.",
+    resumen_pt:
+      "Uma plantadeira mal calibrada joga demais ou de menos e desuniforme. O que revisar para plantar bem com seu trator.",
+    secciones: [
+      {
+        h_es: "Dosis y distribución",
+        p_es: "Calibrá la dosis de semilla y fertilizante según el objetivo y verificá que todas las líneas entreguen parejo. Una línea tapada o floja se traduce en fallas de planta.",
+        h_pt: "Dose e distribuição",
+        p_pt: "Calibre a dose de semente e fertilizante conforme o objetivo e verifique que todas as linhas entreguem uniforme. Uma linha entupida ou frouxa vira falhas de planta.",
+      },
+      {
+        h_es: "Profundidad y presión",
+        p_es: "La profundidad pareja y la presión de las ruedas limitadoras definen la emergencia. Revisá discos, cuchillas y rejas gastadas que abren mal el surco.",
+        h_pt: "Profundidade e pressão",
+        p_pt: "A profundidade uniforme e a pressão das rodas limitadoras definem a emergência. Revise discos, facas e sulcadores gastos que abrem mal o sulco.",
+      },
+      {
+        h_es: "El tractor acompaña",
+        p_es: "El control de la sembradora depende de una hidráulica y una velocidad estables del tractor. Un levante o un caudal irregular arruinan la mejor sembradora.",
+        h_pt: "O trator acompanha",
+        p_pt: "O controle da plantadeira depende de uma hidráulica e uma velocidade estáveis do trator. Um levante ou uma vazão irregular estragam a melhor plantadeira.",
+      },
+    ],
+  },
+  {
+    slug: "pulverizadora-boquillas",
+    categoria: "mantenimiento",
+    titulo_es: "Pulverización: boquillas y calibración para no desperdiciar",
+    titulo_pt: "Pulverização: bicos e calibração para não desperdiçar",
+    resumen_es:
+      "Pulverizar mal gasta producto y rinde poco. Qué cuidar de boquillas, presión y velocidad para una buena aplicación.",
+    resumen_pt:
+      "Pulverizar mal gasta produto e rende pouco. O que cuidar de bicos, pressão e velocidade para uma boa aplicação.",
+    secciones: [
+      {
+        h_es: "Boquillas al día",
+        p_es: "Las boquillas gastadas tiran más caudal y desparejo. Revisalas y cambialas por juego: una boquilla pasada aplica de más justo donde no hace falta.",
+        h_pt: "Bicos em dia",
+        p_pt: "Os bicos gastos jogam mais vazão e desuniforme. Revise e troque por jogo: um bico passado aplica demais justo onde não precisa.",
+      },
+      {
+        h_es: "Presión y velocidad constantes",
+        p_es: "El caudal depende de la presión y de la velocidad de avance. Mantené ambas constantes: si el tractor cambia de velocidad, cambia la dosis aplicada.",
+        h_pt: "Pressão e velocidade constantes",
+        p_pt: "A vazão depende da pressão e da velocidade de avanço. Mantenha ambas constantes: se o trator muda de velocidade, muda a dose aplicada.",
+      },
+      {
+        h_es: "Filtros y limpieza",
+        p_es: "Filtros de línea y boquillas limpios evitan tapaduras en plena aplicación. Lavá el equipo después de usar, sobre todo con productos que cristalizan.",
+        h_pt: "Filtros e limpeza",
+        p_pt: "Filtros de linha e bicos limpos evitam entupimentos em plena aplicação. Lave o equipamento após usar, sobretudo com produtos que cristalizam.",
+      },
+    ],
+  },
 ];
