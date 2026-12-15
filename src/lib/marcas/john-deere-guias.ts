@@ -2139,4 +2139,305 @@ export const GUIAS_JD: MantM[] = [
       },
     ],
   },
+  // ---------------------------------------------------------------- lote 6 (final es)
+  {
+    slug: "diferencial-mantenimiento",
+    categoria: "transmision",
+    titulo_es: "Diferencial del John Deere: mantenimiento y señales de desgaste",
+    titulo_pt: "Diferencial do John Deere: manutenção e sinais de desgaste",
+    resumen_es:
+      "El diferencial reparte la fuerza a las ruedas y en muchos modelos comparte aceite con la transmisión. Qué vigilar.",
+    resumen_pt:
+      "O diferencial distribui a força às rodas e em muitos modelos divide o óleo com a transmissão. O que vigiar.",
+    secciones: [
+      {
+        h_es: "Qué hace",
+        p_es: "El diferencial permite que las ruedas de un eje giren a distinta velocidad en las curvas. En el eje trasero suele ir dentro de la caja, lubricado por el aceite tipo Hy-Gard.",
+        h_pt: "O que faz",
+        p_pt: "O diferencial permite que as rodas de um eixo girem em velocidades diferentes nas curvas. No eixo traseiro costuma ir dentro da caixa, lubrificado pelo óleo tipo Hy-Gard.",
+      },
+      {
+        h_es: "Ruido y juego",
+        p_es: "Un zumbido grave al avanzar o un golpe al cambiar de tracción pueden ser corona y piñón o rodamientos del diferencial gastados. Conviene revisarlo antes de que rompa.",
+        h_pt: "Ruído e folga",
+        p_pt: "Um zumbido grave ao avançar ou uma batida ao mudar de tração podem ser coroa e pinhão ou rolamentos do diferencial gastos. Convém revisar antes de quebrar.",
+      },
+      {
+        h_es: "Aceite al día",
+        p_es: "Como comparte aceite con la transmisión en muchos modelos, el cambio en intervalo y el filtrado cuidan también el diferencial. Un aceite vencido desgasta corona y piñón.",
+        h_pt: "Óleo em dia",
+        p_pt: "Como divide o óleo com a transmissão em muitos modelos, a troca no intervalo e a filtragem cuidam também do diferencial. Um óleo vencido desgasta coroa e pinhão.",
+      },
+    ],
+  },
+  {
+    slug: "radiador-y-colmena",
+    categoria: "motor",
+    titulo_es: "Radiador y colmena del John Deere: limpieza que evita paradas",
+    titulo_pt: "Radiador e colmeia do John Deere: limpeza que evita paradas",
+    resumen_es:
+      "En el campo, el radiador tapado es la causa número uno de sobrecalentamiento. Cómo limpiarlo bien y seguido.",
+    resumen_pt:
+      "No campo, o radiador entupido é a causa número um de superaquecimento. Como limpar bem e com frequência.",
+    secciones: [
+      {
+        h_es: "Se tapa con tierra y paja",
+        p_es: "La colmena del radiador (y los enfriadores de aire, aceite y A/A delante de él) se llenan de tierra y paja en zafra. Aunque haya refrigerante de sobra, si no larga calor, recalienta.",
+        h_pt: "Entope com terra e palha",
+        p_pt: "A colmeia do radiador (e os resfriadores de ar, óleo e A/C à frente dele) se enchem de terra e palha na safra. Mesmo com líquido de sobra, se não libera calor, superaquece.",
+      },
+      {
+        h_es: "Soplar, no golpear",
+        p_es: "Limpiá con aire a baja presión de atrás hacia adelante (al revés del aire de trabajo), con cuidado de no doblar las aletas. El agua a presión alta dobla la colmena.",
+        h_pt: "Soprar, não bater",
+        p_pt: "Limpe com ar de baixa pressão de trás para frente (ao contrário do ar de trabalho), com cuidado para não dobrar as aletas. A água de alta pressão amassa a colmeia.",
+      },
+      {
+        h_es: "Rutina en zafra",
+        p_es: "En cosecha, limpiar la colmena puede ser tarea diaria. Es cinco minutos que evitan una junta de tapa quemada, que cuesta muchísimo más.",
+        h_pt: "Rotina na safra",
+        p_pt: "Na colheita, limpar a colmeia pode ser tarefa diária. São cinco minutos que evitam uma junta de cabeçote queimada, que custa muitíssimo mais.",
+      },
+    ],
+  },
+  {
+    slug: "bomba-de-agua",
+    categoria: "motor",
+    titulo_es: "Bomba de agua del John Deere: síntomas de que falla",
+    titulo_pt: "Bomba d'água do John Deere: sintomas de que falha",
+    resumen_es:
+      "La bomba de agua mueve el refrigerante por el motor. Cuando empieza a fallar, avisa: hay que reconocer las señales.",
+    resumen_pt:
+      "A bomba d'água move o líquido de arrefecimento pelo motor. Quando começa a falhar, avisa: é preciso reconhecer os sinais.",
+    secciones: [
+      {
+        h_es: "Pérdida por el respiradero",
+        p_es: "La bomba tiene un orificio testigo: si gotea refrigerante por ahí, el sello interno se está yendo. Es la señal clásica de que la bomba pide cambio.",
+        h_pt: "Vazamento pelo respiro",
+        p_pt: "A bomba tem um furo testemunha: se pinga líquido por ali, o selo interno está indo embora. É o sinal clássico de que a bomba pede troca.",
+      },
+      {
+        h_es: "Ruido y juego",
+        p_es: "Un rodamiento de bomba gastado hace ruido y da juego en la polea. Si movés la polea y tiene juego, o zumba, la bomba está por fallar.",
+        h_pt: "Ruído e folga",
+        p_pt: "Um rolamento de bomba gasto faz ruído e dá folga na polia. Se você mexe a polia e tem folga, ou zumbe, a bomba está para falhar.",
+      },
+      {
+        h_es: "Sobrecalentamiento",
+        p_es: "Una bomba que bombea poco (impulsor gastado) recalienta aunque el radiador esté limpio y lleno. Entra en la lista de sospechosos cuando lo demás está bien.",
+        h_pt: "Superaquecimento",
+        p_pt: "Uma bomba que bombeia pouco (rotor gasto) superaquece mesmo com o radiador limpo e cheio. Entra na lista de suspeitos quando o resto está bom.",
+      },
+    ],
+  },
+  {
+    slug: "termostato",
+    categoria: "motor",
+    titulo_es: "Termostato del John Deere: por qué no conviene sacarlo",
+    titulo_pt: "Termostato do John Deere: por que não convém tirar",
+    resumen_es:
+      "Mucha gente saca el termostato pensando que así enfría más. Es un error: el motor necesita su temperatura.",
+    resumen_pt:
+      "Muita gente tira o termostato pensando que assim refrigera mais. É um erro: o motor precisa da sua temperatura.",
+    secciones: [
+      {
+        h_es: "Qué hace",
+        p_es: "El termostato mantiene el motor en su temperatura ideal: cerrado en frío (para que caliente rápido) y abierto en caliente. Un motor frío consume más y se desgasta más.",
+        h_pt: "O que faz",
+        p_pt: "O termostato mantém o motor na temperatura ideal: fechado a frio (para aquecer rápido) e aberto a quente. Um motor frio consome mais e se desgasta mais.",
+      },
+      {
+        h_es: "Trabado",
+        p_es: "Un termostato trabado cerrado recalienta; trabado abierto hace que el motor no alcance temperatura. Ante dudas de temperatura, es barato y conviene descartarlo.",
+        h_pt: "Travado",
+        p_pt: "Um termostato travado fechado superaquece; travado aberto faz o motor não atingir temperatura. Na dúvida de temperatura, é barato e convém descartá-lo.",
+      },
+      {
+        h_es: "No andar sin él",
+        p_es: "Sacar el termostato no es solución: el motor trabaja frío, rinde mal y se desgasta. Si recalienta, hay que arreglar la causa, no quitar el termostato.",
+        h_pt: "Não andar sem ele",
+        p_pt: "Tirar o termostato não é solução: o motor trabalha frio, rende mal e se desgasta. Se superaquece, conserte a causa, não tire o termostato.",
+      },
+    ],
+  },
+  {
+    slug: "reglaje-de-valvulas",
+    categoria: "motor",
+    titulo_es: "Reglaje de válvulas del John Deere: cuándo y por qué",
+    titulo_pt: "Regulagem de válvulas do John Deere: quando e por quê",
+    resumen_es:
+      "La luz de válvulas desajustada roba potencia y hace ruido. Qué es el reglaje y por qué entra en el plan de servicio.",
+    resumen_pt:
+      "A folga de válvulas desregulada rouba potência e faz ruído. O que é a regulagem e por que entra no plano de serviço.",
+    secciones: [
+      {
+        h_es: "Qué es",
+        p_es: "El reglaje ajusta la luz (holgura) entre el balancín y la válvula. Con el uso, esa luz cambia y afecta cómo abren y cierran las válvulas, y con eso la potencia y el consumo.",
+        h_pt: "O que é",
+        p_pt: "A regulagem ajusta a folga entre o balancim e a válvula. Com o uso, essa folga muda e afeta como as válvulas abrem e fecham, e com isso a potência e o consumo.",
+      },
+      {
+        h_es: "Síntomas",
+        p_es: "Un golpeteo metálico arriba del motor en ralentí, pérdida de potencia o arranque difícil pueden ser válvulas desajustadas. Entra en el mantenimiento por horas del manual.",
+        h_pt: "Sintomas",
+        p_pt: "Uma batida metálica em cima do motor em marcha lenta, perda de potência ou partida difícil podem ser válvulas desreguladas. Entra na manutenção por horas do manual.",
+      },
+      {
+        h_es: "Trabajo con especificación",
+        p_es: "Se hace con el motor frío y las luces exactas que indica el manual para admisión y escape. Un reglaje fuera de especificación hace más mal que bien.",
+        h_pt: "Trabalho com especificação",
+        p_pt: "Faz-se com o motor frio e as folgas exatas que o manual indica para admissão e escape. Uma regulagem fora de especificação faz mais mal que bem.",
+      },
+    ],
+  },
+  {
+    slug: "kit-de-juntas-motor",
+    categoria: "motor",
+    titulo_es: "Kit de juntas del motor John Deere: cuándo hacer la junta",
+    titulo_pt: "Kit de juntas do motor John Deere: quando fazer a junta",
+    resumen_es:
+      "'Hacer la junta' del motor es una reparación mayor. Cuándo corresponde y qué incluye un kit de juntas.",
+    resumen_pt:
+      "'Fazer a junta' do motor é um reparo maior. Quando é o caso e o que inclui um kit de juntas.",
+    secciones: [
+      {
+        h_es: "Cuándo corresponde",
+        p_es: "Pérdidas grandes de aceite, junta de tapa quemada o una reparación interna obligan a abrir y renovar juntas. Al abrir, conviene cambiar todas con un kit completo, no solo la que falló.",
+        h_pt: "Quando é o caso",
+        p_pt: "Vazamentos grandes de óleo, junta de cabeçote queimada ou um reparo interno obrigam a abrir e renovar juntas. Ao abrir, convém trocar todas com um kit completo, não só a que falhou.",
+      },
+      {
+        h_es: "Qué trae el kit",
+        p_es: "Un kit de juntas de motor suele incluir junta de tapa, retenes de cigüeñal, juntas de cárter, colectores y tapas. Pedilo por el número de motor para que venga completo y correcto.",
+        h_pt: "O que o kit traz",
+        p_pt: "Um kit de juntas de motor costuma incluir junta de cabeçote, retentores de virabrequim, juntas de cárter, coletores e tampas. Peça pelo número do motor para vir completo e correto.",
+      },
+      {
+        h_es: "Trabajo prolijo",
+        p_es: "El resultado depende del armado: superficies limpias, torque y secuencia de apriete correctos. Una junta de tapa mal apretada vuelve a fallar enseguida.",
+        h_pt: "Trabalho caprichado",
+        p_pt: "O resultado depende da montagem: superfícies limpas, torque e sequência de aperto corretos. Uma junta de cabeçote mal apertada falha de novo logo.",
+      },
+    ],
+  },
+  {
+    slug: "cuidado-pintura-y-oxido",
+    categoria: "mantenimiento",
+    titulo_es: "Pintura y óxido en el John Deere: cuidar la carrocería",
+    titulo_pt: "Pintura e ferrugem no John Deere: cuidar da lataria",
+    resumen_es:
+      "La corrosión baja el valor y, si avanza, daña chapa y estructura. Cómo cuidar la pintura del tractor.",
+    resumen_pt:
+      "A corrosão baixa o valor e, se avança, danifica chapa e estrutura. Como cuidar da pintura do trator.",
+    secciones: [
+      {
+        h_es: "Lavar y secar",
+        p_es: "Lavá la tierra y, sobre todo, restos de fertilizante y productos, que son muy corrosivos. Secá las zonas donde se junta agua: ahí empieza el óxido.",
+        h_pt: "Lavar e secar",
+        p_pt: "Lave a terra e, sobretudo, restos de fertilizante e produtos, que são muito corrosivos. Seque as regiões onde junta água: ali começa a ferrugem.",
+      },
+      {
+        h_es: "Atacar el óxido temprano",
+        p_es: "Un punto de óxido chico se trata con lija y pintura antes de que se coma la chapa. Dejado, avanza por debajo de la pintura y arruina paneles enteros.",
+        h_pt: "Atacar a ferrugem cedo",
+        p_pt: "Um ponto de ferrugem pequeno se trata com lixa e tinta antes de comer a chapa. Deixado, avança por baixo da pintura e arruína painéis inteiros.",
+      },
+      {
+        h_es: "Guardado",
+        p_es: "Guardar el tractor techado y no dejarlo con barro o productos encima mucho tiempo alarga mucho la vida de la pintura y la chapa.",
+        h_pt: "Guarda",
+        p_pt: "Guardar o trator coberto e não deixá-lo com barro ou produtos por cima muito tempo alonga bastante a vida da pintura e da chapa.",
+      },
+    ],
+  },
+  {
+    slug: "reparar-neumatico-en-el-campo",
+    categoria: "mantenimiento",
+    titulo_es: "Neumático pinchado en el campo: qué hacer sin complicarla",
+    titulo_pt: "Pneu furado no campo: o que fazer sem complicar",
+    resumen_es:
+      "Un pinchazo lejos del taller no tiene por qué arruinar el día. Cómo manejarlo seguro con un tractor.",
+    resumen_pt:
+      "Um furo longe da oficina não precisa estragar o dia. Como lidar com segurança num trator.",
+    secciones: [
+      {
+        h_es: "Rueda con agua (lastre)",
+        p_es: "Si la rueda tiene agua como lastre, repararla es más complicado y pesado. Saber si tus ruedas tienen lastre líquido cambia cómo encarás un pinchazo en el campo.",
+        h_pt: "Roda com água (lastro)",
+        p_pt: "Se a roda tem água como lastro, consertar é mais complicado e pesado. Saber se seus pneus têm lastro líquido muda como você encara um furo no campo.",
+      },
+      {
+        h_es: "Seguridad al levantar",
+        p_es: "Calzá bien el tractor y usá un gato y soportes adecuados al peso: un tractor es muy pesado y levantarlo mal es peligroso. Nunca te metas debajo sin soportes firmes.",
+        h_pt: "Segurança ao levantar",
+        p_pt: "Calce bem o trator e use um macaco e cavaletes adequados ao peso: um trator é muito pesado e levantá-lo mal é perigoso. Nunca fique embaixo sem apoios firmes.",
+      },
+      {
+        h_es: "Reparación definitiva",
+        p_es: "Una reparación de emergencia te saca del apuro, pero el neumático agrícola conviene repararlo o cambiarlo bien después: trabaja con mucha carga y presión.",
+        h_pt: "Reparo definitivo",
+        p_pt: "Um reparo de emergência te tira do aperto, mas o pneu agrícola convém reparar ou trocar direito depois: trabalha com muita carga e pressão.",
+      },
+    ],
+  },
+  {
+    slug: "viscosidad-de-aceite-por-clima",
+    categoria: "lubricantes",
+    titulo_es: "Viscosidad del aceite según el clima: elegir bien en el sur",
+    titulo_pt: "Viscosidade do óleo conforme o clima: escolher bem no sul",
+    resumen_es:
+      "El mismo motor pide una viscosidad en invierno y otra en verano. Cómo leer el 15W-40 y elegir para tu zona.",
+    resumen_pt:
+      "O mesmo motor pede uma viscosidade no inverno e outra no verão. Como ler o 15W-40 e escolher para sua região.",
+    secciones: [
+      {
+        h_es: "Qué significa el número",
+        p_es: "En un 15W-40, el '15W' es el comportamiento en frío (menor, arranca mejor en frío) y el '40' en caliente. Un multigrado cubre un rango amplio de temperaturas.",
+        h_pt: "O que significa o número",
+        p_pt: "Num 15W-40, o '15W' é o comportamento a frio (menor, parte melhor no frio) e o '40' a quente. Um multigrau cobre uma faixa ampla de temperaturas.",
+      },
+      {
+        h_es: "Invierno del sur",
+        p_es: "En las mañanas frías de la región, un aceite demasiado grueso en frío cuesta de bombear y castiga el arranque. Respetá el rango de viscosidad que da el manual para tu clima.",
+        h_pt: "Inverno do sul",
+        p_pt: "Nas manhãs frias da região, um óleo grosso demais a frio custa a bombear e castiga a partida. Respeite a faixa de viscosidade que o manual dá para o seu clima.",
+      },
+      {
+        h_es: "Motor y transmisión, distinto",
+        p_es: "No confundas la viscosidad del aceite de motor con la del aceite tipo Hy-Gard de transmisión-hidráulica: son productos y viscosidades distintas, cada uno con su especificación.",
+        h_pt: "Motor e transmissão, diferente",
+        p_pt: "Não confunda a viscosidade do óleo de motor com a do óleo tipo Hy-Gard de transmissão-hidráulica: são produtos e viscosidades diferentes, cada um com sua especificação.",
+      },
+    ],
+  },
+  {
+    slug: "como-cotizar-repuestos-john-deere",
+    categoria: "mantenimiento",
+    titulo_es: "Cómo cotizar repuestos John Deere sin errores de compra",
+    titulo_pt: "Como orçar peças John Deere sem erro de compra",
+    resumen_es:
+      "Pedir la pieza correcta a la primera ahorra tiempo y plata. Qué datos tener a mano para cotizar bien.",
+    resumen_pt:
+      "Pedir a peça certa de primeira economiza tempo e dinheiro. Quais dados ter à mão para orçar bem.",
+    secciones: [
+      {
+        h_es: "El número de serie",
+        p_es: "Tené a mano el modelo y el número de serie del tractor (y el del motor si es pieza de motor). Es lo que deja confirmar la pieza exacta, porque un mismo modelo cambia según el año.",
+        h_pt: "O número de série",
+        p_pt: "Tenha à mão o modelo e o número de série do trator (e o do motor se for peça de motor). É o que deixa confirmar a peça exata, porque um mesmo modelo muda conforme o ano.",
+      },
+      {
+        h_es: "El código o la pieza vieja",
+        p_es: "Si tenés el código original de la pieza, mejor. Si no, una foto de la pieza vieja y dónde va ayuda muchísimo a identificarla y a ofrecerte el equivalente correcto.",
+        h_pt: "O código ou a peça velha",
+        p_pt: "Se você tem o código original da peça, melhor. Se não, uma foto da peça velha e de onde ela vai ajuda muito a identificá-la e a te oferecer o equivalente certo.",
+      },
+      {
+        h_es: "Original o equivalente",
+        p_es: "Decinos si querés original o un equivalente de marca reconocida: para piezas de desgaste muchas veces conviene el equivalente, y para piezas críticas, el original. Te asesoramos según el caso.",
+        h_pt: "Original ou equivalente",
+        p_pt: "Diga se quer original ou um equivalente de marca reconhecida: para peças de desgaste muitas vezes vale o equivalente, e para peças críticas, o original. A gente orienta conforme o caso.",
+      },
+    ],
+  },
 ];
