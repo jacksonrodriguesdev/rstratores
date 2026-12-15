@@ -151,6 +151,93 @@ const MANTENIMIENTO: MantM[] = [
       },
     ],
   },
+  {
+    slug: "sistema-electrico-y-bateria",
+    titulo_es: "Sistema eléctrico John Deere: batería, alternador y arranque",
+    titulo_pt: "Sistema elétrico John Deere: bateria, alternador e partida",
+    resumen_es:
+      "Cómo cuidar la batería, el alternador y el motor de arranque de tu tractor John Deere para que no te deje a pie en plena tarea.",
+    resumen_pt:
+      "Como cuidar da bateria, do alternador e do motor de partida do seu trator John Deere para não ficar na mão no meio da tarefa.",
+    secciones: [
+      {
+        h_es: "Batería y bornes",
+        p_es: "Mantené los bornes limpios y firmes, el nivel de electrolito correcto y la carga por encima de 12,4 V. En tractores con poco uso, una batería sulfatada es la causa número uno de que no arranque.",
+        h_pt: "Bateria e bornes",
+        p_pt: "Mantenha os bornes limpos e firmes, o nível do eletrólito correto e a carga acima de 12,4 V. Em tratores de pouco uso, a bateria sulfatada é a causa número um de não pegar.",
+      },
+      {
+        h_es: "Alternador y correa",
+        p_es: "Revisá la tensión y el estado de la correa: una correa floja o vidriada no carga bien y descarga la batería. Si las luces bajan de intensidad al acelerar, controlá el alternador.",
+        h_pt: "Alternador e correia",
+        p_pt: "Verifique a tensão e o estado da correia: correia frouxa ou vitrificada não carrega direito e descarrega a bateria. Se as luzes enfraquecem ao acelerar, confira o alternador.",
+      },
+      {
+        h_es: "Motor de arranque y masas",
+        p_es: "Un arranque lento muchas veces es cable o masa flojos, no el burro. Revisá las conexiones a chasis y motor antes de cambiar el motor de arranque.",
+        h_pt: "Motor de partida e massas",
+        p_pt: "Partida lenta muitas vezes é cabo ou massa (terra) frouxos, não o motor de partida. Revise as conexões ao chassi e ao motor antes de trocar a peça.",
+      },
+    ],
+  },
+  {
+    slug: "neumaticos-y-lastre",
+    titulo_es: "Neumáticos y lastre del tractor John Deere: presión y tracción",
+    titulo_pt: "Pneus e lastro do trator John Deere: calibragem e tração",
+    resumen_es:
+      "La presión y el lastre correctos mejoran la tracción, bajan el consumo y evitan la compactación del suelo. Cómo ajustarlos en tu John Deere.",
+    resumen_pt:
+      "A calibragem e o lastro corretos melhoram a tração, reduzem o consumo e evitam a compactação do solo. Como ajustá-los no seu John Deere.",
+    secciones: [
+      {
+        h_es: "Presión correcta",
+        p_es: "Trabajá con la presión indicada para la carga y la tarea: inflada de más patina y compacta, inflada de menos daña la carcasa. Ajustá según sea tiro pesado o traslado.",
+        h_pt: "Calibragem correta",
+        p_pt: "Trabalhe com a pressão indicada para a carga e a tarefa: cheio demais patina e compacta, murcho demais danifica a carcaça. Ajuste conforme seja tração pesada ou deslocamento.",
+      },
+      {
+        h_es: "Lastre: agua y pesos",
+        p_es: "El lastre (agua en las cubiertas o contrapesos) mejora la tracción en tiro pesado, pero de más castiga transmisión y consumo. Buscá el equilibrio según el implemento.",
+        h_pt: "Lastro: água e pesos",
+        p_pt: "O lastro (água nos pneus ou contrapesos) melhora a tração na tração pesada, mas em excesso castiga a transmissão e o consumo. Busque o equilíbrio conforme o implemento.",
+      },
+      {
+        h_es: "Desgaste y alineación",
+        p_es: "Revisá el desgaste parejo de las garras y la convergencia del eje delantero. Un tren delantero desalineado come neumáticos caros y cansa la dirección.",
+        h_pt: "Desgaste e alinhamento",
+        p_pt: "Verifique o desgaste uniforme das garras e a convergência do eixo dianteiro. Um trem dianteiro desalinhado come pneus caros e cansa a direção.",
+      },
+    ],
+  },
+  {
+    slug: "puesta-a-punto-para-la-zafra",
+    titulo_es: "Puesta a punto para la zafra: checklist del tractor John Deere",
+    titulo_pt: "Preparação para a safra: checklist do trator John Deere",
+    resumen_es:
+      "Antes de empezar la temporada conviene una revisión a fondo para no parar en plena siembra o cosecha. Checklist de puesta a punto del John Deere.",
+    resumen_pt:
+      "Antes de começar a temporada vale uma revisão a fundo para não parar no meio do plantio ou da colheita. Checklist de preparação do John Deere.",
+    secciones: [
+      {
+        h_es: "Fluidos y filtros",
+        p_es: "Cambiá aceite y filtros vencidos (motor, combustible, hidráulico y aire), revisá refrigerante y purgá el separador de agua. Empezar la zafra con filtros limpios evita paradas caras.",
+        h_pt: "Fluidos e filtros",
+        p_pt: "Troque óleo e filtros vencidos (motor, combustível, hidráulico e ar), confira o líquido de arrefecimento e drene o separador de água. Começar a safra com filtros limpos evita paradas caras.",
+      },
+      {
+        h_es: "Transmisión, frenos y embrague",
+        p_es: "Controlá el nivel de aceite de transmisión/hidráulico, el juego del embrague y el estado de los frenos. Son las fallas que más aparecen con el tractor exigido muchas horas seguidas.",
+        h_pt: "Transmissão, freios e embreagem",
+        p_pt: "Confira o nível do óleo de transmissão/hidráulico, a folga da embreagem e o estado dos freios. São as falhas que mais aparecem com o trator exigido muitas horas seguidas.",
+      },
+      {
+        h_es: "Seguridad y desgaste",
+        p_es: "Revisá luces, neumáticos, enganches, cardán y puntos de engrase. Una revisión de seguridad antes de arrancar la temporada previene accidentes y roturas en el peor momento.",
+        h_pt: "Segurança e desgaste",
+        p_pt: "Revise luzes, pneus, engates, cardã e pontos de lubrificação. Uma revisão de segurança antes de começar a temporada previne acidentes e quebras na pior hora.",
+      },
+    ],
+  },
 ];
 
 export const JOHN_DEERE: MarcaConfig = {
