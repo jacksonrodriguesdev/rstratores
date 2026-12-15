@@ -456,4 +456,425 @@ export const GUIAS_JD: MantM[] = [
       },
     ],
   },
+  // ---------------------------------------------------------------- lote 2
+  {
+    slug: "frenos-ajuste-y-purga",
+    categoria: "mantenimiento",
+    titulo_es: "Frenos del John Deere: ajuste, purga y qué revisar",
+    titulo_pt: "Freios do John Deere: regulagem, sangria e o que revisar",
+    resumen_es:
+      "Pedal esponjoso, frenado dispar o recorrido largo tienen arreglo. Cómo encarar los frenos de tu John Deere.",
+    resumen_pt:
+      "Pedal esponjoso, frenagem desigual ou curso longo têm conserto. Como encarar os freios do seu John Deere.",
+    secciones: [
+      {
+        h_es: "Frenos en baño de aceite",
+        p_es: "La mayoría de los John Deere usan frenos de discos en baño de aceite dentro del eje. Dependen del nivel y estado del aceite de la transmisión; un aceite vencido afecta el frenado.",
+        h_pt: "Freios em banho de óleo",
+        p_pt: "A maioria dos John Deere usa freios de discos em banho de óleo dentro do eixo. Dependem do nível e estado do óleo da transmissão; um óleo vencido afeta a frenagem.",
+      },
+      {
+        h_es: "Pedales parejos",
+        p_es: "Los dos pedales deben quedar parejos y poder trabarse juntos para ruta. Un frenado que tira para un lado suele ser ajuste desigual o desgaste disparejo de los discos.",
+        h_pt: "Pedais iguais",
+        p_pt: "Os dois pedais devem ficar iguais e travar juntos para a estrada. Uma frenagem que puxa para um lado costuma ser regulagem desigual ou desgaste irregular dos discos.",
+      },
+      {
+        h_es: "Pedal esponjoso",
+        p_es: "Si el pedal se hunde blando, suele haber aire o pérdida en el circuito de accionamiento. Purgar y revisar cilindros y mandos resuelve la mayoría de los casos.",
+        h_pt: "Pedal esponjoso",
+        p_pt: "Se o pedal afunda mole, costuma haver ar ou vazamento no circuito de acionamento. Sangrar e revisar cilindros e comandos resolve a maioria dos casos.",
+      },
+    ],
+  },
+  {
+    slug: "direccion-hidrostatica",
+    categoria: "hidraulica",
+    titulo_es: "Dirección hidrostática John Deere: cuando cuesta girar",
+    titulo_pt: "Direção hidrostática John Deere: quando custa virar",
+    resumen_es:
+      "La dirección dura, con juego o ruidosa tiene causas típicas en el circuito hidrostático. Qué revisar primero.",
+    resumen_pt:
+      "A direção dura, com folga ou ruidosa tem causas típicas no circuito hidrostático. O que revisar primeiro.",
+    secciones: [
+      {
+        h_es: "Cómo funciona",
+        p_es: "La dirección hidrostática usa aceite a presión (de la bomba hidráulica) para asistir el giro: no hay unión mecánica directa como en un auto. Por eso depende del caudal y de la válvula orbital.",
+        h_pt: "Como funciona",
+        p_pt: "A direção hidrostática usa óleo sob pressão (da bomba hidráulica) para assistir o giro: não há ligação mecânica direta como num carro. Por isso depende da vazão e da válvula orbital.",
+      },
+      {
+        h_es: "Dirección dura",
+        p_es: "Si cuesta girar, mirá nivel y estado del aceite, filtro y bomba. Suele ser falta de caudal: aceite bajo, filtro tapado o bomba gastada.",
+        h_pt: "Direção dura",
+        p_pt: "Se custa virar, veja nível e estado do óleo, filtro e bomba. Costuma ser falta de vazão: óleo baixo, filtro entupido ou bomba gasta.",
+      },
+      {
+        h_es: "Juego o se va de lado",
+        p_es: "Juego en el volante o que el tractor se vaya de lado suele ser la válvula orbital (la 'cebolla') o pérdidas internas en el cilindro de dirección. Es reparación de especialista.",
+        h_pt: "Folga ou puxa para o lado",
+        p_pt: "Folga no volante ou o trator puxando para o lado costuma ser a válvula orbital (o 'orbitrol') ou vazamentos internos no cilindro de direção. É reparo de especialista.",
+      },
+    ],
+  },
+  {
+    slug: "cabina-filtro-y-aire-acondicionado",
+    categoria: "mantenimiento",
+    titulo_es: "Cabina John Deere: filtro, aire acondicionado y confort",
+    titulo_pt: "Cabine John Deere: filtro, ar-condicionado e conforto",
+    resumen_es:
+      "El filtro de cabina y el aire acondicionado cuidan la salud del operador y rinden más en jornadas largas. Qué mantener.",
+    resumen_pt:
+      "O filtro de cabine e o ar-condicionado cuidam da saúde do operador e rendem mais em jornadas longas. O que manter.",
+    secciones: [
+      {
+        h_es: "Filtro de cabina",
+        p_es: "El filtro de cabina frena polvo y, en versiones con carbón, vapores de agroquímicos. En zafra se tapa rápido: revisalo seguido y cambialo, porque un filtro sucio baja el aire y mete polvo.",
+        h_pt: "Filtro de cabine",
+        p_pt: "O filtro de cabine segura poeira e, nas versões com carvão, vapores de agroquímicos. Na safra entope rápido: revise com frequência e troque, pois um filtro sujo baixa o ar e deixa entrar poeira.",
+      },
+      {
+        h_es: "Aire acondicionado",
+        p_es: "El A/A pide condensador limpio (se tapa con tierra y paja como el radiador), correa en buen estado y carga de gas correcta. Si enfría poco, empezá por limpiar el condensador.",
+        h_pt: "Ar-condicionado",
+        p_pt: "O A/C pede condensador limpo (entope com terra e palha como o radiador), correia em bom estado e carga de gás correta. Se refrigera pouco, comece limpando o condensador.",
+      },
+      {
+        h_es: "Presurización",
+        p_es: "Una cabina bien sellada y presurizada mantiene el polvo afuera. Si entra polvo, revisá el filtro, los burletes de puertas y que el ventilador presurice bien.",
+        h_pt: "Pressurização",
+        p_pt: "Uma cabine bem vedada e pressurizada mantém a poeira do lado de fora. Se entra poeira, revise o filtro, as borrachas das portas e se o ventilador pressuriza bem.",
+      },
+    ],
+  },
+  {
+    slug: "luces-y-senalizacion",
+    categoria: "electrica",
+    titulo_es: "Luces y señalización del John Deere: trabajo seguro y ruta",
+    titulo_pt: "Luzes e sinalização do John Deere: trabalho seguro e estrada",
+    resumen_es:
+      "Las luces de trabajo, los faros de ruta y la señalización son seguridad y productividad. Qué revisar y mejorar.",
+    resumen_pt:
+      "As luzes de trabalho, os faróis de estrada e a sinalização são segurança e produtividade. O que revisar e melhorar.",
+    secciones: [
+      {
+        h_es: "Luces de trabajo",
+        p_es: "Las luces de trabajo alargan la jornada en siembra y cosecha. Si fallan, suele ser masa o conector corroído más que la lámpara. Pasar a LED mejora mucho la visibilidad y consume menos.",
+        h_pt: "Luzes de trabalho",
+        p_pt: "As luzes de trabalho esticam a jornada no plantio e na colheita. Se falham, costuma ser massa ou conector corroído mais que a lâmpada. Passar para LED melhora muito a visibilidade e consome menos.",
+      },
+      {
+        h_es: "Ruta y señalización",
+        p_es: "Para circular, el tractor necesita luces de posición, giro, baliza y el triángulo de vehículo lento en condiciones. Es seguridad y, además, evita problemas en la vía.",
+        h_pt: "Estrada e sinalização",
+        p_pt: "Para circular, o trator precisa de luzes de posição, seta, giroflex e o triângulo de veículo lento em condições. É segurança e, ainda, evita problemas na via.",
+      },
+      {
+        h_es: "Masas y conectores",
+        p_es: "La causa número uno de fallas de luces es la masa floja o el conector con humedad y verdín. Limpiar y proteger esos puntos resuelve la mayoría de las fallas intermitentes.",
+        h_pt: "Massas e conectores",
+        p_pt: "A causa número um de falhas de luz é a massa frouxa ou o conector com umidade e zinabre. Limpar e proteger esses pontos resolve a maioria das falhas intermitentes.",
+      },
+    ],
+  },
+  {
+    slug: "embrague-ajuste-y-desgaste",
+    categoria: "transmision",
+    titulo_es: "Embrague John Deere: cuándo patina y cuándo cambiarlo",
+    titulo_pt: "Embreagem John Deere: quando patina e quando trocar",
+    resumen_es:
+      "El embrague que patina, cuesta o no corta tiene señales claras. Qué mirar en embragues secos y húmedos.",
+    resumen_pt:
+      "A embreagem que patina, custa ou não corta tem sinais claros. O que olhar em embreagens secas e úmidas.",
+    secciones: [
+      {
+        h_es: "Seco o húmedo",
+        p_es: "Los tractores más viejos usan embrague seco (disco a fricción); muchos modernos con PowrQuad/AutoQuad usan embragues húmedos en aceite. El diagnóstico y los repuestos cambian según el tipo.",
+        h_pt: "Seca ou úmida",
+        p_pt: "Os tratores mais antigos usam embreagem seca (disco a fricção); muitos modernos com PowrQuad/AutoQuad usam embreagens úmidas em óleo. O diagnóstico e as peças mudam conforme o tipo.",
+      },
+      {
+        h_es: "Patina",
+        p_es: "Si el motor acelera pero el tractor no avanza igual, el embrague patina: disco gastado o, en húmedos, aceite vencido o presión baja. Patinar lo quema rápido.",
+        h_pt: "Patina",
+        p_pt: "Se o motor acelera mas o trator não anda igual, a embreagem patina: disco gasto ou, nas úmidas, óleo vencido ou pressão baixa. Patinar queima rápido.",
+      },
+      {
+        h_es: "No corta o cuesta",
+        p_es: "Si cuesta pasar marchas o el tractor empuja con el pedal a fondo, el embrague no corta: ajuste, aire en el mando hidráulico o disco pegado. Revisá recorrido y accionamiento.",
+        h_pt: "Não corta ou custa",
+        p_pt: "Se custa passar marchas ou o trator empurra com o pedal no fundo, a embreagem não corta: regulagem, ar no comando hidráulico ou disco colado. Revise curso e acionamento.",
+      },
+    ],
+  },
+  {
+    slug: "traccion-delantera-mfwd",
+    categoria: "transmision",
+    titulo_es: "Tracción delantera (MFWD/TDA) John Deere: cuándo usarla",
+    titulo_pt: "Tração dianteira (TDA/MFWD) John Deere: quando usar",
+    resumen_es:
+      "La doble tracción ayuda en tiro pesado y barro, pero mal usada gasta neumáticos y transmisión. Cómo aprovecharla.",
+    resumen_pt:
+      "A tração 4x4 ajuda na tração pesada e no barro, mas mal usada gasta pneus e transmissão. Como aproveitar.",
+    secciones: [
+      {
+        h_es: "Cuándo engancharla",
+        p_es: "Usá la doble tracción en tiro pesado, suelo blando, barro o pendientes. En ruta y en suelo firme conviene desengancharla: ahorra neumáticos y combustible.",
+        h_pt: "Quando acionar",
+        p_pt: "Use a tração dianteira em tração pesada, solo mole, barro ou aclives. Na estrada e em solo firme convém desligar: economiza pneus e combustível.",
+      },
+      {
+        h_es: "En curva no",
+        p_es: "No gires cerrado con la doble tracción puesta en piso firme: 'pelea' y castiga la transmisión y las cubiertas delanteras. Desengranchala para maniobrar.",
+        h_pt: "Em curva não",
+        p_pt: "Não faça curva fechada com a tração dianteira acionada em piso firme: ela 'briga' e castiga a transmissão e os pneus dianteiros. Desligue para manobrar.",
+      },
+      {
+        h_es: "Cuidado del eje delantero",
+        p_es: "El eje delantero de tracción (MFWD) tiene su propio aceite y puntos de engrase. Revisá nivel, pérdidas y juego en mazas y crucetas para que dure.",
+        h_pt: "Cuidado do eixo dianteiro",
+        p_pt: "O eixo dianteiro de tração (TDA) tem óleo próprio e pontos de lubrificação. Verifique nível, vazamentos e folga em cubos e cruzetas para durar.",
+      },
+    ],
+  },
+  {
+    slug: "bloqueo-de-diferencial",
+    categoria: "transmision",
+    titulo_es: "Bloqueo de diferencial John Deere: cómo y cuándo usarlo",
+    titulo_pt: "Bloqueio de diferencial John Deere: como e quando usar",
+    resumen_es:
+      "El bloqueo de diferencial saca al tractor del patinaje, pero hay que usarlo bien para no romper nada.",
+    resumen_pt:
+      "O bloqueio de diferencial tira o trator da patinagem, mas tem de ser usado certo para não quebrar nada.",
+    secciones: [
+      {
+        h_es: "Para qué sirve",
+        p_es: "El bloqueo une las dos ruedas de un eje para que giren juntas y no patine la que menos agarre. Es clave en barro o suelo disparejo para no quedar clavado.",
+        h_pt: "Para que serve",
+        p_pt: "O bloqueio une as duas rodas de um eixo para girarem juntas e não patinar a de menos aderência. É fundamental no barro ou solo irregular para não atolar.",
+      },
+      {
+        h_es: "Recto y a baja velocidad",
+        p_es: "Enganchalo con el tractor casi recto y a baja velocidad, nunca en curva ni a alta velocidad. Con el bloqueo puesto el tractor no dobla bien: soltalo para girar.",
+        h_pt: "Reto e em baixa velocidade",
+        p_pt: "Acione com o trator quase reto e em baixa velocidade, nunca em curva nem em alta velocidade. Com o bloqueio ativo o trator não vira bem: solte para girar.",
+      },
+      {
+        h_es: "No forzar",
+        p_es: "Si no se desengancha solo al aliviar, no fuerces la dirección: podés dañar el mando. Soltá tracción un instante y se libera. Usarlo mal rompe mandos y palieres.",
+        h_pt: "Não forçar",
+        p_pt: "Se não desengata sozinho ao aliviar, não force a direção: pode danificar o comando. Alivie a tração um instante e ele libera. Usar errado quebra comandos e semieixos.",
+      },
+    ],
+  },
+  {
+    slug: "rodamientos-y-mazas",
+    categoria: "mantenimiento",
+    titulo_es: "Rodamientos y mazas John Deere: ruidos y juego",
+    titulo_pt: "Rolamentos e cubos John Deere: ruídos e folga",
+    resumen_es:
+      "Un zumbido o un juego en las ruedas suele ser rodamiento. Cómo detectarlo antes de que rompa algo caro.",
+    resumen_pt:
+      "Um zumbido ou folga nas rodas costuma ser rolamento. Como detectar antes que quebre algo caro.",
+    secciones: [
+      {
+        h_es: "Zumbido que cambia con la velocidad",
+        p_es: "Un rodamiento gastado zumba y el ruido cambia con la velocidad. Si lo dejás, puede trabarse y dañar la maza o el palier, que salen mucho más caros.",
+        h_pt: "Zumbido que muda com a velocidade",
+        p_pt: "Um rolamento gasto zumbe e o ruído muda com a velocidade. Se deixar, pode travar e danificar o cubo ou o semieixo, que saem bem mais caros.",
+      },
+      {
+        h_es: "Juego en la rueda",
+        p_es: "Con el tractor levantado, moviendo la rueda arriba-abajo y a los costados se detecta el juego. Un juego notorio pide ajuste o cambio de rodamiento.",
+        h_pt: "Folga na roda",
+        p_pt: "Com o trator suspenso, mexendo a roda para cima-baixo e para os lados detecta-se a folga. Uma folga visível pede ajuste ou troca do rolamento.",
+      },
+      {
+        h_es: "Engrase y sellos",
+        p_es: "Las mazas se cuidan con engrase correcto y sellos sanos. Un sello vencido deja entrar agua y tierra y mata el rodamiento rápido.",
+        h_pt: "Lubrificação e retentores",
+        p_pt: "Os cubos se cuidam com lubrificação correta e retentores bons. Um retentor vencido deixa entrar água e terra e mata o rolamento rápido.",
+      },
+    ],
+  },
+  {
+    slug: "plan-de-engrase",
+    categoria: "mantenimiento",
+    titulo_es: "Plan de engrase del John Deere: puntos y frecuencia",
+    titulo_pt: "Plano de lubrificação do John Deere: pontos e frequência",
+    resumen_es:
+      "Engrasar es lo más barato y lo que más alarga la vida del tractor. Qué puntos no olvidar y cada cuánto.",
+    resumen_pt:
+      "Lubrificar é o mais barato e o que mais alonga a vida do trator. Quais pontos não esquecer e de quanto em quanto.",
+    secciones: [
+      {
+        h_es: "Los puntos clave",
+        p_es: "Crucetas del cardán, bujes del enganche de 3 puntos, rótulas de dirección, pivotes del eje delantero y articulaciones del cargador son los que más sufren. El manual marca todos.",
+        h_pt: "Os pontos-chave",
+        p_pt: "Cruzetas do cardã, buchas do engate de 3 pontos, terminais de direção, pivôs do eixo dianteiro e articulações da pá são os que mais sofrem. O manual marca todos.",
+      },
+      {
+        h_es: "Frecuencia según uso",
+        p_es: "En trabajo pesado o con barro conviene engrasar más seguido que lo que dice el plan. El engrase desplaza agua y suciedad de los bujes y evita juego.",
+        h_pt: "Frequência conforme o uso",
+        p_pt: "Em trabalho pesado ou com barro convém lubrificar mais vezes do que diz o plano. A graxa expulsa água e sujeira das buchas e evita folga.",
+      },
+      {
+        h_es: "Grasa correcta",
+        p_es: "Usá una grasa de calidad (NLGI 2 para uso general) y limpiá el pico antes de engrasar para no meter tierra. Poca grasa limpia rinde más que mucha grasa sucia.",
+        h_pt: "Graxa correta",
+        p_pt: "Use uma graxa de qualidade (NLGI 2 para uso geral) e limpe o bico antes de lubrificar para não meter terra. Pouca graxa limpa rende mais que muita graxa suja.",
+      },
+    ],
+  },
+  {
+    slug: "correas-y-tensores",
+    categoria: "motor",
+    titulo_es: "Correas y tensores del John Deere: qué vigilar",
+    titulo_pt: "Correias e tensores do John Deere: o que vigiar",
+    resumen_es:
+      "La correa mueve alternador, bomba de agua y A/A. Una correa floja o vidriada trae problemas en cadena.",
+    resumen_pt:
+      "A correia move alternador, bomba d'água e A/C. Uma correia frouxa ou vitrificada traz problemas em cadeia.",
+    secciones: [
+      {
+        h_es: "Tensión y estado",
+        p_es: "Una correa floja patina: carga mal la batería, enfría poco y chilla. Una vidriada o cuarteada hay que cambiarla antes de que corte en pleno trabajo.",
+        h_pt: "Tensão e estado",
+        p_pt: "Uma correia frouxa patina: carrega mal a bateria, refrigera pouco e chia. Uma vitrificada ou rachada deve ser trocada antes que arrebente no meio do trabalho.",
+      },
+      {
+        h_es: "Tensor y poleas",
+        p_es: "El tensor (manual o automático) y las poleas con rodamiento también se gastan. Un tensor flojo o una polea con juego arruinan la correa nueva enseguida.",
+        h_pt: "Tensor e polias",
+        p_pt: "O tensor (manual ou automático) e as polias com rolamento também se gastam. Um tensor frouxo ou uma polia com folga acabam com a correia nova logo.",
+      },
+      {
+        h_es: "Tené una de repuesto",
+        p_es: "La correa es barata y cortar lejos del taller cuesta caro. Llevá una de repuesto del número correcto, sobre todo en zafra.",
+        h_pt: "Tenha uma de reserva",
+        p_pt: "A correia é barata e arrebentar longe da oficina custa caro. Leve uma de reserva do número certo, principalmente na safra.",
+      },
+    ],
+  },
+  {
+    slug: "cosechadora-plataforma-y-corte",
+    categoria: "mantenimiento",
+    titulo_es: "Cosechadora John Deere: plataforma y sistema de corte",
+    titulo_pt: "Colheitadeira John Deere: plataforma e sistema de corte",
+    resumen_es:
+      "La plataforma define cuánto grano entra y cuánto se pierde antes de la máquina. Qué mantener del corte y el molinete.",
+    resumen_pt:
+      "A plataforma define quanto grão entra e quanto se perde antes da máquina. O que manter no corte e no molinete.",
+    secciones: [
+      {
+        h_es: "Cuchilla y dedos",
+        p_es: "Cuchillas, secciones y dedos gastados o rotos cortan mal y dejan grano en el lote. Revisalos y cambialos seguido: es pérdida invisible que se paga en rinde.",
+        h_pt: "Navalha e dedos",
+        p_pt: "Navalhas, seções e dedos gastos ou quebrados cortam mal e deixam grão no talhão. Revise e troque com frequência: é perda invisível que se paga em produtividade.",
+      },
+      {
+        h_es: "Molinete y caracol",
+        p_es: "El molinete y el caracol (sinfín) deben estar bien regulados en altura y velocidad según el cultivo, para alimentar parejo sin golpear ni amontonar.",
+        h_pt: "Molinete e caracol",
+        p_pt: "O molinete e o caracol (sem-fim) devem estar bem regulados em altura e velocidade conforme a cultura, para alimentar parelho sem bater nem amontoar.",
+      },
+      {
+        h_es: "Lonas y transmisiones",
+        p_es: "En plataformas de arrastre, las lonas, cadenas y rodamientos de la plataforma se revisan antes de zafra. Una falla ahí para toda la cosecha.",
+        h_pt: "Lonas e transmissões",
+        p_pt: "Em plataformas de arraste, as lonas, correntes e rolamentos da plataforma se revisam antes da safra. Uma falha ali para a colheita inteira.",
+      },
+    ],
+  },
+  {
+    slug: "cosechadora-trilla-y-perdidas",
+    categoria: "mantenimiento",
+    titulo_es: "Cosechadora John Deere: trilla, zarandas y pérdidas",
+    titulo_pt: "Colheitadeira John Deere: trilha, peneiras e perdas",
+    resumen_es:
+      "Grano partido o pérdida por cola salen caros. Cómo orientar la regulación de cóncavo, cilindro y zarandas.",
+    resumen_pt:
+      "Grão quebrado ou perda pela traseira saem caros. Como orientar a regulagem de côncavo, cilindro e peneiras.",
+    secciones: [
+      {
+        h_es: "Cóncavo y cilindro",
+        p_es: "La luz del cóncavo y la velocidad del cilindro/rotor definen la trilla. Muy cerrado o rápido parte grano; muy abierto o lento deja grano sin trillar. Se ajusta por cultivo y humedad.",
+        h_pt: "Côncavo e cilindro",
+        p_pt: "A abertura do côncavo e a velocidade do cilindro/rotor definem a trilha. Muito fechado ou rápido quebra grão; muito aberto ou lento deixa grão sem trilhar. Ajusta-se por cultura e umidade.",
+      },
+      {
+        h_es: "Zarandas y viento",
+        p_es: "Las zarandas y el viento del ventilador limpian el grano. Mal reguladas, o va sucio a la tolva o se va grano por la cola. Controlá pérdida con bandeja seguido.",
+        h_pt: "Peneiras e vento",
+        p_pt: "As peneiras e o vento do ventilador limpam o grão. Mal reguladas, ou vai sujo para o tanque ou se perde grão pela traseira. Controle a perda com bandeja com frequência.",
+      },
+      {
+        h_es: "Desgaste de trilla",
+        p_es: "Barras del cilindro, dientes y cóncavo se gastan y empeoran la trilla. Revisarlos antes de zafra evita pérdidas que no se ven hasta medir.",
+        h_pt: "Desgaste da trilha",
+        p_pt: "Barras do cilindro, dentes e côncavo se gastam e pioram a trilha. Revisá-los antes da safra evita perdas que não se veem até medir.",
+      },
+    ],
+  },
+  {
+    slug: "valvulas-de-control-remoto-scv",
+    categoria: "hidraulica",
+    titulo_es: "Válvulas de control remoto (SCV) John Deere: uso y fallas",
+    titulo_pt: "Válvulas de controle remoto (SCV) John Deere: uso e falhas",
+    resumen_es:
+      "Las SCV mandan aceite a los implementos. Cómo usarlas bien y qué revisar cuando un remoto no responde.",
+    resumen_pt:
+      "As SCV mandam óleo aos implementos. Como usá-las bem e o que revisar quando um remoto não responde.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "Las salidas hidráulicas remotas (SCV) alimentan cilindros y motores de los implementos. Cada palanca maneja una salida; muchas permiten regular caudal y tiempo.",
+        h_pt: "O que são",
+        p_pt: "As saídas hidráulicas remotas (SCV) alimentam cilindros e motores dos implementos. Cada alavanca comanda uma saída; muitas permitem regular vazão e tempo.",
+      },
+      {
+        h_es: "Acoples limpios",
+        p_es: "Los acoples rápidos deben estar limpios y sin aire: la suciedad en el acople es la causa más común de que un remoto no enganche o pierda. Tapá los acoples cuando no se usan.",
+        h_pt: "Engates limpos",
+        p_pt: "Os engates rápidos devem estar limpos e sem ar: a sujeira no engate é a causa mais comum de um remoto não acoplar ou vazar. Tampe os engates quando não usados.",
+      },
+      {
+        h_es: "Si no responde",
+        p_es: "Si un remoto no manda aceite, descartá primero caudal (nivel, filtro, bomba) y luego la válvula o su solenoide. Muchas veces es suciedad trabando el carrete, no una rotura.",
+        h_pt: "Se não responde",
+        p_pt: "Se um remoto não manda óleo, descarte primeiro vazão (nível, filtro, bomba) e depois a válvula ou o solenoide. Muitas vezes é sujeira travando o carretel, não uma quebra.",
+      },
+    ],
+  },
+  {
+    slug: "trocha-y-ruedas",
+    categoria: "mantenimiento",
+    titulo_es: "Trocha y ruedas del John Deere: ajuste para cada cultivo",
+    titulo_pt: "Bitola e rodas do John Deere: ajuste para cada cultura",
+    resumen_es:
+      "La trocha (distancia entre ruedas) y el ajuste de las ruedas definen el entrefilas y la estabilidad. Cómo pensarlo.",
+    resumen_pt:
+      "A bitola (distância entre rodas) e o ajuste das rodas definem o entrelinhas e a estabilidade. Como pensar.",
+    secciones: [
+      {
+        h_es: "Trocha según entrefilas",
+        p_es: "La trocha se ajusta para que las ruedas pasen entre las filas del cultivo sin pisarlo. Una trocha bien puesta cuida la planta y mejora la estabilidad del tractor.",
+        h_pt: "Bitola conforme o entrelinhas",
+        p_pt: "A bitola se ajusta para as rodas passarem entre as linhas da cultura sem pisá-la. Uma bitola bem posta cuida da planta e melhora a estabilidade do trator.",
+      },
+      {
+        h_es: "Estabilidad y pendientes",
+        p_es: "En terreno con pendiente, una trocha más ancha da más estabilidad y reduce el riesgo de vuelco. Es un ajuste de seguridad, no solo de cultivo.",
+        h_pt: "Estabilidade e aclives",
+        p_pt: "Em terreno com declive, uma bitola mais larga dá mais estabilidade e reduz o risco de tombamento. É um ajuste de segurança, não só de cultura.",
+      },
+      {
+        h_es: "Apriete y control",
+        p_es: "Después de mover la trocha, respetá el torque de tuercas y controlá el apriete en las primeras horas. Una rueda floja arruina el disco y los bulones.",
+        h_pt: "Aperto e controle",
+        p_pt: "Depois de mexer a bitola, respeite o torque das porcas e confira o aperto nas primeiras horas. Uma roda frouxa arruína o disco e os parafusos.",
+      },
+    ],
+  },
 ];
