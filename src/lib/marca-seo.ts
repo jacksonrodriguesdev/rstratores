@@ -41,12 +41,22 @@ export type SistemaM = {
   resumen_pt: string;
 };
 export type SeccionMant = { h_es: string; p_es: string; h_pt: string; p_pt: string };
+// Categoria da guia técnica, para agrupar a biblioteca de conteúdo na página.
+export type CategoriaMant =
+  | "mantenimiento"
+  | "transmision"
+  | "motor"
+  | "repotenciacion"
+  | "lubricantes"
+  | "electrica"
+  | "hidraulica";
 export type MantM = {
   slug: string;
   titulo_es: string;
   titulo_pt: string;
   resumen_es: string;
   resumen_pt: string;
+  categoria?: CategoriaMant; // default: "mantenimiento"
   secciones: SeccionMant[];
 };
 

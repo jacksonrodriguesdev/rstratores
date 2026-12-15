@@ -8,6 +8,7 @@ import { TODOS_LOCAIS_JD } from "./john-deere-locais";
 const MANTENIMIENTO: MantM[] = [
   {
     slug: "filtros-y-aceites",
+    categoria: "lubricantes",
     titulo_es: "Filtros y aceites John Deere: cada cuántas horas cambiarlos",
     titulo_pt: "Filtros e óleos John Deere: de quantas em quantas horas trocar",
     resumen_es:
@@ -78,6 +79,7 @@ const MANTENIMIENTO: MantM[] = [
   },
   {
     slug: "motor-powertech",
+    categoria: "motor",
     titulo_es: "Cuidados del motor PowerTech John Deere",
     titulo_pt: "Cuidados do motor PowerTech John Deere",
     resumen_es:
@@ -107,6 +109,7 @@ const MANTENIMIENTO: MantM[] = [
   },
   {
     slug: "transmision-powrquad",
+    categoria: "transmision",
     titulo_es: "Transmisión PowrQuad y embrague: mantenimiento",
     titulo_pt: "Transmissão PowrQuad e embreagem: manutenção",
     resumen_es:
@@ -130,6 +133,7 @@ const MANTENIMIENTO: MantM[] = [
   },
   {
     slug: "sistema-hidraulico",
+    categoria: "hidraulica",
     titulo_es: "Sistema hidráulico y dirección: revisión",
     titulo_pt: "Sistema hidráulico e direção: revisão",
     resumen_es:
@@ -153,6 +157,7 @@ const MANTENIMIENTO: MantM[] = [
   },
   {
     slug: "sistema-electrico-y-bateria",
+    categoria: "electrica",
     titulo_es: "Sistema eléctrico John Deere: batería, alternador y arranque",
     titulo_pt: "Sistema elétrico John Deere: bateria, alternador e partida",
     resumen_es:
@@ -235,6 +240,366 @@ const MANTENIMIENTO: MantM[] = [
         p_es: "Revisá luces, neumáticos, enganches, cardán y puntos de engrase. Una revisión de seguridad antes de arrancar la temporada previene accidentes y roturas en el peor momento.",
         h_pt: "Segurança e desgaste",
         p_pt: "Revise luzes, pneus, engates, cardã e pontos de lubrificação. Uma revisão de segurança antes de começar a temporada previne acidentes e quebras na pior hora.",
+      },
+    ],
+  },
+  {
+    slug: "tipos-de-transmision-john-deere",
+    categoria: "transmision",
+    titulo_es: "Tipos de transmisión (cambio) John Deere: cuál lleva tu tractor",
+    titulo_pt: "Tipos de transmissão (câmbio) John Deere: qual o seu trator usa",
+    resumen_es:
+      "Guía de las transmisiones John Deere —SyncShuttle, PowrQuad, AutoQuad, CommandQuad, PowrShift e IVT/AutoPowr—: qué son, en qué serie van y cómo se manejan.",
+    resumen_pt:
+      "Guia das transmissões John Deere —SyncShuttle, PowrQuad, AutoQuad, CommandQuad, PowrShift e IVT/AutoPowr—: o que são, em que série vão e como funcionam.",
+    secciones: [
+      {
+        h_es: "SyncShuttle (sincronizada)",
+        p_es: "Cambio sincronizado con inversor, común en la serie 5E y tractores de entrada. Las marchas se cambian con el tractor detenido o casi; es simple, robusto y barato de mantener.",
+        h_pt: "SyncShuttle (sincronizada)",
+        p_pt: "Câmbio sincronizado com inversor, comum na série 5E e nos tratores de entrada. As marchas trocam com o trator parado ou quase; é simples, robusto e barato de manter.",
+      },
+      {
+        h_es: "PowrQuad y AutoQuad",
+        p_es: "Las más usadas en la serie 6: PowrQuad Plus y AutoQuad Plus suman 4 marchas bajo carga (powershift) dentro de cada rango, sin pisar el embrague. AutoQuad además cambia solo entre esas 4.",
+        h_pt: "PowrQuad e AutoQuad",
+        p_pt: "As mais usadas na série 6: PowrQuad Plus e AutoQuad Plus somam 4 marchas sob carga (powershift) dentro de cada faixa, sem pisar a embreagem. A AutoQuad ainda troca sozinha entre essas 4.",
+      },
+      {
+        h_es: "CommandQuad y PowrShift",
+        p_es: "CommandQuad es un powershift de 4 marchas con palanca electrohidráulica. Los PowrShift (series mayores) cambian todas las marchas bajo carga, ideales para alta potencia y tiro pesado.",
+        h_pt: "CommandQuad e PowrShift",
+        p_pt: "A CommandQuad é um powershift de 4 marchas com alavanca eletro-hidráulica. As PowrShift (séries maiores) trocam todas as marchas sob carga, ideais para alta potência e tração pesada.",
+      },
+      {
+        h_es: "IVT / AutoPowr (continua)",
+        p_es: "La transmisión continua (IVT/AutoPowr) no tiene marchas fijas: varía la relación de forma continua para mantener el motor en su régimen óptimo. Da el mejor confort y eficiencia, pero es la más cara y delicada de reparar.",
+        h_pt: "IVT / AutoPowr (contínua)",
+        p_pt: "A transmissão contínua (IVT/AutoPowr) não tem marchas fixas: varia a relação de forma contínua para manter o motor no regime ótimo. Dá o melhor conforto e eficiência, mas é a mais cara e delicada de reparar.",
+      },
+      {
+        h_es: "Cómo saber cuál tenés",
+        p_es: "Mirá la palanca y el tablero: letras A/B/C/D con botones + / − indican PowrQuad/AutoQuad; una sola palanca proporcional sin marchas, IVT. Ante la duda, el número de modelo y el VIN lo confirman.",
+        h_pt: "Como saber qual é a sua",
+        p_pt: "Olhe a alavanca e o painel: letras A/B/C/D com botões + / − indicam PowrQuad/AutoQuad; uma única alavanca proporcional sem marchas, IVT. Na dúvida, o número do modelo e o chassi confirmam.",
+      },
+    ],
+  },
+  {
+    slug: "cambio-de-aceite-de-transmision",
+    categoria: "transmision",
+    titulo_es: "Cambio de aceite y filtros de la transmisión John Deere",
+    titulo_pt: "Troca de óleo e filtros da transmissão John Deere",
+    resumen_es:
+      "Cómo y cuándo cambiar el aceite transmisión-hidráulico de tu John Deere, qué filtros lleva y qué revisar para que el cambio dure.",
+    resumen_pt:
+      "Como e quando trocar o óleo transmissão-hidráulico do seu John Deere, quais filtros leva e o que revisar para o câmbio durar.",
+    secciones: [
+      {
+        h_es: "Un solo aceite para mucho",
+        p_es: "En la mayoría de los John Deere el mismo aceite (tipo Hy-Gard) lubrica transmisión, diferencial, embrague húmedo, frenos e hidráulica. Por eso su estado afecta a todo el tren de fuerza a la vez.",
+        h_pt: "Um só óleo para muita coisa",
+        p_pt: "Na maioria dos John Deere o mesmo óleo (tipo Hy-Gard) lubrifica transmissão, diferencial, embreagem úmida, freios e hidráulica. Por isso o estado dele afeta todo o trem de força ao mesmo tempo.",
+      },
+      {
+        h_es: "Intervalo orientativo",
+        p_es: "El cambio suele rondar las 1.500 horas (o un plazo en años), pero depende del modelo y del uso. Confirmá el intervalo exacto en el manual del operador de tu tractor.",
+        h_pt: "Intervalo orientativo",
+        p_pt: "A troca costuma ficar em torno de 1.500 horas (ou um prazo em anos), mas depende do modelo e do uso. Confirme o intervalo exato no manual do operador do seu trator.",
+      },
+      {
+        h_es: "Los filtros",
+        p_es: "La transmisión-hidráulica lleva filtros propios (de aceite hidráulico/trans y, en algunos, de succión). Cambialos junto con el aceite: un filtro tapado baja la presión y castiga bombas y embragues.",
+        h_pt: "Os filtros",
+        p_pt: "A transmissão-hidráulica tem filtros próprios (de óleo hidráulico/transmissão e, em alguns, de sucção). Troque-os junto com o óleo: um filtro entupido baixa a pressão e castiga bombas e embreagens.",
+      },
+      {
+        h_es: "Síntomas de aceite gastado",
+        p_es: "Cambios duros o que patinan, hidráulica lenta, ruido en frío o espuma en la varilla son señales de aceite vencido o nivel bajo. Nunca mezcles tipos de aceite distintos.",
+        h_pt: "Sintomas de óleo gasto",
+        p_pt: "Trocas duras ou que patinam, hidráulica lenta, ruído a frio ou espuma na vareta são sinais de óleo vencido ou nível baixo. Nunca misture tipos de óleo diferentes.",
+      },
+    ],
+  },
+  {
+    slug: "potencia-por-modelo-john-deere",
+    categoria: "motor",
+    titulo_es: "Potencia (hp) de los tractores John Deere por serie",
+    titulo_pt: "Potência (cv) dos tratores John Deere por série",
+    resumen_es:
+      "Tabla orientativa de potencia por serie John Deere —de los compactos 5E a los 8R— y qué motor PowerTech lleva cada familia.",
+    resumen_pt:
+      "Tabela orientativa de potência por série John Deere —dos compactos 5E aos 8R— e qual motor PowerTech cada família usa.",
+    secciones: [
+      {
+        h_es: "Compactos y utilitarios (5E)",
+        p_es: "La serie 5E arranca en el entorno de los 50–100 hp, con motor PowerTech de 3 y 4 cilindros. Son los tractores de granja, lechería y tareas livianas.",
+        h_pt: "Compactos e utilitários (5E)",
+        p_pt: "A série 5E começa na faixa de 50–100 cv, com motor PowerTech de 3 e 4 cilindros. São os tratores de granja, leite e tarefas leves.",
+      },
+      {
+        h_es: "Serie 6 (6J / 6M)",
+        p_es: "El grueso del campo: las series 6000/6J y 6M van aproximadamente de 90 a 210 hp, con motores PowerTech de 4 y 6 cilindros. Es la familia más usada en Uruguay.",
+        h_pt: "Série 6 (6J / 6M)",
+        p_pt: "O grosso do campo: as séries 6000/6J e 6M vão aproximadamente de 90 a 210 cv, com motores PowerTech de 4 e 6 cilindros. É a família mais usada no Uruguai e no RS.",
+      },
+      {
+        h_es: "Serie 7 (7J) y mayores",
+        p_es: "La serie 7J se ubica por encima, en el orden de 180–250 hp, para agricultura de escala y tiro pesado.",
+        h_pt: "Série 7 (7J) e maiores",
+        p_pt: "A série 7J fica acima, na ordem de 180–250 cv, para agricultura de escala e tração pesada.",
+      },
+      {
+        h_es: "Serie 8R y tope de gama",
+        p_es: "Los 8R superan los 300 hp y llegan bastante más arriba, pensados para grandes superficies de siembra directa. Aclaración: las cifras son orientativas; la potencia exacta depende del modelo y el año, así que buscala por el número de modelo.",
+        h_pt: "Série 8R e topo de linha",
+        p_pt: "Os 8R passam de 300 cv e vão bem mais alto, pensados para grandes áreas de plantio direto. Observação: os números são orientativos; a potência exata depende do modelo e do ano, então confira pelo número do modelo.",
+      },
+    ],
+  },
+  {
+    slug: "chip-tuning-john-deere",
+    categoria: "repotenciacion",
+    titulo_es: "Chip tuning / repotenciación John Deere: cómo funciona",
+    titulo_pt: "Chip tuning / repotenciação John Deere: como funciona",
+    resumen_es:
+      "Qué es subir la potencia de un John Deere por software, las formas de hacerlo y las ganancias típicas —explicado claro y con los cuidados que hay que tener.",
+    resumen_pt:
+      "O que é aumentar a potência de um John Deere por software, as formas de fazer e os ganhos típicos —explicado de forma clara e com os cuidados necessários.",
+    secciones: [
+      {
+        h_es: "Qué es",
+        p_es: "La repotenciación ('chipear') ajusta la gestión electrónica del motor para entregar más par y potencia: más combustible y, en los turbo, más presión de soplado, siempre dentro de los márgenes del motor.",
+        h_pt: "O que é",
+        p_pt: "A repotenciação ('chipar') ajusta o gerenciamento eletrônico do motor para entregar mais torque e potência: mais combustível e, nos turbo, mais pressão de sopro, sempre dentro dos limites do motor.",
+      },
+      {
+        h_es: "Remap o módulo",
+        p_es: "Hay dos caminos: reprogramar la central (remap), que modifica el mapa original, o instalar un módulo que se intercala en los sensores. El remap es más fino; el módulo es reversible al quitarlo.",
+        h_pt: "Remap ou módulo",
+        p_pt: "Há dois caminhos: reprogramar a central (remap), que altera o mapa original, ou instalar um módulo intercalado nos sensores. O remap é mais fino; o módulo é reversível ao ser retirado.",
+      },
+      {
+        h_es: "Ganancias típicas",
+        p_es: "Según el modelo y el estado, se habla de subas del orden del 10–20% de potencia y par. Depende del motor: un mismo bloque puede tener varias versiones de fábrica, y ahí está el margen real.",
+        h_pt: "Ganhos típicos",
+        p_pt: "Conforme o modelo e o estado, fala-se em ganhos da ordem de 10–20% de potência e torque. Depende do motor: um mesmo bloco pode ter várias versões de fábrica, e é aí que está a margem real.",
+      },
+      {
+        h_es: "El margen de las versiones",
+        p_es: "Muchos motores PowerTech comparten bloque entre modelos de distinta potencia: de fábrica ya vienen limitados por software. Por eso una versión de menor hp suele admitir acercarse a la de mayor hp del mismo bloque.",
+        h_pt: "A margem das versões",
+        p_pt: "Muitos motores PowerTech compartilham o bloco entre modelos de potência diferente: de fábrica já vêm limitados por software. Por isso uma versão de menor cv costuma admitir chegar perto da de maior cv do mesmo bloco.",
+      },
+      {
+        h_es: "Antes de hacerlo",
+        p_es: "Hacelo con un servicio serio, con el tractor sano (inyección, turbo, refrigeración y embrague en condiciones) y entendiendo los cuidados: mirá la guía de qué modelos lo aceptan y sus riesgos.",
+        h_pt: "Antes de fazer",
+        p_pt: "Faça com um serviço sério, com o trator saudável (injeção, turbo, arrefecimento e embreagem em dia) e entendendo os cuidados: veja o guia de quais modelos aceitam e seus riscos.",
+      },
+    ],
+  },
+  {
+    slug: "que-john-deere-aceptan-chip",
+    categoria: "repotenciacion",
+    titulo_es: "Qué John Deere aceptan chip tuning (y los riesgos)",
+    titulo_pt: "Quais John Deere aceitam chip tuning (e os riscos)",
+    resumen_es:
+      "No todos los tractores se repotencian igual: cuáles aceptan reprogramación, cuáles no, y los riesgos reales en garantía, emisiones y mecánica.",
+    resumen_pt:
+      "Nem todos os tratores se repotenciam igual: quais aceitam reprogramação, quais não, e os riscos reais em garantia, emissões e mecânica.",
+    secciones: [
+      {
+        h_es: "Los que aceptan remap",
+        p_es: "Los John Deere con motor electrónico common-rail (PowerTech con inyección gestionada por central, de los años 2000 en adelante) son los que admiten reprogramación o módulo.",
+        h_pt: "Os que aceitam remap",
+        p_pt: "Os John Deere com motor eletrônico common-rail (PowerTech com injeção gerenciada por central, dos anos 2000 em diante) são os que admitem reprogramação ou módulo.",
+      },
+      {
+        h_es: "Los mecánicos",
+        p_es: "Los tractores viejos con bomba inyectora mecánica no se 'chipean' por software: ahí la potencia se toca por regulación de la bomba, algo mecánico y delicado que conviene dejar a un especialista en inyección.",
+        h_pt: "Os mecânicos",
+        p_pt: "Os tratores antigos com bomba injetora mecânica não se 'chipam' por software: ali a potência se mexe pela regulagem da bomba, algo mecânico e delicado que convém deixar com um especialista em injeção.",
+      },
+      {
+        h_es: "Riesgo de garantía y emisiones",
+        p_es: "Modificar el motor puede anular la garantía de fábrica y, en motores con control de emisiones (EGR/DPF/SCR), interferir con esos sistemas. Es un dato a tener en cuenta por normativa y por costo.",
+        h_pt: "Risco de garantia e emissões",
+        p_pt: "Modificar o motor pode anular a garantia de fábrica e, em motores com controle de emissões (EGR/DPF/SCR), interferir nesses sistemas. É um ponto a considerar por norma e por custo.",
+      },
+      {
+        h_es: "Riesgo mecánico",
+        p_es: "Más par exige más al embrague, la transmisión, el turbo y la refrigeración. Una suba exagerada acorta la vida de esos componentes; una suba moderada y bien hecha es mucho más segura.",
+        h_pt: "Risco mecânico",
+        p_pt: "Mais torque exige mais da embreagem, da transmissão, do turbo e do arrefecimento. Um aumento exagerado encurta a vida desses componentes; um aumento moderado e bem feito é bem mais seguro.",
+      },
+      {
+        h_es: "Nuestra recomendación",
+        p_es: "Repotenciá con criterio y el mantenimiento al día. Si vas a hacerlo, reforzá filtros, aceite y refrigeración, y tené a mano los repuestos de desgaste (embrague, turbo) que pasan a trabajar más exigidos.",
+        h_pt: "Nossa recomendação",
+        p_pt: "Repotencie com critério e a manutenção em dia. Se for fazer, reforce filtros, óleo e arrefecimento, e tenha à mão as peças de desgaste (embreagem, turbo) que passam a trabalhar mais exigidas.",
+      },
+    ],
+  },
+  {
+    slug: "lubricantes-john-deere",
+    categoria: "lubricantes",
+    titulo_es: "Qué lubricantes usar en tu John Deere (aceites y grasas)",
+    titulo_pt: "Quais lubrificantes usar no seu John Deere (óleos e graxas)",
+    resumen_es:
+      "Guía rápida de los lubricantes John Deere —motor, transmisión-hidráulica, refrigerante y grasa— y cómo elegir la viscosidad según el clima.",
+    resumen_pt:
+      "Guia rápido dos lubrificantes John Deere —motor, transmissão-hidráulica, arrefecimento e graxa— e como escolher a viscosidade conforme o clima.",
+    secciones: [
+      {
+        h_es: "Aceite de motor",
+        p_es: "Para el motor, aceite de la especificación que pide el fabricante (gama Plus-50 II o un equivalente de nivel CK-4/CJ-4), en la viscosidad adecuada al clima. Es el que trabaja más caliente y exigido.",
+        h_pt: "Óleo de motor",
+        p_pt: "Para o motor, óleo da especificação que o fabricante pede (linha Plus-50 II ou um equivalente de nível CK-4/CJ-4), na viscosidade adequada ao clima. É o que trabalha mais quente e exigido.",
+      },
+      {
+        h_es: "Aceite transmisión-hidráulico",
+        p_es: "Para transmisión, hidráulica, frenos y embrague húmedo se usa un aceite tipo Hy-Gard (especificaciones J20C / J20D). El J20D, de baja viscosidad, ayuda en los arranques en frío.",
+        h_pt: "Óleo transmissão-hidráulico",
+        p_pt: "Para transmissão, hidráulica, freios e embreagem úmida usa-se um óleo tipo Hy-Gard (especificações J20C / J20D). O J20D, de baixa viscosidade, ajuda nas partidas a frio.",
+      },
+      {
+        h_es: "Refrigerante",
+        p_es: "El sistema de enfriamiento pide un refrigerante de larga duración (tipo Cool-Gard II), ya diluido o mezclado en la proporción correcta: protege contra corrosión y cavitación de camisas.",
+        h_pt: "Líquido de arrefecimento",
+        p_pt: "O sistema de arrefecimento pede um líquido de longa duração (tipo Cool-Gard II), já diluído ou misturado na proporção correta: protege contra corrosão e cavitação das camisas.",
+      },
+      {
+        h_es: "Grasa",
+        p_es: "Para engrase de bujes, crucetas y articulaciones, una grasa de calidad (tipo Grease-Gard o equivalente NLGI 2). Respetá los puntos y la frecuencia de engrase del manual.",
+        h_pt: "Graxa",
+        p_pt: "Para lubrificar buchas, cruzetas e articulações, uma graxa de qualidade (tipo Grease-Gard ou equivalente NLGI 2). Respeite os pontos e a frequência de lubrificação do manual.",
+      },
+      {
+        h_es: "Ojo con mezclar",
+        p_es: "No mezcles especificaciones distintas ni uses un hidráulico común donde va Hy-Gard: el embrague y los frenos húmedos dependen de las propiedades de fricción de ese aceite. La viscosidad correcta depende de tu zona y estación.",
+        h_pt: "Cuidado ao misturar",
+        p_pt: "Não misture especificações diferentes nem use um hidráulico comum onde vai Hy-Gard: a embreagem e os freios úmidos dependem das propriedades de atrito desse óleo. A viscosidade certa depende da sua região e estação.",
+      },
+    ],
+  },
+  {
+    slug: "liquido-de-embrague-y-frenos",
+    categoria: "lubricantes",
+    titulo_es: "Líquido de embrague y frenos en John Deere: qué lleva",
+    titulo_pt: "Líquido de embreagem e freios no John Deere: o que usar",
+    resumen_es:
+      "En los John Deere modernos el embrague y los frenos suelen ser húmedos y comparten el aceite de la transmisión: qué significa y qué revisar.",
+    resumen_pt:
+      "Nos John Deere modernos a embreagem e os freios costumam ser úmidos e compartilham o óleo da transmissão: o que isso significa e o que revisar.",
+    secciones: [
+      {
+        h_es: "Embrague húmedo",
+        p_es: "La mayoría de los John Deere con PowrQuad/AutoQuad usan embragues húmedos (discos bañados en aceite) que se accionan hidráulicamente con el mismo aceite tipo Hy-Gard de la transmisión. No hay un 'líquido de embrague' aparte.",
+        h_pt: "Embreagem úmida",
+        p_pt: "A maioria dos John Deere com PowrQuad/AutoQuad usa embreagens úmidas (discos banhados em óleo) acionadas hidraulicamente pelo mesmo óleo tipo Hy-Gard da transmissão. Não há um 'líquido de embreagem' à parte.",
+      },
+      {
+        h_es: "Frenos húmedos",
+        p_es: "Los frenos suelen ser de discos en baño de aceite dentro del eje, también servidos por ese aceite. Por eso el nivel y el estado del Hy-Gard afectan al frenado y al accionamiento del embrague.",
+        h_pt: "Freios úmidos",
+        p_pt: "Os freios costumam ser de discos em banho de óleo dentro do eixo, também servidos por esse óleo. Por isso o nível e o estado do Hy-Gard afetam a frenagem e o acionamento da embreagem.",
+      },
+      {
+        h_es: "Tractores con circuito aparte",
+        p_es: "Algunos modelos (y equipos viejos) tienen depósito y líquido de frenos propio; ahí sí hay que respetar el fluido que indica el manual. Verificá cuál es tu caso antes de rellenar.",
+        h_pt: "Tratores com circuito à parte",
+        p_pt: "Alguns modelos (e equipamentos antigos) têm reservatório e fluido de freio próprio; aí sim é preciso respeitar o fluido que o manual indica. Verifique qual é o seu caso antes de completar.",
+      },
+      {
+        h_es: "Qué revisar",
+        p_es: "Nivel correcto, sin agua ni espuma y sin pérdidas en mandos y cilindros. Pedal esponjoso, frenado dispar o embrague que patina suelen ser nivel bajo, aire o aceite vencido.",
+        h_pt: "O que revisar",
+        p_pt: "Nível correto, sem água nem espuma e sem vazamentos em comandos e cilindros. Pedal esponjoso, frenagem desigual ou embreagem que patina costumam ser nível baixo, ar ou óleo vencido.",
+      },
+    ],
+  },
+  {
+    slug: "sistema-electrico-y-esquemas",
+    categoria: "electrica",
+    titulo_es: "Sistema eléctrico John Deere: cómo leer el esquema y buscar fallas",
+    titulo_pt: "Sistema elétrico John Deere: como ler o esquema e achar falhas",
+    resumen_es:
+      "Cómo orientarte en el sistema eléctrico de un John Deere —masas, fusibles, relés y sensores— y cómo encarar un diagrama para encontrar la falla.",
+    resumen_pt:
+      "Como se orientar no sistema elétrico de um John Deere —massas, fusíveis, relés e sensores— e como encarar um diagrama para achar a falha.",
+    secciones: [
+      {
+        h_es: "Empezá por lo simple",
+        p_es: "Antes del diagrama: batería cargada, bornes y masas limpios y firmes, y fusibles sanos. La mayoría de las 'fallas eléctricas' son una masa floja o un fusible/relé en mal estado.",
+        h_pt: "Comece pelo simples",
+        p_pt: "Antes do diagrama: bateria carregada, bornes e massas limpos e firmes, e fusíveis bons. A maioria das 'falhas elétricas' é uma massa frouxa ou um fusível/relé em mau estado.",
+      },
+      {
+        h_es: "Cómo leer el esquema",
+        p_es: "El diagrama se lee siguiendo el circuito desde la alimentación (+) hasta la masa (−), pasando por el fusible, el relé, el consumidor y el interruptor. Los colores y números de cable te guían de conector en conector.",
+        h_pt: "Como ler o esquema",
+        p_pt: "O diagrama se lê seguindo o circuito da alimentação (+) até a massa (−), passando pelo fusível, relé, consumidor e interruptor. As cores e números do fio guiam de conector em conector.",
+      },
+      {
+        h_es: "Sensores y central",
+        p_es: "Los tractores con electrónica tienen sensores (temperatura, presión, régimen, posición) que informan a la central. Un sensor o un conector sucio puede disparar fallas que parecen del motor o la transmisión.",
+        h_pt: "Sensores e central",
+        p_pt: "Os tratores com eletrônica têm sensores (temperatura, pressão, rotação, posição) que informam a central. Um sensor ou conector sujo pode disparar falhas que parecem do motor ou da transmissão.",
+      },
+      {
+        h_es: "Códigos de falla (DTC)",
+        p_es: "El tablero puede mostrar códigos de diagnóstico. Anotalos: indican el circuito afectado y acortan mucho la búsqueda, pero hay que confirmar con medición, no cambiar piezas a ciegas.",
+        h_pt: "Códigos de falha (DTC)",
+        p_pt: "O painel pode mostrar códigos de diagnóstico. Anote-os: indicam o circuito afetado e encurtam muito a busca, mas é preciso confirmar com medição, não trocar peças no escuro.",
+      },
+      {
+        h_es: "La herramienta básica",
+        p_es: "Con un multímetro y el esquema se resuelve gran parte: medir continuidad de masas, caída de tensión en cables y alimentación en los conectores. Trabajá siempre con la llave y la polaridad que indica el manual.",
+        h_pt: "A ferramenta básica",
+        p_pt: "Com um multímetro e o esquema se resolve boa parte: medir continuidade de massas, queda de tensão nos fios e alimentação nos conectores. Trabalhe sempre com a chave e a polaridade que o manual indica.",
+      },
+    ],
+  },
+  {
+    slug: "actuadores-y-solenoides",
+    categoria: "hidraulica",
+    titulo_es: "Actuadores, solenoides y válvulas John Deere: cómo se diagnostican",
+    titulo_pt: "Atuadores, solenoides e válvulas John Deere: como diagnosticar",
+    resumen_es:
+      "Qué son los actuadores y solenoides que mueven la hidráulica y la transmisión de tu John Deere, y cómo saber si falla el componente o su mando eléctrico.",
+    resumen_pt:
+      "O que são os atuadores e solenoides que movem a hidráulica e a transmissão do seu John Deere, e como saber se falha o componente ou o comando elétrico.",
+    secciones: [
+      {
+        h_es: "Qué hacen",
+        p_es: "Los actuadores convierten una orden (eléctrica o hidráulica) en movimiento: solenoides que abren válvulas, cilindros del levante, actuadores de los embragues de la transmisión y las válvulas de control remoto (SCV).",
+        h_pt: "O que fazem",
+        p_pt: "Os atuadores convertem uma ordem (elétrica ou hidráulica) em movimento: solenoides que abrem válvulas, cilindros do levante, atuadores das embreagens da transmissão e as válvulas de controle remoto (SCV).",
+      },
+      {
+        h_es: "Solenoides",
+        p_es: "Un solenoide es una bobina que, al recibir corriente, mueve un vástago y abre o cierra el paso de aceite. Se chequea midiendo su resistencia y confirmando que le llega tensión cuando se activa.",
+        h_pt: "Solenoides",
+        p_pt: "Um solenoide é uma bobina que, ao receber corrente, move uma haste e abre ou fecha a passagem de óleo. Verifica-se medindo a resistência dele e confirmando que chega tensão quando é acionado.",
+      },
+      {
+        h_es: "Válvulas de control remoto (SCV)",
+        p_es: "Las SCV mandan aceite a los implementos. Si un remoto no responde, puede ser el solenoide, la válvula trabada por suciedad o falta de caudal; conviene descartar primero lo eléctrico.",
+        h_pt: "Válvulas de controle remoto (SCV)",
+        p_pt: "As SCV mandam óleo aos implementos. Se um remoto não responde, pode ser o solenoide, a válvula travada por sujeira ou falta de vazão; convém descartar primeiro a parte elétrica.",
+      },
+      {
+        h_es: "¿Falla el componente o el mando?",
+        p_es: "La clave del diagnóstico es separar si el problema es el actuador (mecánico/hidráulico) o la señal que lo manda (eléctrica o de la central). Medí la orden antes de desarmar: muchas veces el actuador está sano y falta señal.",
+        h_pt: "Falha o componente ou o comando?",
+        p_pt: "A chave do diagnóstico é separar se o problema é o atuador (mecânico/hidráulico) ou o sinal que o comanda (elétrico ou da central). Meça a ordem antes de desmontar: muitas vezes o atuador está bom e falta sinal.",
+      },
+      {
+        h_es: "Limpieza y aceite",
+        p_es: "Muchos actuadores y válvulas fallan por aceite sucio o vencido. Mantené el Hy-Gard y sus filtros al día: es la causa evitable más común de válvulas trabadas y mandos lentos.",
+        h_pt: "Limpeza e óleo",
+        p_pt: "Muitos atuadores e válvulas falham por óleo sujo ou vencido. Mantenha o Hy-Gard e os filtros em dia: é a causa evitável mais comum de válvulas travadas e comandos lentos.",
       },
     ],
   },

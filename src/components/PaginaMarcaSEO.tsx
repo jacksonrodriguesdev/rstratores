@@ -32,6 +32,7 @@ import {
   type MarcaConfig,
   type FacetMarca,
   type ResumoMarcaPublico,
+  type CategoriaMant,
 } from "@/lib/marca-seo";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -449,24 +450,59 @@ export function PaginaMarcaSEO({
                 <BookOpen className="h-5 w-5 text-primary" />{" "}
                 {t(`Guías de mantenimiento ${marca}`, `Guias de manutenção ${marca}`)}
               </h2>
-              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {config.mantenimiento
-                  .filter((a) => !(facet.kind === "mant" && a.slug === facet.art.slug))
-                  .map((a) => (
-                    <a
-                      key={a.slug}
-                      href={href(`${base}/mantenimiento/${a.slug}`)}
-                      className="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-primary/40"
-                    >
-                      <span className="block font-bold text-zinc-900 group-hover:text-primary">
-                        {pt ? a.titulo_pt : a.titulo_es}
-                      </span>
-                      <span className="mt-1 block text-xs text-zinc-500">
-                        {pt ? a.resumen_pt : a.resumen_es}
-                      </span>
-                    </a>
-                  ))}
-              </div>
+              {(() => {
+                const arts = config.mantenimiento.filter(
+                  (a) => !(facet.kind === "mant" && a.slug === facet.art.slug),
+                );
+                const ORDEN: CategoriaMant[] = [
+                  "mantenimiento",
+                  "transmision",
+                  "motor",
+                  "repotenciacion",
+                  "lubricantes",
+                  "hidraulica",
+                  "electrica",
+                ];
+                const LABEL: Record<CategoriaMant, [string, string]> = {
+                  mantenimiento: ["Mantenimiento", "Manutenção"],
+                  transmision: ["Transmisión y cambios", "Transmissão e câmbios"],
+                  motor: ["Motor y potencia", "Motor e potência"],
+                  repotenciacion: ["Repotenciación / chip tuning", "Repotenciação / chip tuning"],
+                  lubricantes: ["Lubricantes y fluidos", "Lubrificantes e fluidos"],
+                  hidraulica: ["Hidráulica y actuadores", "Hidráulica e atuadores"],
+                  electrica: ["Sistema eléctrico", "Sistema elétrico"],
+                };
+                const grupos = ORDEN.map(
+                  (cat) =>
+                    [cat, arts.filter((a) => (a.categoria ?? "mantenimiento") === cat)] as const,
+                ).filter(([, list]) => list.length > 0);
+                const varias = grupos.length > 1;
+                return grupos.map(([cat, list]) => (
+                  <div key={cat} className="mt-5 first:mt-4">
+                    {varias && (
+                      <h3 className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+                        {t(LABEL[cat][0], LABEL[cat][1])}
+                      </h3>
+                    )}
+                    <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {list.map((a) => (
+                        <a
+                          key={a.slug}
+                          href={href(`${base}/mantenimiento/${a.slug}`)}
+                          className="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-primary/40"
+                        >
+                          <span className="block font-bold text-zinc-900 group-hover:text-primary">
+                            {pt ? a.titulo_pt : a.titulo_es}
+                          </span>
+                          <span className="mt-1 block text-xs text-zinc-500">
+                            {pt ? a.resumen_pt : a.resumen_es}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ));
+              })()}
             </section>
           )}
 
