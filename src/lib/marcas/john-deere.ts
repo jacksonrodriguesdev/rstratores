@@ -4,6 +4,7 @@
 // catálogo não tem aplicação por modelo).
 import { M, SISTEMAS_PADRAO, piezasPadrao, type MarcaConfig, type MantM } from "../marca-seo";
 import { TODOS_LOCAIS_JD } from "./john-deere-locais";
+import { GUIAS_JD } from "./john-deere-guias";
 
 const MANTENIMIENTO: MantM[] = [
   {
@@ -752,7 +753,7 @@ export const JOHN_DEERE: MarcaConfig = {
     M("9RX 640", "serie-9r", { hp: "640 hp", nota_es: "oruga 4 vías" }),
   ],
   sistemas: SISTEMAS_PADRAO,
-  mantenimiento: MANTENIMIENTO,
+  mantenimiento: [...MANTENIMIENTO, ...GUIAS_JD],
   piezas: piezasPadrao(),
   locais: TODOS_LOCAIS_JD,
 };
