@@ -6,6 +6,7 @@ import {
   mantenimientoGenerico,
   type MarcaConfig,
 } from "../marca-seo";
+import { LOCAIS_VALTRA } from "./valtra-locais";
 
 export const VALTRA: MarcaConfig = {
   marca: "Valtra",
@@ -102,6 +103,7 @@ export const VALTRA: MarcaConfig = {
     M("S416", "serie-s", { hp: "425 hp" }),
   ],
   sistemas: SISTEMAS_PADRAO,
+  locais: LOCAIS_VALTRA,
   mantenimiento: mantenimientoGenerico("Valtra"),
   piezas: piezasPadrao(),
 };

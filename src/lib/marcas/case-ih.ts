@@ -6,6 +6,7 @@ import {
   mantenimientoGenerico,
   type MarcaConfig,
 } from "../marca-seo";
+import { LOCAIS_CASE_IH } from "./case-ih-locais";
 
 export const CASE_IH: MarcaConfig = {
   marca: "Case IH",
@@ -97,6 +98,7 @@ export const CASE_IH: MarcaConfig = {
     M("MXM165", "mxm", { hp: "165 hp" }),
   ],
   sistemas: SISTEMAS_PADRAO,
+  locais: LOCAIS_CASE_IH,
   mantenimiento: mantenimientoGenerico("Case IH"),
   piezas: piezasPadrao(),
 };

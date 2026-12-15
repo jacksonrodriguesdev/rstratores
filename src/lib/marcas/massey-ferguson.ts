@@ -7,6 +7,7 @@ import {
   mantenimientoGenerico,
   type MarcaConfig,
 } from "../marca-seo";
+import { LOCAIS_MASSEY } from "./massey-ferguson-locais";
 
 export const MASSEY_FERGUSON: MarcaConfig = {
   marca: "Massey Ferguson",
@@ -113,6 +114,7 @@ export const MASSEY_FERGUSON: MarcaConfig = {
     M("7415", "serie-7100", { hp: "240 hp" }),
   ],
   sistemas: SISTEMAS_PADRAO,
+  locais: LOCAIS_MASSEY,
   mantenimiento: mantenimientoGenerico("Massey Ferguson"),
   piezas: piezasPadrao(),
 };

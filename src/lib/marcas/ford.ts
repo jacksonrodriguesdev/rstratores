@@ -6,6 +6,7 @@ import {
   mantenimientoGenerico,
   type MarcaConfig,
 } from "../marca-seo";
+import { LOCAIS_FORD } from "./ford-locais";
 
 export const FORD: MarcaConfig = {
   marca: "Ford",
@@ -63,6 +64,7 @@ export const FORD: MarcaConfig = {
     M("Ford 5000", "serie-1000"),
   ],
   sistemas: SISTEMAS_PADRAO,
+  locais: LOCAIS_FORD,
   mantenimiento: mantenimientoGenerico("Ford"),
   piezas: piezasPadrao(),
 };

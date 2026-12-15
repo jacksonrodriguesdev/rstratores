@@ -6,6 +6,7 @@ import {
   mantenimientoGenerico,
   type MarcaConfig,
 } from "../marca-seo";
+import { LOCAIS_AGRALE } from "./agrale-locais";
 
 export const AGRALE: MarcaConfig = {
   marca: "Agrale",
@@ -74,6 +75,7 @@ export const AGRALE: MarcaConfig = {
     M("NA 90", "serie-na", { hp: "90 hp" }),
   ],
   sistemas: SISTEMAS_PADRAO,
+  locais: LOCAIS_AGRALE,
   mantenimiento: mantenimientoGenerico("Agrale"),
   piezas: piezasPadrao(),
 };

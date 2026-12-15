@@ -113,17 +113,23 @@ import { Route as PanelPerfilRouteImport } from './routes/panel.perfil'
 import { Route as PedidoCodigoRouteImport } from './routes/pedido.$codigo'
 import { Route as ProdutoSkuRouteImport } from './routes/produto.$sku'
 import { Route as RepuestosAgraleIndexRouteImport } from './routes/repuestos-agrale.index'
+import { Route as RepuestosAgraleLocalRouteImport } from './routes/repuestos-agrale.$local'
 import { Route as RepuestosAgricolasIndexRouteImport } from './routes/repuestos-agricolas.index'
 import { Route as RepuestosAgricolasLocalRouteImport } from './routes/repuestos-agricolas.$local'
 import { Route as RepuestosCamionesIndexRouteImport } from './routes/repuestos-camiones.index'
 import { Route as RepuestosCamionesLocalRouteImport } from './routes/repuestos-camiones.$local'
 import { Route as RepuestosCaseIhIndexRouteImport } from './routes/repuestos-case-ih.index'
+import { Route as RepuestosCaseIhLocalRouteImport } from './routes/repuestos-case-ih.$local'
 import { Route as RepuestosFordIndexRouteImport } from './routes/repuestos-ford.index'
+import { Route as RepuestosFordLocalRouteImport } from './routes/repuestos-ford.$local'
 import { Route as RepuestosJohnDeereIndexRouteImport } from './routes/repuestos-john-deere.index'
 import { Route as RepuestosJohnDeereLocalRouteImport } from './routes/repuestos-john-deere.$local'
 import { Route as RepuestosMasseyFergusonIndexRouteImport } from './routes/repuestos-massey-ferguson.index'
+import { Route as RepuestosMasseyFergusonLocalRouteImport } from './routes/repuestos-massey-ferguson.$local'
 import { Route as RepuestosNewHollandIndexRouteImport } from './routes/repuestos-new-holland.index'
+import { Route as RepuestosNewHollandLocalRouteImport } from './routes/repuestos-new-holland.$local'
 import { Route as RepuestosValtraIndexRouteImport } from './routes/repuestos-valtra.index'
+import { Route as RepuestosValtraLocalRouteImport } from './routes/repuestos-valtra.$local'
 import { Route as RepuestosIndexRouteImport } from './routes/repuestos.index'
 import { Route as RepuestosSlugRouteImport } from './routes/repuestos.$slug'
 import { Route as SitemapsArquivoRouteImport } from './routes/sitemaps.$arquivo'
@@ -758,6 +764,11 @@ const RepuestosAgraleIndexRoute = RepuestosAgraleIndexRouteImport.update({
   path: '/repuestos-agrale/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RepuestosAgraleLocalRoute = RepuestosAgraleLocalRouteImport.update({
+  id: '/repuestos-agrale/$local',
+  path: '/repuestos-agrale/$local',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RepuestosAgricolasIndexRoute = RepuestosAgricolasIndexRouteImport.update({
   id: '/repuestos-agricolas/',
   path: '/repuestos-agricolas/',
@@ -783,9 +794,19 @@ const RepuestosCaseIhIndexRoute = RepuestosCaseIhIndexRouteImport.update({
   path: '/repuestos-case-ih/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RepuestosCaseIhLocalRoute = RepuestosCaseIhLocalRouteImport.update({
+  id: '/repuestos-case-ih/$local',
+  path: '/repuestos-case-ih/$local',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RepuestosFordIndexRoute = RepuestosFordIndexRouteImport.update({
   id: '/repuestos-ford/',
   path: '/repuestos-ford/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepuestosFordLocalRoute = RepuestosFordLocalRouteImport.update({
+  id: '/repuestos-ford/$local',
+  path: '/repuestos-ford/$local',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RepuestosJohnDeereIndexRoute = RepuestosJohnDeereIndexRouteImport.update({
@@ -804,15 +825,32 @@ const RepuestosMasseyFergusonIndexRoute =
     path: '/repuestos-massey-ferguson/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const RepuestosMasseyFergusonLocalRoute =
+  RepuestosMasseyFergusonLocalRouteImport.update({
+    id: '/repuestos-massey-ferguson/$local',
+    path: '/repuestos-massey-ferguson/$local',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RepuestosNewHollandIndexRoute =
   RepuestosNewHollandIndexRouteImport.update({
     id: '/repuestos-new-holland/',
     path: '/repuestos-new-holland/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const RepuestosNewHollandLocalRoute =
+  RepuestosNewHollandLocalRouteImport.update({
+    id: '/repuestos-new-holland/$local',
+    path: '/repuestos-new-holland/$local',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RepuestosValtraIndexRoute = RepuestosValtraIndexRouteImport.update({
   id: '/repuestos-valtra/',
   path: '/repuestos-valtra/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepuestosValtraLocalRoute = RepuestosValtraLocalRouteImport.update({
+  id: '/repuestos-valtra/$local',
+  path: '/repuestos-valtra/$local',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RepuestosIndexRoute = RepuestosIndexRouteImport.update({
@@ -1519,9 +1557,15 @@ export interface FileRoutesByFullPath {
   '/panel/perfil': typeof PanelPerfilRoute
   '/pedido/$codigo': typeof PedidoCodigoRoute
   '/produto/$sku': typeof ProdutoSkuRoute
+  '/repuestos-agrale/$local': typeof RepuestosAgraleLocalRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
   '/repuestos-camiones/$local': typeof RepuestosCamionesLocalRoute
+  '/repuestos-case-ih/$local': typeof RepuestosCaseIhLocalRoute
+  '/repuestos-ford/$local': typeof RepuestosFordLocalRoute
   '/repuestos-john-deere/$local': typeof RepuestosJohnDeereLocalRoute
+  '/repuestos-massey-ferguson/$local': typeof RepuestosMasseyFergusonLocalRoute
+  '/repuestos-new-holland/$local': typeof RepuestosNewHollandLocalRoute
+  '/repuestos-valtra/$local': typeof RepuestosValtraLocalRoute
   '/repuestos/$slug': typeof RepuestosSlugRoute
   '/sitemaps/$arquivo': typeof SitemapsArquivoRoute
   '/uploads/$': typeof UploadsSplatRoute
@@ -1747,9 +1791,15 @@ export interface FileRoutesByTo {
   '/panel/perfil': typeof PanelPerfilRoute
   '/pedido/$codigo': typeof PedidoCodigoRoute
   '/produto/$sku': typeof ProdutoSkuRoute
+  '/repuestos-agrale/$local': typeof RepuestosAgraleLocalRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
   '/repuestos-camiones/$local': typeof RepuestosCamionesLocalRoute
+  '/repuestos-case-ih/$local': typeof RepuestosCaseIhLocalRoute
+  '/repuestos-ford/$local': typeof RepuestosFordLocalRoute
   '/repuestos-john-deere/$local': typeof RepuestosJohnDeereLocalRoute
+  '/repuestos-massey-ferguson/$local': typeof RepuestosMasseyFergusonLocalRoute
+  '/repuestos-new-holland/$local': typeof RepuestosNewHollandLocalRoute
+  '/repuestos-valtra/$local': typeof RepuestosValtraLocalRoute
   '/repuestos/$slug': typeof RepuestosSlugRoute
   '/sitemaps/$arquivo': typeof SitemapsArquivoRoute
   '/uploads/$': typeof UploadsSplatRoute
@@ -1978,9 +2028,15 @@ export interface FileRoutesById {
   '/panel/perfil': typeof PanelPerfilRoute
   '/pedido/$codigo': typeof PedidoCodigoRoute
   '/produto/$sku': typeof ProdutoSkuRoute
+  '/repuestos-agrale/$local': typeof RepuestosAgraleLocalRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
   '/repuestos-camiones/$local': typeof RepuestosCamionesLocalRoute
+  '/repuestos-case-ih/$local': typeof RepuestosCaseIhLocalRoute
+  '/repuestos-ford/$local': typeof RepuestosFordLocalRoute
   '/repuestos-john-deere/$local': typeof RepuestosJohnDeereLocalRoute
+  '/repuestos-massey-ferguson/$local': typeof RepuestosMasseyFergusonLocalRoute
+  '/repuestos-new-holland/$local': typeof RepuestosNewHollandLocalRoute
+  '/repuestos-valtra/$local': typeof RepuestosValtraLocalRoute
   '/repuestos/$slug': typeof RepuestosSlugRoute
   '/sitemaps/$arquivo': typeof SitemapsArquivoRoute
   '/uploads/$': typeof UploadsSplatRoute
@@ -2210,9 +2266,15 @@ export interface FileRouteTypes {
     | '/panel/perfil'
     | '/pedido/$codigo'
     | '/produto/$sku'
+    | '/repuestos-agrale/$local'
     | '/repuestos-agricolas/$local'
     | '/repuestos-camiones/$local'
+    | '/repuestos-case-ih/$local'
+    | '/repuestos-ford/$local'
     | '/repuestos-john-deere/$local'
+    | '/repuestos-massey-ferguson/$local'
+    | '/repuestos-new-holland/$local'
+    | '/repuestos-valtra/$local'
     | '/repuestos/$slug'
     | '/sitemaps/$arquivo'
     | '/uploads/$'
@@ -2438,9 +2500,15 @@ export interface FileRouteTypes {
     | '/panel/perfil'
     | '/pedido/$codigo'
     | '/produto/$sku'
+    | '/repuestos-agrale/$local'
     | '/repuestos-agricolas/$local'
     | '/repuestos-camiones/$local'
+    | '/repuestos-case-ih/$local'
+    | '/repuestos-ford/$local'
     | '/repuestos-john-deere/$local'
+    | '/repuestos-massey-ferguson/$local'
+    | '/repuestos-new-holland/$local'
+    | '/repuestos-valtra/$local'
     | '/repuestos/$slug'
     | '/sitemaps/$arquivo'
     | '/uploads/$'
@@ -2668,9 +2736,15 @@ export interface FileRouteTypes {
     | '/panel/perfil'
     | '/pedido/$codigo'
     | '/produto/$sku'
+    | '/repuestos-agrale/$local'
     | '/repuestos-agricolas/$local'
     | '/repuestos-camiones/$local'
+    | '/repuestos-case-ih/$local'
+    | '/repuestos-ford/$local'
     | '/repuestos-john-deere/$local'
+    | '/repuestos-massey-ferguson/$local'
+    | '/repuestos-new-holland/$local'
+    | '/repuestos-valtra/$local'
     | '/repuestos/$slug'
     | '/sitemaps/$arquivo'
     | '/uploads/$'
@@ -2849,9 +2923,15 @@ export interface RootRouteChildren {
   PanelPerfilRoute: typeof PanelPerfilRoute
   PedidoCodigoRoute: typeof PedidoCodigoRoute
   ProdutoSkuRoute: typeof ProdutoSkuRoute
+  RepuestosAgraleLocalRoute: typeof RepuestosAgraleLocalRoute
   RepuestosAgricolasLocalRoute: typeof RepuestosAgricolasLocalRoute
   RepuestosCamionesLocalRoute: typeof RepuestosCamionesLocalRoute
+  RepuestosCaseIhLocalRoute: typeof RepuestosCaseIhLocalRoute
+  RepuestosFordLocalRoute: typeof RepuestosFordLocalRoute
   RepuestosJohnDeereLocalRoute: typeof RepuestosJohnDeereLocalRoute
+  RepuestosMasseyFergusonLocalRoute: typeof RepuestosMasseyFergusonLocalRoute
+  RepuestosNewHollandLocalRoute: typeof RepuestosNewHollandLocalRoute
+  RepuestosValtraLocalRoute: typeof RepuestosValtraLocalRoute
   RepuestosSlugRoute: typeof RepuestosSlugRoute
   SitemapsArquivoRoute: typeof SitemapsArquivoRoute
   UploadsSplatRoute: typeof UploadsSplatRoute
@@ -3690,6 +3770,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepuestosAgraleIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-agrale/$local': {
+      id: '/repuestos-agrale/$local'
+      path: '/repuestos-agrale/$local'
+      fullPath: '/repuestos-agrale/$local'
+      preLoaderRoute: typeof RepuestosAgraleLocalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-agricolas/': {
       id: '/repuestos-agricolas/'
       path: '/repuestos-agricolas'
@@ -3725,11 +3812,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepuestosCaseIhIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-case-ih/$local': {
+      id: '/repuestos-case-ih/$local'
+      path: '/repuestos-case-ih/$local'
+      fullPath: '/repuestos-case-ih/$local'
+      preLoaderRoute: typeof RepuestosCaseIhLocalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-ford/': {
       id: '/repuestos-ford/'
       path: '/repuestos-ford'
       fullPath: '/repuestos-ford/'
       preLoaderRoute: typeof RepuestosFordIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-ford/$local': {
+      id: '/repuestos-ford/$local'
+      path: '/repuestos-ford/$local'
+      fullPath: '/repuestos-ford/$local'
+      preLoaderRoute: typeof RepuestosFordLocalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos-john-deere/': {
@@ -3753,6 +3854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepuestosMasseyFergusonIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-massey-ferguson/$local': {
+      id: '/repuestos-massey-ferguson/$local'
+      path: '/repuestos-massey-ferguson/$local'
+      fullPath: '/repuestos-massey-ferguson/$local'
+      preLoaderRoute: typeof RepuestosMasseyFergusonLocalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-new-holland/': {
       id: '/repuestos-new-holland/'
       path: '/repuestos-new-holland'
@@ -3760,11 +3868,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepuestosNewHollandIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-new-holland/$local': {
+      id: '/repuestos-new-holland/$local'
+      path: '/repuestos-new-holland/$local'
+      fullPath: '/repuestos-new-holland/$local'
+      preLoaderRoute: typeof RepuestosNewHollandLocalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-valtra/': {
       id: '/repuestos-valtra/'
       path: '/repuestos-valtra'
       fullPath: '/repuestos-valtra/'
       preLoaderRoute: typeof RepuestosValtraIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-valtra/$local': {
+      id: '/repuestos-valtra/$local'
+      path: '/repuestos-valtra/$local'
+      fullPath: '/repuestos-valtra/$local'
+      preLoaderRoute: typeof RepuestosValtraLocalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos/': {
@@ -4832,9 +4954,15 @@ const rootRouteChildren: RootRouteChildren = {
   PanelPerfilRoute: PanelPerfilRoute,
   PedidoCodigoRoute: PedidoCodigoRoute,
   ProdutoSkuRoute: ProdutoSkuRoute,
+  RepuestosAgraleLocalRoute: RepuestosAgraleLocalRoute,
   RepuestosAgricolasLocalRoute: RepuestosAgricolasLocalRoute,
   RepuestosCamionesLocalRoute: RepuestosCamionesLocalRoute,
+  RepuestosCaseIhLocalRoute: RepuestosCaseIhLocalRoute,
+  RepuestosFordLocalRoute: RepuestosFordLocalRoute,
   RepuestosJohnDeereLocalRoute: RepuestosJohnDeereLocalRoute,
+  RepuestosMasseyFergusonLocalRoute: RepuestosMasseyFergusonLocalRoute,
+  RepuestosNewHollandLocalRoute: RepuestosNewHollandLocalRoute,
+  RepuestosValtraLocalRoute: RepuestosValtraLocalRoute,
   RepuestosSlugRoute: RepuestosSlugRoute,
   SitemapsArquivoRoute: SitemapsArquivoRoute,
   UploadsSplatRoute: UploadsSplatRoute,

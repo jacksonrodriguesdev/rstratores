@@ -7,6 +7,7 @@ import {
   mantenimientoGenerico,
   type MarcaConfig,
 } from "../marca-seo";
+import { LOCAIS_NEW_HOLLAND } from "./new-holland-locais";
 
 export const NEW_HOLLAND: MarcaConfig = {
   marca: "New Holland",
@@ -107,6 +108,7 @@ export const NEW_HOLLAND: MarcaConfig = {
     M("T7.260", "serie-t", { hp: "260 hp" }),
   ],
   sistemas: SISTEMAS_PADRAO,
+  locais: LOCAIS_NEW_HOLLAND,
   mantenimiento: mantenimientoGenerico("New Holland"),
   piezas: piezasPadrao(),
 };

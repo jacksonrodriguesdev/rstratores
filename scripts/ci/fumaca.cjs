@@ -41,6 +41,12 @@ const PAGINAS = [
   // Cidade da marca (faceta /$local, só espanhol)
   ["/repuestos-john-deere/mercedes", 200, ["Repuestos John Deere en Mercedes"]],
   ["/repuestos-john-deere/ciudad-que-no-existe", 404, []],
+  ["/repuestos-massey-ferguson/mercedes", 200, ["Repuestos Massey Ferguson en Mercedes"]],
+  ["/repuestos-new-holland/treinta-y-tres", 200, ["Repuestos New Holland en Treinta y Tres"]],
+  ["/repuestos-valtra/salto", 200, ["Repuestos Valtra en Salto"]],
+  ["/repuestos-case-ih/dolores", 200, ["Repuestos Case IH en Dolores"]],
+  ["/repuestos-ford/florida", 200, ["Repuestos Ford en Florida"]],
+  ["/repuestos-agrale/melo", 200, ["Repuestos Agrale en Melo"]],
   ["/repuestos-agricolas", 200, ["Departamentos"]],
   ["/repuestos-agricolas/rocha", 200, ["Repuestos agrícolas en Rocha"]],
   ["/pt/pecas-agricolas", 200, ["Paraná"]],
