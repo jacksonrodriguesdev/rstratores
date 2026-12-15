@@ -877,4 +877,425 @@ export const GUIAS_JD: MantM[] = [
       },
     ],
   },
+  // ---------------------------------------------------------------- lote 3: guias por série
+  {
+    slug: "serie-4000-guia",
+    categoria: "mantenimiento",
+    titulo_es: "Serie 4000 John Deere (4030, 4230, 4430, 4630): qué saber",
+    titulo_pt: "Série 4000 John Deere (4030, 4230, 4430, 4630): o que saber",
+    resumen_es:
+      "Los clásicos de los 70 y 80 que siguen trabajando. Motor mecánico, sin electrónica, y repuestos que todavía se consiguen.",
+    resumen_pt:
+      "Os clássicos dos anos 70 e 80 que seguem trabalhando. Motor mecânico, sem eletrônica, e peças que ainda se acham.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "La serie 4000 (4030, 4230, 4430, 4630 y afines) son tractores robustos de los 70 y 80, de 80 a 150 hp aprox., muy valorados por su simpleza y porque no tienen electrónica que falle.",
+        h_pt: "O que são",
+        p_pt: "A série 4000 (4030, 4230, 4430, 4630 e afins) são tratores robustos dos anos 70 e 80, de 80 a 150 cv aprox., muito valorizados pela simplicidade e por não terem eletrônica que falhe.",
+      },
+      {
+        h_es: "Motor y transmisión",
+        p_es: "Motor diésel mecánico (bomba inyectora, sin common-rail) y transmisiones tipo Syncro-Range o Quad-Range. Al ser mecánicos, se reparan en cualquier taller sin equipos de diagnóstico.",
+        h_pt: "Motor e transmissão",
+        p_pt: "Motor diesel mecânico (bomba injetora, sem common-rail) e transmissões tipo Syncro-Range ou Quad-Range. Por serem mecânicos, reparam-se em qualquer oficina sem equipamento de diagnóstico.",
+      },
+      {
+        h_es: "Repuestos a vigilar",
+        p_es: "Embrague seco, juntas de motor, bomba de agua, hidráulica y frenos son lo más pedido. Es un parque grande, así que hay buena oferta de repuestos originales y alternativos.",
+        h_pt: "Peças a vigiar",
+        p_pt: "Embreagem seca, juntas de motor, bomba d'água, hidráulica e freios são o mais pedido. É uma frota grande, então há boa oferta de peças originais e alternativas.",
+      },
+    ],
+  },
+  {
+    slug: "serie-5000-guia",
+    categoria: "mantenimiento",
+    titulo_es: "Serie 5000 John Deere: el mediano clásico",
+    titulo_pt: "Série 5000 John Deere: o médio clássico",
+    resumen_es:
+      "Tractores medianos de trabajo diario en chacra, lechería y ganadería. Simples, versátiles y de repuesto accesible.",
+    resumen_pt:
+      "Tratores médios de trabalho diário em chacra, leite e pecuária. Simples, versáteis e de peça acessível.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "La serie 5000 reúne tractores medianos y utilitarios, muy usados en tareas mixtas de campo. Equilibran potencia y maniobrabilidad para chacra, enfardado y carga.",
+        h_pt: "O que são",
+        p_pt: "A série 5000 reúne tratores médios e utilitários, muito usados em tarefas mistas de campo. Equilibram potência e manobrabilidade para chacra, enfardamento e carga.",
+      },
+      {
+        h_es: "Mecánica simple",
+        p_es: "Motores de 3 y 4 cilindros y transmisiones sincronizadas sencillas. Son tractores de bajo costo de mantenimiento, ideales como segundo tractor o para tambo.",
+        h_pt: "Mecânica simples",
+        p_pt: "Motores de 3 e 4 cilindros e transmissões sincronizadas simples. São tratores de baixo custo de manutenção, ideais como segundo trator ou para o tambo.",
+      },
+      {
+        h_es: "Repuestos a vigilar",
+        p_es: "Embrague, filtros, hidráulica de levante y frenos son el consumo típico. Por su uso intenso en tareas livianas, el mantenimiento al día rinde mucho.",
+        h_pt: "Peças a vigiar",
+        p_pt: "Embreagem, filtros, hidráulica de levante e freios são o consumo típico. Pelo uso intenso em tarefas leves, a manutenção em dia rende muito.",
+      },
+    ],
+  },
+  {
+    slug: "serie-5e-guia",
+    categoria: "mantenimiento",
+    titulo_es: "Serie 5E John Deere: compactos y utilitarios modernos",
+    titulo_pt: "Série 5E John Deere: compactos e utilitários modernos",
+    resumen_es:
+      "Los 5E son los tractores chicos y medianos de hoy para granja, lechería y tareas livianas. Qué cuidar.",
+    resumen_pt:
+      "Os 5E são os tratores pequenos e médios de hoje para granja, leite e tarefas leves. O que cuidar.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "La serie 5E abarca utilitarios de potencia baja y media (del orden de 50 a 100 hp), con motor PowerTech de 3 y 4 cilindros. Son el caballito de batalla de tambos y quintas.",
+        h_pt: "O que são",
+        p_pt: "A série 5E abrange utilitários de potência baixa e média (ordem de 50 a 100 cv), com motor PowerTech de 3 e 4 cilindros. São o caça-níquel de tambos e quintas.",
+      },
+      {
+        h_es: "Transmisión",
+        p_es: "Suelen usar transmisiones sincronizadas con inversor (SyncShuttle), simples y robustas. Pensados para enganchar y desenganchar implementos todo el día.",
+        h_pt: "Transmissão",
+        p_pt: "Costumam usar transmissões sincronizadas com inversor (SyncShuttle), simples e robustas. Pensados para engatar e desengatar implementos o dia todo.",
+      },
+      {
+        h_es: "Repuestos a vigilar",
+        p_es: "Filtros, hidráulica, embrague y, por el uso de cargador frontal, bujes y pasadores del enganche. El mantenimiento es barato y accesible.",
+        h_pt: "Peças a vigiar",
+        p_pt: "Filtros, hidráulica, embreagem e, pelo uso de pá carregadeira, buchas e pinos do engate. A manutenção é barata e acessível.",
+      },
+    ],
+  },
+  {
+    slug: "serie-6000-6j-guia",
+    categoria: "mantenimiento",
+    titulo_es: "Serie 6000 / 6J John Deere: los más usados del campo",
+    titulo_pt: "Série 6000 / 6J John Deere: os mais usados do campo",
+    resumen_es:
+      "La familia 6000/6J es la columna vertebral del parque John Deere en la región. Motor PowerTech y transmisión PowrQuad.",
+    resumen_pt:
+      "A família 6000/6J é a espinha dorsal da frota John Deere na região. Motor PowerTech e transmissão PowrQuad.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "Las series 6000 y 6J (fabricadas en Brasil) son tractores de potencia media, aproximadamente de 90 a 150 hp, los más vendidos y comunes de la región. Repuestos de amplia oferta.",
+        h_pt: "O que são",
+        p_pt: "As séries 6000 e 6J (fabricadas no Brasil) são tratores de potência média, aproximadamente de 90 a 150 cv, os mais vendidos e comuns da região. Peças de ampla oferta.",
+      },
+      {
+        h_es: "Motor y transmisión",
+        p_es: "Motor PowerTech de 4 y 6 cilindros y transmisión PowrQuad/AutoQuad con marchas bajo carga. Son electrónicos: ante fallas, conviene leer códigos antes de cambiar piezas.",
+        h_pt: "Motor e transmissão",
+        p_pt: "Motor PowerTech de 4 e 6 cilindros e transmissão PowrQuad/AutoQuad com marchas sob carga. São eletrônicos: diante de falhas, convém ler códigos antes de trocar peças.",
+      },
+      {
+        h_es: "Repuestos a vigilar",
+        p_es: "Filtros, embrague húmedo y aceite de transmisión, hidráulica, inyección y rodamientos. Por las horas que trabajan, el aceite y los filtros al día son clave.",
+        h_pt: "Peças a vigiar",
+        p_pt: "Filtros, embreagem úmida e óleo de transmissão, hidráulica, injeção e rolamentos. Pelas horas que trabalham, o óleo e os filtros em dia são decisivos.",
+      },
+    ],
+  },
+  {
+    slug: "serie-6m-guia",
+    categoria: "mantenimiento",
+    titulo_es: "Serie 6M John Deere: potencia media moderna",
+    titulo_pt: "Série 6M John Deere: potência média moderna",
+    resumen_es:
+      "La serie 6M es la evolución del 6 para trabajo pesado de potencia media, con electrónica y transmisiones más avanzadas.",
+    resumen_pt:
+      "A série 6M é a evolução do 6 para trabalho pesado de potência média, com eletrônica e transmissões mais avançadas.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "La 6M cubre un rango amplio de potencia media-alta (hasta el orden de 210 hp) con cabina moderna. Es muy usada en agricultura y contratistas por su versatilidad.",
+        h_pt: "O que são",
+        p_pt: "A 6M cobre uma faixa ampla de potência média-alta (até a ordem de 210 cv) com cabine moderna. É muito usada em agricultura e por prestadores pela versatilidade.",
+      },
+      {
+        h_es: "Motor y transmisión",
+        p_es: "Motor PowerTech y transmisiones CommandQuad/AutoQuad o powershift según versión. Inyección electrónica common-rail: la limpieza del combustible es crítica.",
+        h_pt: "Motor e transmissão",
+        p_pt: "Motor PowerTech e transmissões CommandQuad/AutoQuad ou powershift conforme a versão. Injeção eletrônica common-rail: a limpeza do combustível é crítica.",
+      },
+      {
+        h_es: "Repuestos a vigilar",
+        p_es: "Filtros de combustible e hidráulico, aceite de transmisión, sensores, embrague y turbo. Al trabajar muchas horas exigidas, la refrigeración y el filtrado son prioridad.",
+        h_pt: "Peças a vigiar",
+        p_pt: "Filtros de combustível e hidráulico, óleo de transmissão, sensores, embreagem e turbo. Trabalhando muitas horas exigido, o arrefecimento e a filtragem são prioridade.",
+      },
+    ],
+  },
+  {
+    slug: "serie-7000-7j-guia",
+    categoria: "mantenimiento",
+    titulo_es: "Serie 7000 / 7J John Deere: alta potencia",
+    titulo_pt: "Série 7000 / 7J John Deere: alta potência",
+    resumen_es:
+      "La serie 7 es para agricultura de escala y tiro pesado. Más potencia, más electrónica y repuestos más específicos.",
+    resumen_pt:
+      "A série 7 é para agricultura de escala e tração pesada. Mais potência, mais eletrônica e peças mais específicas.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "La serie 7J se ubica en el orden de 180 a 250 hp, para siembra, pulverización y tiro pesado en grandes superficies. Motor de 6 cilindros.",
+        h_pt: "O que são",
+        p_pt: "A série 7J fica na ordem de 180 a 250 cv, para plantio, pulverização e tração pesada em grandes áreas. Motor de 6 cilindros.",
+      },
+      {
+        h_es: "Motor y transmisión",
+        p_es: "Motor PowerTech de 6 cilindros con turbo e inyección electrónica, y transmisiones powershift o continua (AutoPowr) según versión. Pide diagnóstico con equipo.",
+        h_pt: "Motor e transmissão",
+        p_pt: "Motor PowerTech de 6 cilindros com turbo e injeção eletrônica, e transmissões powershift ou contínua (AutoPowr) conforme a versão. Pede diagnóstico com equipamento.",
+      },
+      {
+        h_es: "Repuestos a vigilar",
+        p_es: "Inyección, turbo, embrague y mandos de la transmisión trabajan muy exigidos. El mantenimiento preventivo evita roturas caras en plena zafra.",
+        h_pt: "Peças a vigiar",
+        p_pt: "Injeção, turbo, embreagem e comandos da transmissão trabalham muito exigidos. A manutenção preventiva evita quebras caras em plena safra.",
+      },
+    ],
+  },
+  {
+    slug: "serie-8r-guia",
+    categoria: "mantenimiento",
+    titulo_es: "Serie 8R John Deere: gran potencia para siembra directa",
+    titulo_pt: "Série 8R John Deere: grande potência para plantio direto",
+    resumen_es:
+      "Los 8R son tractores grandes de alta tecnología para grandes superficies. Qué implican en mantenimiento y repuestos.",
+    resumen_pt:
+      "Os 8R são tratores grandes de alta tecnologia para grandes áreas. O que implicam em manutenção e peças.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "La serie 8R supera los 300 hp, con transmisión continua (IVT) o powershift e23 y mucha electrónica de precisión. Son máquinas de agricultura de escala.",
+        h_pt: "O que são",
+        p_pt: "A série 8R passa de 300 cv, com transmissão contínua (IVT) ou powershift e23 e muita eletrônica de precisão. São máquinas de agricultura de escala.",
+      },
+      {
+        h_es: "Tecnología",
+        p_es: "Traen guía automática (GPS), gestión electrónica avanzada y transmisiones complejas. El diagnóstico y muchos repuestos son específicos; conviene servicio especializado.",
+        h_pt: "Tecnologia",
+        p_pt: "Trazem piloto automático (GPS), gestão eletrônica avançada e transmissões complexas. O diagnóstico e muitas peças são específicos; convém serviço especializado.",
+      },
+      {
+        h_es: "Repuestos a vigilar",
+        p_es: "Filtrado premium (combustible e hidráulico), refrigeración, sensores y componentes de la transmisión continua. En estos equipos, el preventivo riguroso es la mejor inversión.",
+        h_pt: "Peças a vigiar",
+        p_pt: "Filtragem premium (combustível e hidráulico), arrefecimento, sensores e componentes da transmissão contínua. Nesses equipamentos, o preventivo rigoroso é o melhor investimento.",
+      },
+    ],
+  },
+  {
+    slug: "serie-9r-guia",
+    categoria: "mantenimiento",
+    titulo_es: "Serie 9R John Deere: articulados tope de gama",
+    titulo_pt: "Série 9R John Deere: articulados topo de linha",
+    resumen_es:
+      "Los 9R, articulados y de muy alta potencia, son para la gran escala. Qué los diferencia en mantenimiento.",
+    resumen_pt:
+      "Os 9R, articulados e de altíssima potência, são para a grande escala. O que os diferencia em manutenção.",
+    secciones: [
+      {
+        h_es: "Qué son",
+        p_es: "La serie 9R reúne tractores articulados (y en versiones con orugas) de muy alta potencia, para labranza pesada y siembra en superficies enormes.",
+        h_pt: "O que são",
+        p_pt: "A série 9R reúne tratores articulados (e em versões com esteiras) de altíssima potência, para preparo pesado e plantio em áreas enormes.",
+      },
+      {
+        h_es: "La articulación",
+        p_es: "Al ser articulados, el punto de giro central (pivote y cilindros de dirección) es clave: pide revisión de pasadores, bujes y sellos para no tener juego ni pérdidas.",
+        h_pt: "A articulação",
+        p_pt: "Por serem articulados, o ponto de giro central (pivô e cilindros de direção) é fundamental: pede revisão de pinos, buchas e retentores para não ter folga nem vazamentos.",
+      },
+      {
+        h_es: "Repuestos a vigilar",
+        p_es: "Hidráulica de alto caudal, transmisión de gran porte, refrigeración y neumáticos/orugas. Son equipos de nicho; los repuestos suelen pedirse por número de serie.",
+        h_pt: "Peças a vigiar",
+        p_pt: "Hidráulica de alta vazão, transmissão de grande porte, arrefecimento e pneus/esteiras. São equipamentos de nicho; as peças costumam ser pedidas por número de série.",
+      },
+    ],
+  },
+  {
+    slug: "bomba-hidraulica",
+    categoria: "hidraulica",
+    titulo_es: "Bomba hidráulica John Deere: síntomas de desgaste",
+    titulo_pt: "Bomba hidráulica John Deere: sintomas de desgaste",
+    resumen_es:
+      "La bomba hidráulica alimenta levante, dirección y remotos. Cómo reconocer que está gastada antes de que te deje a pie.",
+    resumen_pt:
+      "A bomba hidráulica alimenta levante, direção e remotos. Como reconhecer que está gasta antes que te deixe na mão.",
+    secciones: [
+      {
+        h_es: "Qué hace",
+        p_es: "La bomba convierte el giro del motor en caudal y presión de aceite para toda la hidráulica. Si cae su rendimiento, todo se vuelve lento: levante, dirección y remotos.",
+        h_pt: "O que faz",
+        p_pt: "A bomba converte o giro do motor em vazão e pressão de óleo para toda a hidráulica. Se cai o rendimento, tudo fica lento: levante, direção e remotos.",
+      },
+      {
+        h_es: "Síntomas",
+        p_es: "Levante lento, dirección pesada en caliente, remotos débiles y ruido raro de la bomba son señales. Muchas veces empeora con el aceite caliente.",
+        h_pt: "Sintomas",
+        p_pt: "Levante lento, direção pesada a quente, remotos fracos e ruído estranho da bomba são sinais. Muitas vezes piora com o óleo quente.",
+      },
+      {
+        h_es: "Antes de condenarla",
+        p_es: "Descartá primero nivel bajo, filtro tapado y aceite vencido: son más baratos y dan los mismos síntomas. Recién después se mide presión y caudal de la bomba.",
+        h_pt: "Antes de condenar",
+        p_pt: "Descarte primeiro nível baixo, filtro entupido e óleo vencido: são mais baratos e dão os mesmos sintomas. Só depois se mede pressão e vazão da bomba.",
+      },
+    ],
+  },
+  {
+    slug: "cilindros-hidraulicos-y-sellos",
+    categoria: "hidraulica",
+    titulo_es: "Cilindros hidráulicos John Deere: pérdidas y sellos",
+    titulo_pt: "Cilindros hidráulicos John Deere: vazamentos e retentores",
+    resumen_es:
+      "Un cilindro que pierde o que baja solo suele ser cuestión de sellos. Qué revisar en levante, dirección y remotos.",
+    resumen_pt:
+      "Um cilindro que vaza ou cai sozinho costuma ser questão de retentores. O que revisar em levante, direção e remotos.",
+    secciones: [
+      {
+        h_es: "Pérdida externa",
+        p_es: "Aceite en el vástago o goteo en el cilindro indica sello de vástago gastado o vástago rayado. Se repara con kit de sellos; si el vástago está picado, hay que rectificar o cambiar.",
+        h_pt: "Vazamento externo",
+        p_pt: "Óleo na haste ou gotejamento no cilindro indica retentor de haste gasto ou haste riscada. Repara-se com kit de retentores; se a haste está marcada, é preciso retificar ou trocar.",
+      },
+      {
+        h_es: "Baja solo (fuga interna)",
+        p_es: "Si el implemento baja solo con el mando cerrado, suele haber fuga interna por el sello del pistón. El cilindro 'pasa' aceite de un lado al otro y pierde fuerza.",
+        h_pt: "Cai sozinho (vazamento interno)",
+        p_pt: "Se o implemento cai sozinho com o comando fechado, costuma haver vazamento interno pelo retentor do pistão. O cilindro 'passa' óleo de um lado ao outro e perde força.",
+      },
+      {
+        h_es: "Cuidado del vástago",
+        p_es: "El vástago cromado se cuida de golpes y óxido; una picadura corta los sellos nuevos enseguida. Guardá los cilindros retraídos cuando el equipo está parado mucho tiempo.",
+        h_pt: "Cuidado da haste",
+        p_pt: "A haste cromada se cuida de batidas e ferrugem; uma marca corta os retentores novos logo. Guarde os cilindros recolhidos quando o equipamento fica parado muito tempo.",
+      },
+    ],
+  },
+  {
+    slug: "junta-de-tapa-cilindros",
+    categoria: "motor",
+    titulo_es: "Junta de tapa de cilindros John Deere: síntomas",
+    titulo_pt: "Junta do cabeçote John Deere: sintomas",
+    resumen_es:
+      "La junta de tapa quemada es una falla seria pero con síntomas claros. Cómo reconocerla a tiempo.",
+    resumen_pt:
+      "A junta do cabeçote queimada é uma falha séria, mas com sintomas claros. Como reconhecer a tempo.",
+    secciones: [
+      {
+        h_es: "Señales típicas",
+        p_es: "Humo blanco dulzón, sobrecalentamiento, pérdida de refrigerante sin fuga visible, aceite 'amayonesado' o burbujas en el radiador apuntan a la junta de tapa.",
+        h_pt: "Sinais típicos",
+        p_pt: "Fumaça branca adocicada, superaquecimento, perda de líquido de arrefecimento sem vazamento visível, óleo 'emulsionado' ou bolhas no radiador apontam para a junta do cabeçote.",
+      },
+      {
+        h_es: "Por qué se quema",
+        p_es: "Casi siempre es consecuencia de un sobrecalentamiento previo. Por eso cuidar la refrigeración (radiador limpio, refrigerante en condiciones) previene esta falla cara.",
+        h_pt: "Por que queima",
+        p_pt: "Quase sempre é consequência de um superaquecimento anterior. Por isso cuidar do arrefecimento (radiador limpo, líquido em condições) previne essa falha cara.",
+      },
+      {
+        h_es: "No seguir trabajando",
+        p_es: "Si sospechás junta de tapa, no sigas trabajando: mezclar agua y aceite o recalentar arruina el motor. Conviene diagnóstico y reparación cuanto antes.",
+        h_pt: "Não seguir trabalhando",
+        p_pt: "Se suspeita da junta do cabeçote, não siga trabalhando: misturar água e óleo ou superaquecer arruína o motor. Convém diagnóstico e reparo o quanto antes.",
+      },
+    ],
+  },
+  {
+    slug: "inyectores-sintomas-y-cuidado",
+    categoria: "motor",
+    titulo_es: "Inyectores John Deere: síntomas y cómo cuidarlos",
+    titulo_pt: "Bicos injetores John Deere: sintomas e como cuidar",
+    resumen_es:
+      "Los inyectores son caros y sensibles. Cómo reconocer un inyector con problemas y cómo alargarles la vida.",
+    resumen_pt:
+      "Os bicos são caros e sensíveis. Como reconhecer um bico com problema e como alongar a vida deles.",
+    secciones: [
+      {
+        h_es: "Síntomas",
+        p_es: "Tironeo, humo negro, falta de potencia, consumo alto o golpeteo pueden ser un inyector goteando o mal pulverizando. En common-rail, el sistema suele guardar el código del cilindro afectado.",
+        h_pt: "Sintomas",
+        p_pt: "Trancos, fumaça preta, falta de potência, consumo alto ou batida podem ser um bico pingando ou pulverizando mal. No common-rail, o sistema costuma guardar o código do cilindro afetado.",
+      },
+      {
+        h_es: "El enemigo: suciedad y agua",
+        p_es: "La causa número uno de muerte de inyectores es el gasoil sucio o con agua. Filtros al día y separador de agua purgado son la mejor protección.",
+        h_pt: "O inimigo: sujeira e água",
+        p_pt: "A causa número um de morte de bicos é o diesel sujo ou com água. Filtros em dia e separador de água drenado são a melhor proteção.",
+      },
+      {
+        h_es: "Reparación con banco",
+        p_es: "Probar y calibrar inyectores es trabajo de banco especializado, no a ojo. Cambiar inyectores sin diagnosticar la causa (combustible) los vuelve a arruinar.",
+        h_pt: "Reparo com bancada",
+        p_pt: "Testar e calibrar bicos é trabalho de bancada especializada, não no olho. Trocar bicos sem diagnosticar a causa (combustível) os arruína de novo.",
+      },
+    ],
+  },
+  {
+    slug: "perdidas-de-aceite",
+    categoria: "mantenimiento",
+    titulo_es: "Pérdidas de aceite en el John Deere: cómo encontrarlas",
+    titulo_pt: "Vazamentos de óleo no John Deere: como achar",
+    resumen_es:
+      "Una pérdida pequeña hoy es una rotura mañana. Cómo ubicar de dónde pierde y por qué conviene atacarla a tiempo.",
+    resumen_pt:
+      "Um vazamento pequeno hoje é uma quebra amanhã. Como achar de onde vaza e por que vale atacar a tempo.",
+    secciones: [
+      {
+        h_es: "Limpiar para ver",
+        p_es: "Primero limpiá la zona y hacé trabajar el tractor: la pérdida fresca marca el origen. Buscar sobre tierra y grasa vieja lleva a conclusiones equivocadas.",
+        h_pt: "Limpar para ver",
+        p_pt: "Primeiro limpe a região e faça o trator trabalhar: o vazamento fresco marca a origem. Procurar sobre terra e graxa velha leva a conclusões erradas.",
+      },
+      {
+        h_es: "Motor o transmisión",
+        p_es: "Distinguí aceite de motor (más oscuro) de aceite de transmisión/hidráulico (tipo Hy-Gard). Retenes de cigüeñal, tapa de válvulas, cárter y retenes de ejes son los sospechosos típicos.",
+        h_pt: "Motor ou transmissão",
+        p_pt: "Distinga óleo de motor (mais escuro) do óleo de transmissão/hidráulico (tipo Hy-Gard). Retentores de virabrequim, tampa de válvulas, cárter e retentores de eixos são os suspeitos típicos.",
+      },
+      {
+        h_es: "No dejarla crecer",
+        p_es: "Una pérdida baja el nivel y, si no se ve, puede fundir un motor o quemar un embrague. Un retén es barato; las consecuencias de quedarse sin aceite, no.",
+        h_pt: "Não deixar crescer",
+        p_pt: "Um vazamento baixa o nível e, se não se vê, pode fundir um motor ou queimar uma embreagem. Um retentor é barato; as consequências de ficar sem óleo, não.",
+      },
+    ],
+  },
+  {
+    slug: "arranque-en-frio",
+    categoria: "motor",
+    titulo_es: "Arranque en frío del John Deere: que no te falle en invierno",
+    titulo_pt: "Partida a frio do John Deere: para não falhar no inverno",
+    resumen_es:
+      "En las mañanas frías del sur, el arranque cuesta más. Cómo preparar el tractor para que prenda a la primera.",
+    resumen_pt:
+      "Nas manhãs frias do sul, a partida custa mais. Como preparar o trator para pegar de primeira.",
+    secciones: [
+      {
+        h_es: "Batería y conexiones",
+        p_es: "El frío baja la capacidad de la batería. Una batería al límite que anda en verano no arranca en invierno: tenela cargada y con bornes limpios antes de que llegue el frío.",
+        h_pt: "Bateria e conexões",
+        p_pt: "O frio reduz a capacidade da bateria. Uma bateria no limite que anda no verão não pega no inverno: mantenha-a carregada e com bornes limpos antes de chegar o frio.",
+      },
+      {
+        h_es: "Precalentamiento",
+        p_es: "Si tiene bujías de precalentamiento, esperá a que terminen su ciclo antes de girar. Un sistema de precalentamiento gastado hace que cueste y eche humo blanco en frío.",
+        h_pt: "Pré-aquecimento",
+        p_pt: "Se tem velas de pré-aquecimento, espere o ciclo terminar antes de girar. Um sistema de pré-aquecimento gasto faz custar e soltar fumaça branca a frio.",
+      },
+      {
+        h_es: "Combustible de invierno",
+        p_es: "Con mucho frío, el gasoil puede 'parafinarse' y tapar filtros. Usá combustible apto para invierno y mantené el separador de agua purgado para evitar hielo en el circuito.",
+        h_pt: "Combustível de inverno",
+        p_pt: "Com muito frio, o diesel pode 'parafinar' e entupir filtros. Use combustível apto para o inverno e mantenha o separador de água drenado para evitar gelo no circuito.",
+      },
+    ],
+  },
 ];
