@@ -38,6 +38,9 @@ const PAGINAS = [
   ["/pt/pecas-massey-ferguson/serie/serie-200", 200, ["Massey Ferguson"]],
   ["/pt/pecas-john-deere/manutencao/filtros-y-aceites", 200, ["Filtros e óleos John Deere"]],
   ["/pt/pecas-ford/componente/motor", 200, ["Motor Ford"]],
+  // Cidade da marca (faceta /$local, só espanhol)
+  ["/repuestos-john-deere/mercedes", 200, ["Repuestos John Deere en Mercedes"]],
+  ["/repuestos-john-deere/ciudad-que-no-existe", 404, []],
   ["/repuestos-agricolas", 200, ["Departamentos"]],
   ["/repuestos-agricolas/rocha", 200, ["Repuestos agrícolas en Rocha"]],
   ["/pt/pecas-agricolas", 200, ["Paraná"]],

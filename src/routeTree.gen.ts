@@ -120,6 +120,7 @@ import { Route as RepuestosCamionesLocalRouteImport } from './routes/repuestos-c
 import { Route as RepuestosCaseIhIndexRouteImport } from './routes/repuestos-case-ih.index'
 import { Route as RepuestosFordIndexRouteImport } from './routes/repuestos-ford.index'
 import { Route as RepuestosJohnDeereIndexRouteImport } from './routes/repuestos-john-deere.index'
+import { Route as RepuestosJohnDeereLocalRouteImport } from './routes/repuestos-john-deere.$local'
 import { Route as RepuestosMasseyFergusonIndexRouteImport } from './routes/repuestos-massey-ferguson.index'
 import { Route as RepuestosNewHollandIndexRouteImport } from './routes/repuestos-new-holland.index'
 import { Route as RepuestosValtraIndexRouteImport } from './routes/repuestos-valtra.index'
@@ -790,6 +791,11 @@ const RepuestosFordIndexRoute = RepuestosFordIndexRouteImport.update({
 const RepuestosJohnDeereIndexRoute = RepuestosJohnDeereIndexRouteImport.update({
   id: '/repuestos-john-deere/',
   path: '/repuestos-john-deere/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepuestosJohnDeereLocalRoute = RepuestosJohnDeereLocalRouteImport.update({
+  id: '/repuestos-john-deere/$local',
+  path: '/repuestos-john-deere/$local',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RepuestosMasseyFergusonIndexRoute =
@@ -1515,6 +1521,7 @@ export interface FileRoutesByFullPath {
   '/produto/$sku': typeof ProdutoSkuRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
   '/repuestos-camiones/$local': typeof RepuestosCamionesLocalRoute
+  '/repuestos-john-deere/$local': typeof RepuestosJohnDeereLocalRoute
   '/repuestos/$slug': typeof RepuestosSlugRoute
   '/sitemaps/$arquivo': typeof SitemapsArquivoRoute
   '/uploads/$': typeof UploadsSplatRoute
@@ -1742,6 +1749,7 @@ export interface FileRoutesByTo {
   '/produto/$sku': typeof ProdutoSkuRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
   '/repuestos-camiones/$local': typeof RepuestosCamionesLocalRoute
+  '/repuestos-john-deere/$local': typeof RepuestosJohnDeereLocalRoute
   '/repuestos/$slug': typeof RepuestosSlugRoute
   '/sitemaps/$arquivo': typeof SitemapsArquivoRoute
   '/uploads/$': typeof UploadsSplatRoute
@@ -1972,6 +1980,7 @@ export interface FileRoutesById {
   '/produto/$sku': typeof ProdutoSkuRoute
   '/repuestos-agricolas/$local': typeof RepuestosAgricolasLocalRoute
   '/repuestos-camiones/$local': typeof RepuestosCamionesLocalRoute
+  '/repuestos-john-deere/$local': typeof RepuestosJohnDeereLocalRoute
   '/repuestos/$slug': typeof RepuestosSlugRoute
   '/sitemaps/$arquivo': typeof SitemapsArquivoRoute
   '/uploads/$': typeof UploadsSplatRoute
@@ -2203,6 +2212,7 @@ export interface FileRouteTypes {
     | '/produto/$sku'
     | '/repuestos-agricolas/$local'
     | '/repuestos-camiones/$local'
+    | '/repuestos-john-deere/$local'
     | '/repuestos/$slug'
     | '/sitemaps/$arquivo'
     | '/uploads/$'
@@ -2430,6 +2440,7 @@ export interface FileRouteTypes {
     | '/produto/$sku'
     | '/repuestos-agricolas/$local'
     | '/repuestos-camiones/$local'
+    | '/repuestos-john-deere/$local'
     | '/repuestos/$slug'
     | '/sitemaps/$arquivo'
     | '/uploads/$'
@@ -2659,6 +2670,7 @@ export interface FileRouteTypes {
     | '/produto/$sku'
     | '/repuestos-agricolas/$local'
     | '/repuestos-camiones/$local'
+    | '/repuestos-john-deere/$local'
     | '/repuestos/$slug'
     | '/sitemaps/$arquivo'
     | '/uploads/$'
@@ -2839,6 +2851,7 @@ export interface RootRouteChildren {
   ProdutoSkuRoute: typeof ProdutoSkuRoute
   RepuestosAgricolasLocalRoute: typeof RepuestosAgricolasLocalRoute
   RepuestosCamionesLocalRoute: typeof RepuestosCamionesLocalRoute
+  RepuestosJohnDeereLocalRoute: typeof RepuestosJohnDeereLocalRoute
   RepuestosSlugRoute: typeof RepuestosSlugRoute
   SitemapsArquivoRoute: typeof SitemapsArquivoRoute
   UploadsSplatRoute: typeof UploadsSplatRoute
@@ -3724,6 +3737,13 @@ declare module '@tanstack/react-router' {
       path: '/repuestos-john-deere'
       fullPath: '/repuestos-john-deere/'
       preLoaderRoute: typeof RepuestosJohnDeereIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-john-deere/$local': {
+      id: '/repuestos-john-deere/$local'
+      path: '/repuestos-john-deere/$local'
+      fullPath: '/repuestos-john-deere/$local'
+      preLoaderRoute: typeof RepuestosJohnDeereLocalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/repuestos-massey-ferguson/': {
@@ -4814,6 +4834,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProdutoSkuRoute: ProdutoSkuRoute,
   RepuestosAgricolasLocalRoute: RepuestosAgricolasLocalRoute,
   RepuestosCamionesLocalRoute: RepuestosCamionesLocalRoute,
+  RepuestosJohnDeereLocalRoute: RepuestosJohnDeereLocalRoute,
   RepuestosSlugRoute: RepuestosSlugRoute,
   SitemapsArquivoRoute: SitemapsArquivoRoute,
   UploadsSplatRoute: UploadsSplatRoute,

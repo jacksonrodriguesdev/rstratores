@@ -50,6 +50,21 @@ export type MantM = {
   secciones: SeccionMant[];
 };
 
+// Página de cidade da marca (ex.: /repuestos-john-deere/mercedes). Cada cidade tem texto próprio
+// (zona agrícola real → séries JD em foco → peças ligadas por tema), para não ser conteúdo repetido.
+export type LocalM = {
+  slug: string;
+  ciudad: string;
+  departamento: string; // departamento do Uruguai
+  zona: string; // rótulo curto da zona agrícola, ex.: "arroz y ganadería"
+  series: string[]; // slugs das séries JD típicas da zona (destaque + links)
+  foco: string; // slug do sistema em foco (peças ligadas por tema)
+  foco2?: string; // segundo sistema em foco
+  vizinhos: string[]; // slugs de outras cidades (links internos)
+  intro_es: string; // 2 a 4 frases ÚNICAS desta cidade
+  gancho_es: string; // 1 frase extra (lavoura/máquina típica), única por cidade
+};
+
 export type MarcaConfig = {
   marca: string; // valor no banco (ex.: "Massey Ferguson")
   slug: string; // namespace de URL (ex.: "massey-ferguson" → /repuestos-massey-ferguson)
@@ -63,6 +78,7 @@ export type MarcaConfig = {
   sistemas: SistemaM[];
   mantenimiento: MantM[];
   piezas: string[];
+  locais?: LocalM[]; // cidades (faceta /$local). Só es (Uruguai) por enquanto.
 };
 
 export type ResumoMarcaPublico = {
@@ -76,7 +92,8 @@ export type FacetMarca =
   | { kind: "serie"; serie: SerieM }
   | { kind: "modelo"; modelo: ModeloM }
   | { kind: "sistema"; sistema: SistemaM }
-  | { kind: "mant"; art: MantM };
+  | { kind: "mant"; art: MantM }
+  | { kind: "local"; local: LocalM };
 
 // ---------------------------------------------------------------- Helpers de construção de dados
 export const M = (
@@ -321,8 +338,13 @@ export const acharSistema = (c: MarcaConfig, slug: string) =>
   c.sistemas.find((s) => s.slug === slug);
 export const acharMant = (c: MarcaConfig, slug: string) =>
   c.mantenimiento.find((a) => a.slug === slug);
+export const acharLocal = (c: MarcaConfig, slug: string) =>
+  (c.locais ?? []).find((l) => l.slug === slug);
 export const modelosDaSerieM = (c: MarcaConfig, serieSlug: string) =>
   c.modelos.filter((m) => m.serie === serieSlug);
+// Modelos das séries típicas da zona (para a página de cidade mostrar os tratores certos)
+export const modelosDasSeriesM = (c: MarcaConfig, serieSlugs: string[]) =>
+  c.modelos.filter((m) => serieSlugs.includes(m.serie));
 
 export function contarSistemaM(s: SistemaM, porCategoria: Record<string, number>): number {
   if (s.prefixo && s.cats[0]) {
@@ -497,6 +519,51 @@ export function headMarca(
           total,
           idioma,
         }),
+      ],
+    });
+  }
+  if (facet.kind === "local") {
+    const l = facet.local;
+    const titulo = `${PECA_CAP(idioma)} ${c.marca} en ${l.ciudad}, ${l.departamento}${sufixo}`;
+    const desc = `Repuestos ${c.marca} en ${l.ciudad} (${l.departamento}): ${l.zona}. Piezas de motor, hidráulica, transmisión y filtros con código original para tractores ${c.marca}. Cotizá por WhatsApp y recibí en ${l.ciudad}.`;
+    const urlAbs = `${SITE_URL}${comPrefixo(`${base}/${l.slug}`, "es")}`;
+    return montarHead({
+      path: `${base}/${l.slug}`,
+      title: titulo,
+      description: desc,
+      idioma: "es",
+      jsonld: [
+        {
+          "@context": "https://schema.org",
+          "@type": "Store",
+          name: `AGRO PARTS — Repuestos ${c.marca}`,
+          description: desc,
+          url: urlAbs,
+          areaServed: { "@type": "City", name: `${l.ciudad}, ${l.departamento}, Uruguay` },
+          brand: { "@type": "Brand", name: c.marca },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: `¿Venden repuestos John Deere en ${l.ciudad}?`,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: `Sí. Enviamos repuestos ${c.marca} a ${l.ciudad} y todo ${l.departamento}. Buscá la pieza por código original o cotizá por WhatsApp; te confirmamos precio y disponibilidad.`,
+              },
+            },
+            {
+              "@type": "Question",
+              name: `¿Cómo sé si el repuesto sirve para mi tractor ${c.marca}?`,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: `Mandanos por WhatsApp el código original de la pieza o el modelo y número de serie del tractor. Te confirmamos la compatibilidad antes de comprar.`,
+              },
+            },
+          ],
+        },
       ],
     });
   }

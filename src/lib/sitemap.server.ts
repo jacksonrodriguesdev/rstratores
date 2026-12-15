@@ -186,6 +186,15 @@ export async function sitemapParte(arquivo: string): Promise<string | null> {
                 "<changefreq>monthly</changefreq><priority>0.7</priority>",
               ),
             );
+          // Cidades da marca (faceta /$local) — só espanhol (Uruguai)
+          for (const l of c.locais ?? [])
+            linhas.push(
+              urlUnica(
+                `${base}/${l.slug}`,
+                "es",
+                "<changefreq>monthly</changefreq><priority>0.7</priority>",
+              ),
+            );
         }
         return linhas;
       })()),

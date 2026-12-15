@@ -23,6 +23,8 @@ import {
   urlLojaMarca,
   urlSistemaM,
   modelosDaSerieM,
+  modelosDasSeriesM,
+  acharSistema,
   rotuloSerieI,
   faixaSerieI,
   DISCLAIMER_ES,
@@ -66,9 +68,11 @@ export function PaginaMarcaSEO({
           ? `${t("Repuestos", "Peças")} ${marca} ${facet.modelo.modelo} ${enRegion}`
           : facet.kind === "sistema"
             ? `${sistemaNome(facet.sistema)} ${marca} ${enRegion}`
-            : pt
-              ? facet.art.titulo_pt
-              : facet.art.titulo_es;
+            : facet.kind === "local"
+              ? `${t("Repuestos", "Peças")} ${marca} en ${facet.local.ciudad}`
+              : pt
+                ? facet.art.titulo_pt
+                : facet.art.titulo_es;
 
   const breadcrumbActual =
     facet.kind === "serie"
@@ -79,7 +83,9 @@ export function PaginaMarcaSEO({
           ? sistemaNome(facet.sistema)
           : facet.kind === "mant"
             ? t("Mantenimiento", "Manutenção")
-            : "";
+            : facet.kind === "local"
+              ? facet.local.ciudad
+              : "";
 
   const total =
     facet.kind === "sistema" ? contarSistemaM(facet.sistema, resumo.porCategoria) : resumo.total;
@@ -108,7 +114,9 @@ export function PaginaMarcaSEO({
               `¡Hola! Quiero cotizar ${facet.sistema.es.toLowerCase()} ${marca}.`,
               `Olá! Quero orçar ${facet.sistema.pt.toLowerCase()} ${marca}.`,
             )
-          : t(`¡Hola! Quiero cotizar repuestos ${marca}.`, `Olá! Quero orçar peças ${marca}.`),
+          : facet.kind === "local"
+            ? `¡Hola! Quiero cotizar repuestos ${marca} en ${facet.local.ciudad}.`
+            : t(`¡Hola! Quiero cotizar repuestos ${marca}.`, `Olá! Quero orçar peças ${marca}.`),
   );
 
   const intro =
@@ -130,9 +138,11 @@ export function PaginaMarcaSEO({
             ? pt
               ? facet.sistema.resumen_pt
               : facet.sistema.resumen_es
-            : pt
-              ? facet.art.resumen_pt
-              : facet.art.resumen_es;
+            : facet.kind === "local"
+              ? facet.local.intro_es
+              : pt
+                ? facet.art.resumen_pt
+                : facet.art.resumen_es;
 
   const serieDoModelo =
     facet.kind === "modelo" ? config.series.find((s) => s.slug === facet.modelo.serie) : undefined;
@@ -144,7 +154,24 @@ export function PaginaMarcaSEO({
         ? modelosDaSerieM(config, facet.modelo.serie).filter((m) => m.slug !== facet.modelo.slug)
         : facet.kind === "hub"
           ? config.modelos
-          : [];
+          : facet.kind === "local"
+            ? modelosDasSeriesM(config, facet.local.series)
+            : [];
+
+  // Página de cidade: peças ligadas por tema (os sistemas em foco da zona) e cidades vizinhas JD
+  const focoSistemas =
+    facet.kind === "local"
+      ? [facet.local.foco, facet.local.foco2]
+          .filter((s): s is string => !!s)
+          .map((s) => acharSistema(config, s))
+          .filter((s): s is NonNullable<typeof s> => !!s)
+      : [];
+  const vizinhosJD =
+    facet.kind === "local"
+      ? facet.local.vizinhos
+          .map((s) => (config.locais ?? []).find((l) => l.slug === s))
+          .filter((l): l is NonNullable<typeof l> => !!l)
+      : [];
 
   const cidades = cidadesTop(pt ? "RS" : "UY");
 
@@ -205,6 +232,35 @@ export function PaginaMarcaSEO({
         </section>
 
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-10">
+          {/* Cidade: gancho local + peças ligadas por tema (sistemas em foco da zona) */}
+          {facet.kind === "local" && (
+            <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 md:p-8">
+              <p className="leading-relaxed text-zinc-700">{facet.local.gancho_es}</p>
+              {focoSistemas.length > 0 && (
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {focoSistemas.map((s) => {
+                    const n = contarSistemaM(s, resumo.porCategoria);
+                    return (
+                      <a
+                        key={s.slug}
+                        href={href(urlSistemaM(marca, s))}
+                        className="group rounded-xl bg-[#f3f5f1] p-4 ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-primary/40"
+                      >
+                        <span className="flex items-center gap-2 font-bold text-zinc-900 group-hover:text-primary">
+                          <Wrench className="h-4 w-4 text-primary" /> {s.es} {marca}
+                        </span>
+                        <span className="mt-1 block text-xs text-zinc-500">
+                          {n > 0 ? `${nf(n)} repuestos · ` : ""}
+                          {s.resumen_es}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
           {/* Artigo de manutenção */}
           {facet.kind === "mant" && (
             <article className="space-y-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 md:p-8">
@@ -417,8 +473,49 @@ export function PaginaMarcaSEO({
             </p>
           </section>
 
-          {/* Cidades */}
-          {cidades.length > 0 && (
+          {/* Cidades John Deere no Uruguai (hub) — descoberta das páginas de cidade */}
+          {facet.kind === "hub" && !pt && (config.locais?.length ?? 0) > 0 && (
+            <section>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
+                <MapPin className="h-5 w-5 text-primary" /> Repuestos {marca} por ciudad en Uruguay
+              </h2>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {config.locais!.map((l) => (
+                  <a
+                    key={l.slug}
+                    href={href(`${base}/${l.slug}`)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-black/10 hover:text-primary hover:ring-primary/40"
+                    title={`${l.ciudad}, ${l.departamento}`}
+                  >
+                    <MapPin className="h-4 w-4 text-primary" /> {l.ciudad}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Cidades vizinhas John Deere (faceta local) */}
+          {facet.kind === "local" && vizinhosJD.length > 0 && (
+            <section>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
+                <MapPin className="h-5 w-5 text-primary" /> Repuestos {marca} en otras ciudades
+              </h2>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {vizinhosJD.map((l) => (
+                  <a
+                    key={l.slug}
+                    href={href(`${base}/${l.slug}`)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 ring-1 ring-black/10 hover:text-primary hover:ring-primary/40"
+                  >
+                    <MapPin className="h-4 w-4 text-primary" /> {l.ciudad}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Cidades (genérico, exceto na própria página de cidade) */}
+          {cidades.length > 0 && facet.kind !== "local" && (
             <section>
               <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
                 <MapPin className="h-5 w-5 text-primary" />{" "}

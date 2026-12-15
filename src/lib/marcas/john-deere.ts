@@ -3,6 +3,7 @@
 // PowrQuad), com intervalos das tabelas oficiais JD América do Sul. Modelos = lista curada (o
 // catálogo não tem aplicação por modelo).
 import { M, SISTEMAS_PADRAO, piezasPadrao, type MarcaConfig, type MantM } from "../marca-seo";
+import { LOCAIS_JD } from "./john-deere-locais";
 
 const MANTENIMIENTO: MantM[] = [
   {
@@ -301,4 +302,5 @@ export const JOHN_DEERE: MarcaConfig = {
   sistemas: SISTEMAS_PADRAO,
   mantenimiento: MANTENIMIENTO,
   piezas: piezasPadrao(),
+  locais: LOCAIS_JD,
 };
