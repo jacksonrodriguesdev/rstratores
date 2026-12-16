@@ -35,6 +35,14 @@ const H = 3600_000;
     });
   }
 
+  // Preços visíveis no ambiente de teste (o padrão do site agora é "ocultos"/só cotação): assim o
+  // teste de moeda da página do produto segue validando o caminho em que o preço aparece.
+  await prisma.configuracoes.upsert({
+    where: { chave: "mostrar_precos" },
+    create: { chave: "mostrar_precos", valor: "1" },
+    update: { valor: "1" },
+  });
+
   // Visitas: 2 sessões ontem (Rocha e Pelotas) e 1 hoje, com eventos. Dias no horário do Uruguai.
   const hojeUY = new Date(Date.now() - 3 * H).toISOString().slice(0, 10);
   const inicioHoje = Date.parse(`${hojeUY}T00:00:00-03:00`);

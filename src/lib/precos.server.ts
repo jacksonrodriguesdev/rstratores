@@ -10,7 +10,7 @@ const PADROES: Record<string, string> = {
   margem_padrao: "40",
   arredondar_uyu: "10",
   ajuste_cambio: "0",
-  mostrar_precos: "1",
+  mostrar_precos: "0",
   cotacao_manual: "",
 };
 
