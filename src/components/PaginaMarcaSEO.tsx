@@ -17,6 +17,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { useT } from "@/lib/idioma";
 import { whatsappContactUrl } from "@/lib/whatsapp";
 import { LOCAIS_SEO } from "@/lib/locais-seo";
+import { nomeLegivel } from "@/lib/descricao-peca";
+import { nomePeca } from "@/lib/pecas-es";
 import { CIUDADES_POLO, CIDADES_POLO_RS } from "@/lib/seo-estandar";
 import {
   contarSistemaM,
@@ -552,6 +554,39 @@ export function PaginaMarcaSEO({
               </div>
             </section>
           )}
+
+          {/* Peças reais em estoque: links diretos p/ as páginas de peça (autoridade do hub → produto) */}
+          {facet.kind !== "mant" &&
+            facet.kind !== "local" &&
+            resumo.destaques &&
+            resumo.destaques.length > 0 && (
+              <section>
+                <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
+                  <Boxes className="h-5 w-5 text-primary" />{" "}
+                  {t(`Repuestos ${marca} en stock`, `Peças ${marca} em estoque`)}
+                </h2>
+                <p className="mt-1 text-sm text-zinc-600">
+                  {t(
+                    "Algunas piezas disponibles ahora. Tocá para ver el detalle y cotizar.",
+                    "Algumas peças disponíveis agora. Toque para ver o detalhe e cotar.",
+                  )}
+                </p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {resumo.destaques.map((p) => (
+                    <a
+                      key={p.sku}
+                      href={href(`/produto/${encodeURIComponent(p.sku)}`)}
+                      className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-black/10 transition hover:ring-primary/40"
+                    >
+                      <span className="line-clamp-2 font-medium text-zinc-800">
+                        {nomeLegivel(nomePeca({ nome: p.nome }, idioma))}
+                      </span>
+                      <span className="shrink-0 font-mono text-xs text-zinc-500">{p.codigo}</span>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
 
           {/* Manutenção (cards) */}
           {config.mantenimiento.length > 0 && (

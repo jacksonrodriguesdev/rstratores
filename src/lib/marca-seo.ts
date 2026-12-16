@@ -95,6 +95,9 @@ export type ResumoMarcaPublico = {
   total: number;
   comFoto: number;
   porCategoria: Record<string, number>;
+  // Peças reais em estoque, com foto: o hub da marca linka direto para elas (/produto/<sku>),
+  // passando autoridade do hub forte para as páginas de peça (ajuda as "quase lá" a subir no Google).
+  destaques: Array<{ sku: string; codigo: string; nome: string }>;
 };
 
 export type FacetMarca =
@@ -388,13 +391,23 @@ export const resumoMarcaFn = createServerFn({ method: "GET" })
     const hit = cache.get(data.marca);
     if (hit && Date.now() - hit.quando < 10 * 60_000) return hit.dados;
     const { prisma } = await import("./prisma");
-    const [tot, cats] = await Promise.all([
+    const [tot, cats, dest] = await Promise.all([
       prisma.$queryRawUnsafe<{ total: bigint; comFoto: bigint }[]>(
         `SELECT COUNT(*) AS total, SUM(imagem_principal IS NOT NULL AND imagem_principal<>'') AS comFoto FROM agricolas WHERE marca=?`,
         data.marca,
       ),
       prisma.$queryRawUnsafe<{ categoria: string | null; c: bigint }[]>(
         `SELECT categoria, COUNT(*) AS c FROM agricolas WHERE marca=? GROUP BY categoria`,
+        data.marca,
+      ),
+      // Peças reais com foto, na vitrine (categoria definida) e não agrupadas: ordem estável por SKU
+      // (mesmo conjunto a cada visita → cacheável e bom para o Google rastrear sempre os mesmos links)
+      prisma.$queryRawUnsafe<{ sku: string; codigo_fabricante: string | null; nome: string }[]>(
+        `SELECT sku, codigo_fabricante, nome FROM agricolas
+         WHERE marca=? AND category_id IS NOT NULL
+           AND imagem_principal IS NOT NULL AND imagem_principal<>'' AND imagem_principal NOT LIKE '%redeparts%'
+           AND (duplicado_de IS NULL OR duplicado_de='')
+         ORDER BY estoque DESC, sku LIMIT 18`,
         data.marca,
       ),
     ]);
@@ -404,6 +417,11 @@ export const resumoMarcaFn = createServerFn({ method: "GET" })
       total: Number(tot[0]?.total || 0),
       comFoto: Number(tot[0]?.comFoto || 0),
       porCategoria,
+      destaques: dest.map((r) => ({
+        sku: r.sku,
+        codigo: (r.codigo_fabricante || r.sku).toUpperCase(),
+        nome: r.nome,
+      })),
     };
     cache.set(data.marca, { quando: Date.now(), dados });
     return dados;
