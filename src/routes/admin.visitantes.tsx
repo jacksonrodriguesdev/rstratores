@@ -80,7 +80,8 @@ const ROTULO_FONTE: Record<string, string> = {
   "sem dado": "Sem dado (antes do rastreio)",
 };
 const fonteNome = (f: string) => ROTULO_FONTE[f] ?? f;
-const fmt = (n: number) => n.toLocaleString("pt-BR");
+// Seguro para undefined/null: um valor ausente num tooltip do ECharts não pode derrubar a página
+const fmt = (n?: number | null) => (n ?? 0).toLocaleString("pt-BR");
 const taxa = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : "—");
 const tooltipBase = {
   backgroundColor: "rgba(15,30,20,.92)",
@@ -244,7 +245,7 @@ function Paineis({
         ...tooltipBase,
         formatter: (p: any) =>
           p.seriesType === "effectScatter"
-            ? `<b>${esc(p.data.cidade)}</b><br/>${esc(p.data.regiao ?? "")}<br/>${fmt(p.data.value[2])} visitantes · ${fmt(p.data.whatsapp)} no WhatsApp`
+            ? `<b>${esc(p.data?.cidade)}</b><br/>${esc(p.data?.regiao ?? "")}<br/>${fmt(p.data?.value?.[2])} visitantes · ${fmt(p.data?.whatsapp)} no WhatsApp`
             : p.data
               ? `<b>${esc(p.data.rotulo)}</b><br/>${fmt(p.data.value)} visitantes`
               : esc(p.name ?? ""),
