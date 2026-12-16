@@ -25,10 +25,11 @@ export type OpcoesPB = {
   variante: VariantePB;
   formato: FormatoPB;
   idioma: "es" | "pt";
-  fase?: "pre" | "black";
+  fase?: "pre" | "black" | "comum"; // "comum" = mesmo layout amarelo, mas sem Black Friday
   peca: PecaPB;
   desconto?: number; // da campanha, quando a peça não tem o seu
   etiqueta?: string | null;
+  cabecalho?: string | null; // modo "comum": palavra do topo (ex.: a categoria "FILTROS")
 };
 export const VARIANTES_PB: Array<[VariantePB, string]> = [
   ["desconto", "% de desconto"],
@@ -49,12 +50,19 @@ type Textos = {
   zapSub: string;
   codTit: string;
   codSub: string;
+  estoque: string; // modo "comum": 2ª linha da moldura (ex.: "EN STOCK")
+  fita: string; // modo "comum": texto da fita rodapé (sem Black Friday)
+  topo: string; // modo "comum": cabeçalho padrão quando não há categoria
 };
 const TXT: Record<"es" | "pt", Textos> = {
   es: {
     pre: "PRE",
     desc: (f: string) =>
-      f === "black" ? "DE DESCUENTO EN LA BLACK" : "DE DESCUENTO EN LA PRE BLACK",
+      f === "black"
+        ? "DE DESCUENTO EN LA BLACK"
+        : f === "comum"
+          ? "DE DESCUENTO"
+          : "DE DESCUENTO EN LA PRE BLACK",
     veja: "Mirá el precio en agropartsuy.com",
     oferta: "¡OFERTAS VÁLIDAS HASTA AGOTAR STOCK!",
     moeda: "$U",
@@ -64,10 +72,18 @@ const TXT: Record<"es" | "pt", Textos> = {
     zapSub: "Te respondemos en minutos con precio y envío",
     codTit: "¿BUSCÁS ESTE CÓDIGO?",
     codSub: "Lo tenemos. Cotizá por WhatsApp.",
+    estoque: "EN STOCK",
+    fita: "AGRO PARTS · REPUESTOS AGRÍCOLAS",
+    topo: "AGRO PARTS",
   },
   pt: {
     pre: "PRÉ",
-    desc: (f: string) => (f === "black" ? "DE DESCONTO NA BLACK" : "DE DESCONTO NA PRÉ-BLACK"),
+    desc: (f: string) =>
+      f === "black"
+        ? "DE DESCONTO NA BLACK"
+        : f === "comum"
+          ? "DE DESCONTO"
+          : "DE DESCONTO NA PRÉ-BLACK",
     veja: "Veja o preço em agropartsuy.com/pt",
     oferta: "OFERTAS VÁLIDAS ENQUANTO DURAREM OS ESTOQUES!",
     moeda: "R$",
@@ -77,6 +93,9 @@ const TXT: Record<"es" | "pt", Textos> = {
     zapSub: "Respondemos em minutos com preço e envio",
     codTit: "PROCURA ESTE CÓDIGO?",
     codSub: "Temos. Envio para todo o RS.",
+    estoque: "EM ESTOQUE",
+    fita: "AGRO PARTS · PEÇAS AGRÍCOLAS",
+    topo: "AGRO PARTS",
   },
 };
 const WHATS = "+55 53 99183-1101";
@@ -185,11 +204,9 @@ function confete(
     return `<div class="confete" style="left:${x}px;top:${y}px;background:${c};transform:rotate(${r}deg) scale(${t})"></div>`;
   }).join("");
 }
-const fitas = (pre: string, h: number, base: number, fase: string) => {
-  const txt = Array.from(
-    { length: 12 },
-    () => `<span>${fase === "black" ? "" : `${pre}-`}BLACK FRIDAY</span>`,
-  ).join("");
+const fitas = (t: Textos, h: number, base: number, fase: string) => {
+  const unidade = fase === "comum" ? t.fita : `${fase === "black" ? "" : `${t.pre}-`}BLACK FRIDAY`;
+  const txt = Array.from({ length: 12 }, () => `<span>${esc(unidade)}</span>`).join("");
   return `<div class="fita fita-a" style="top:${h - 150 - base}px;transform:rotate(-6deg)">${txt}</div>
   <div class="fita fita-p" style="top:${h - 95 - base}px;transform:rotate(3deg)">${txt}</div>`;
 };
@@ -198,12 +215,25 @@ const marca = (logoUrl: string, tam: number) =>
     <img src="${logoUrl}" style="width:${86 * tam}px;height:${86 * tam}px;border-radius:${22 * tam}px;background:#fff;padding:${6 * tam}px;box-shadow:0 8px 24px rgba(0,0,0,.25)"/>
     <div><div style="font-weight:900;font-stretch:85%;font-size:${54 * tam}px;line-height:.95;color:#0b0b0b;letter-spacing:.5px">AGRO PARTS</div>
     <div style="font-weight:800;font-size:${15 * tam}px;letter-spacing:${5 * tam}px;color:#0b0b0b;margin-top:4px">REPUESTOS · PEÇAS AGRÍCOLAS</div></div></div>`;
-const moldura = (pre: string, fase: string) => `
+const moldura = (t: Textos, fase: string, cabecalho?: string | null) => {
+  if (fase === "comum") {
+    const cab = esc((cabecalho || t.topo).toUpperCase());
+    const tc = Math.max(40, Math.min(92, Math.round(620 / Math.max(6, cab.length))));
+    return `
+  <div style="padding:10px;border:5px solid #0b0b0b;background:#f9c80e">
+    <div style="border:4px solid #0b0b0b;background:#f9c80e">
+      <div class="anton" style="font-size:${tc}px;line-height:1.08;white-space:nowrap;color:#0b0b0b;text-align:center;padding:14px 36px 0">${cab}</div>
+      <div class="anton" style="background:#0b0b0b;color:#fff;font-size:56px;line-height:1.14;white-space:nowrap;text-align:center;padding:2px 36px 6px">${esc(t.estoque)}</div>
+    </div></div>`;
+  }
+  const pre = t.pre;
+  return `
   <div style="padding:10px;border:5px solid #0b0b0b;background:#f9c80e">
     <div style="border:4px solid #0b0b0b;background:#f9c80e">
       <div class="anton" style="font-size:96px;line-height:1.08;white-space:nowrap;color:#0b0b0b;text-align:center;padding:14px 36px 0">${fase === "black" ? "BLACK" : `${pre}-BLACK`}</div>
       <div class="anton" style="background:#0b0b0b;color:#fff;font-size:86px;line-height:1.12;white-space:nowrap;text-align:center;padding:0 36px 4px">FRIDAY</div>
     </div></div>`;
+};
 const pedestal = (x: number, y: number, w: number) => `
   <div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w * 0.42}px">
     <div style="position:absolute;left:0;right:0;top:${w * 0.09}px;bottom:0;border-radius:0 0 ${w / 2}px ${w / 2}px / 0 0 ${w * 0.1}px ${w * 0.1}px;background:linear-gradient(90deg,#050505,#2b2b2b 30%,#0f0f0f 55%,#3a3a3a 80%,#050505);box-shadow:0 30px 40px rgba(0,0,0,.35)"></div>
@@ -242,7 +272,7 @@ function blocoVariante(o: OpcoesPB, t: Textos, story: boolean) {
         <div style="text-align:left"><div class="anton" style="font-size:${story ? 50 : 44}px;line-height:1;color:#fff">${t.zap}</div>
         <div style="font-weight:900;font-size:${story ? 30 : 27}px;color:#fff;margin-top:6px;letter-spacing:.5px">${WHATS}</div></div></div>
       <div style="margin-top:18px;font-weight:900;font-size:${story ? 26 : 22}px;line-height:1.25;color:#0b0b0b">${t.zapSub}</div>
-      ${pct ? `<div style="margin-top:10px;display:inline-block" class="anton"><span style="background:#0b0b0b;color:#f9c80e;font-size:${story ? 40 : 34}px;padding:4px 16px;border-radius:12px">-${pct}% ${fase === "black" ? "BLACK" : `${t.pre}-BLACK`}</span></div>` : ""}`;
+      ${pct ? `<div style="margin-top:10px;display:inline-block" class="anton"><span style="background:#0b0b0b;color:#f9c80e;font-size:${story ? 40 : 34}px;padding:4px 16px;border-radius:12px">-${pct}%${fase === "comum" ? "" : ` ${fase === "black" ? "BLACK" : `${t.pre}-BLACK`}`}</span></div>` : ""}`;
   if (o.variante === "codigo") {
     // Anton: cada dígito ~0,5 da altura; cabe em ~350 px no post (a coluna tem 410)
     const tc = Math.max(48, Math.min(110, Math.floor(350 / (Math.max(1, p.codigo.length) * 0.5))));
@@ -283,7 +313,7 @@ function html(o: OpcoesPB, logoUrl: string, foto: string | null) {
     return `<div class="r l amarelo" style="width:1080px;height:1920px">
       ${confete(1080, 760, 34, p.codigo.length, [230, 230, 850, 640])}
       <div style="position:absolute;left:0;right:0;top:120px">${baloes()}</div>
-      <div style="position:absolute;left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center;gap:30px">${moldura(t.pre, fase)}${marca(logoUrl, 0.8)}</div>
+      <div style="position:absolute;left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center;gap:30px">${moldura(t, fase, o.cabecalho)}${marca(logoUrl, 0.8)}</div>
       ${pedestal(270, 985, 540)}
       <div style="position:absolute;left:260px;top:620px;width:560px;height:410px;display:flex;align-items:flex-end;justify-content:center">${imgPeca(560, 410)}</div>
       <div style="position:absolute;left:70px;right:70px;top:${o.etiqueta ? 1200 : 1238}px;text-align:center">
@@ -292,14 +322,14 @@ function html(o: OpcoesPB, logoUrl: string, foto: string | null) {
         <div style="margin-top:12px;font-weight:800;font-size:24px;letter-spacing:1px;color:#2b2100">${meta}</div>
         ${blocoVariante(o, t, true)}
       </div>
-      ${fitas(t.pre, 1920, -70, fase)}
+      ${fitas(t, 1920, -70, fase)}
     </div>`;
   }
   const tn = nome.length > 30 ? 46 : nome.length > 20 ? 54 : 64;
   return `<div class="r l amarelo" style="width:1080px;height:1350px">
     ${confete(1080, 520, 26, p.codigo.length, [250, 30, 830, 430])}
     ${baloes()}
-    <div style="position:absolute;left:0;right:0;top:46px;display:flex;flex-direction:column;align-items:center;gap:30px">${moldura(t.pre, fase)}${marca(logoUrl, 0.78)}</div>
+    <div style="position:absolute;left:0;right:0;top:46px;display:flex;flex-direction:column;align-items:center;gap:30px">${moldura(t, fase, o.cabecalho)}${marca(logoUrl, 0.78)}</div>
     ${pedestal(70, 1010, 520)}
     <div style="position:absolute;left:80px;top:545px;width:500px;height:500px;display:flex;align-items:flex-end;justify-content:center">${imgPeca(500, 500)}</div>
     <div style="position:absolute;left:610px;right:60px;top:${o.etiqueta ? 520 : 560}px">
@@ -308,7 +338,7 @@ function html(o: OpcoesPB, logoUrl: string, foto: string | null) {
       <div style="margin-top:14px;font-weight:800;font-size:20px;letter-spacing:1px;color:#2b2100">${meta}</div>
       ${blocoVariante(o, t, false)}
     </div>
-    ${fitas(t.pre, 1350, 0, fase)}
+    ${fitas(t, 1350, 0, fase)}
   </div>`;
 }
 

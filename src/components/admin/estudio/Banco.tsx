@@ -51,23 +51,37 @@ type Item = Awaited<ReturnType<typeof bancoPostsFn>>["itens"][number];
 type Estilo = {
   modelo: Modelo | "variar";
   formato: Formato;
-  idioma: "es" | "pt";
+  idioma: "es" | "pt" | "variar";
   mostrar: OpcoesArte["mostrar"];
   desconto: number;
   tom: Tom | "variar";
   selo: string;
   variante: "auto" | "desconto" | "preco" | "whatsapp" | "codigo"; // layout Pré-Black amarelo
+  fase: "pre" | "black" | "comum"; // "comum" = amarelo sem Black Friday (topo = categoria)
 };
+// Palavra do topo no modo comum: a categoria da peça, limpa e em caixa alta
+const catTopo = (c?: string | null) =>
+  String(c ?? "")
+    .split(/[>/|•·]/)[0]
+    .trim()
+    .toUpperCase()
+    .slice(0, 22);
 const MODELOS_UM: Modelo[] = ["amarelo", "escuro", "verde"];
 const modeloDe = (e: Estilo, sku: string): Modelo =>
   e.modelo === "variar" ? MODELOS_UM[hash(sku) % 3] : e.modelo;
 const tomDe = (e: Estilo, sku: string): Tom => (e.tom === "variar" ? tomDaPeca(sku) : e.tom);
+// Idioma por peça: "variar" alterna ES/PT de forma estável (pela paridade do hash do SKU)
+const idiomaDe = (e: Estilo, sku: string): "es" | "pt" =>
+  e.idioma === "variar" ? (hash(sku) % 2 ? "pt" : "es") : e.idioma;
 const peca = (i: Item) => ({ ...i, codigo: i.codigo, preco: i.preco });
-function opcoesDe(e: Estilo, i: Item): OpcoesArte {
+function opcoesDe(e: Estilo, i: Item, formato: Formato = e.formato): OpcoesArte {
+  const idi = idiomaDe(e, i.sku);
   return {
     modelo: modeloDe(e, i.sku),
-    formato: e.formato,
-    idioma: e.idioma,
+    formato,
+    idioma: idi,
+    fase: e.fase,
+    cabecalho: e.fase === "comum" ? catTopo(i.categoria) : null,
     mostrar: e.mostrar === "preco" && !i.preco ? "desconto" : e.mostrar,
     variante:
       e.variante === "auto"
@@ -77,11 +91,11 @@ function opcoesDe(e: Estilo, i: Item): OpcoesArte {
           : e.variante,
     desconto: e.desconto || null,
     selo: e.selo,
-    chamada: e.idioma === "pt" ? "Peças para o seu trator" : "Repuestos para tu tractor",
+    chamada: idi === "pt" ? "Peças para o seu trator" : "Repuestos para tu tractor",
     produtos: [
       {
         nome: nomeLimpo({
-          nome: e.idioma === "pt" ? i.nomePt || i.nome : i.nome,
+          nome: idi === "pt" ? i.nomePt || i.nome : i.nome,
           codigo: i.codigo,
           sku: i.sku,
           marca: i.marca,
@@ -95,8 +109,8 @@ function opcoesDe(e: Estilo, i: Item): OpcoesArte {
   };
 }
 const legendaDe = (e: Estilo, i: Item) =>
-  legenda(peca(i), e.idioma, tomDe(e, i.sku), { preco: e.mostrar === "preco" });
-const tagsDe = (e: Estilo, i: Item) => hashtags(i, e.idioma).join(" ");
+  legenda(peca(i), idiomaDe(e, i.sku), tomDe(e, i.sku), { preco: e.mostrar === "preco" });
+const tagsDe = (e: Estilo, i: Item) => hashtags(i, idiomaDe(e, i.sku)).join(" ");
 
 // Miniaturas das artes, geradas uma por vez (fila) para não travar o navegador
 const fila: Array<() => Promise<void>> = [];
@@ -193,6 +207,7 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
     tom: "variar",
     variante: "auto",
     selo: "PRE BLACK FRIDAY",
+    fase: "pre",
   });
   const [sel, setSel] = useState<Map<string, Item>>(new Map());
   const [ver, setVer] = useState<Item | null>(null);
@@ -441,6 +456,20 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
                 [
                   ["es", "ES"],
                   ["pt", "PT"],
+                  ["variar", "Variar"],
+                ] as const
+              }
+            />
+          </Campo>
+          <Campo r="Campanha">
+            <Opcoes
+              v={e.fase}
+              set={(v) => setE({ ...e, fase: v })}
+              ops={
+                [
+                  ["pre", "Pré-Black"],
+                  ["black", "Black"],
+                  ["comum", "Comum (sem BF)"],
                 ] as const
               }
             />
@@ -769,7 +798,7 @@ function VerPost({ e, i, usar }: { e: Estilo; i: Item; usar: (m: any[]) => void 
             <button
               key={k}
               onClick={() =>
-                setLeg(legenda(peca(i), e.idioma, k, { preco: e.mostrar === "preco" }))
+                setLeg(legenda(peca(i), idiomaDe(e, i.sku), k, { preco: e.mostrar === "preco" }))
               }
               className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold hover:bg-muted/70"
             >

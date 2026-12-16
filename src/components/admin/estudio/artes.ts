@@ -23,6 +23,9 @@ export type OpcoesArte = {
   // Pré-Black amarelo (layout da campanha): variação e etiqueta opcional
   variante?: "desconto" | "preco" | "whatsapp" | "codigo";
   etiqueta?: string | null;
+  // "comum" = layout amarelo sem Black Friday; cabecalho = palavra do topo (ex.: a categoria)
+  fase?: "pre" | "black" | "comum";
+  cabecalho?: string | null;
 };
 
 export const TAMANHO: Record<Formato, [number, number]> = {
@@ -725,13 +728,19 @@ export async function gerarArte(o: OpcoesArte): Promise<HTMLCanvasElement> {
   if (o.modelo === "amarelo" && o.formato !== "quadrado") {
     const { gerarPreBlack } = await import("./layout-preblack");
     const p = o.produtos[0];
-    const variante = o.variante ?? (o.mostrar === "preco" && p.preco ? "preco" : "desconto");
+    const fase = o.fase ?? (/^black/i.test(o.selo) ? "black" : "pre");
+    const temDescontoReal = !!(p.preco?.desconto || (fase !== "comum" && o.desconto));
+    let variante = o.variante ?? (o.mostrar === "preco" && p.preco ? "preco" : "desconto");
+    // No modo comum não inventamos "%": sem desconto real, mostra preço (se houver) ou WhatsApp.
+    if (fase === "comum" && variante === "desconto" && !temDescontoReal)
+      variante = p.preco ? "preco" : "whatsapp";
     return gerarPreBlack({
       variante,
       formato: o.formato,
       idioma: o.idioma,
-      fase: /^black/i.test(o.selo) ? "black" : "pre",
-      desconto: o.desconto ?? undefined,
+      fase,
+      cabecalho: o.cabecalho ?? null,
+      desconto: fase === "comum" ? undefined : (o.desconto ?? undefined),
       etiqueta: o.etiqueta ?? null,
       peca: {
         nome: p.nome,
