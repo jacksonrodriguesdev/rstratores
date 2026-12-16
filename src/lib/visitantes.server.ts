@@ -19,17 +19,23 @@ const ordenar = <T extends Record<string, any>>(a: T[], campo: keyof T) =>
 export async function resumoVisitantes(
   dias: number,
   pais: string | null = null,
+  atras = 0, // dias atrás em que a janela termina (0 = termina hoje; 1 e dias=1 → só ontem)
 ): Promise<Visitantes> {
   await (await import("./limpeza-estatisticas.server")).limparEstatisticas();
   const { sessoesDoPeriodo } = await import("./jornadas.server");
-  const { diasAte } = await import("./resumo-diario.server");
+  const { diasAte, inicioDia } = await import("./resumo-diario.server");
+  // Janela de dias (para «Ontem» ela não inclui hoje): limita também as «Últimas visitas»
+  const janela = diasAte(dias, atras);
+  const desdeJanela = inicioDia(janela[0]);
+  const ateJanela = new Date(inicioDia(janela[janela.length - 1]).getTime() + 24 * 3600 * 1000);
   const [{ sessoes: lista }, recentes] = await Promise.all([
-    sessoesDoPeriodo(dias, pais),
-    // As últimas páginas vistas (linhas brutas: só 60)
+    sessoesDoPeriodo(dias, pais, atras),
+    // As últimas páginas vistas (linhas brutas: só 60). Para «Ontem», só as do dia.
     prisma.site_visits.findMany({
       where: {
         NOT: { path: { startsWith: PREFIXO_EVENTO } },
         ...(pais && { country_code: pais }),
+        ...(atras > 0 && { created_at: { gte: desdeJanela, lt: ateJanela } }),
         ...(await import("./rastreio.server")).whereHumano,
       },
       orderBy: { id: "desc" },
@@ -57,7 +63,7 @@ export async function resumoVisitantes(
     string,
     { visitas: number; visitantes: Set<string>; sessoes: number; whatsapp: number }
   >();
-  for (const d of diasAte(dias))
+  for (const d of janela)
     porDia.set(d, { visitas: 0, visitantes: new Set(), sessoes: 0, whatsapp: 0 });
   for (const s of lista) {
     const d = porDia.get(diaLocal(new Date(s.inicio)));

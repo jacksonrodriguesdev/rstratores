@@ -25,7 +25,14 @@ export const Route = createFileRoute("/admin/visitantes")({
   component: VisitantesPage,
 });
 
-const PERIODOS = [1, 7, 30, 90];
+// rotulo, dias na janela, dias atrás em que a janela termina (atras=1 e dias=1 → só ontem)
+const PERIODOS: Array<{ rotulo: string; dias: number; atras: number }> = [
+  { rotulo: "Hoje", dias: 1, atras: 0 },
+  { rotulo: "Ontem", dias: 1, atras: 1 },
+  { rotulo: "7 dias", dias: 7, atras: 0 },
+  { rotulo: "30 dias", dias: 30, atras: 0 },
+  { rotulo: "90 dias", dias: 90, atras: 0 },
+];
 const VERDES = [
   "#0b7a3b",
   "#25a35a",
@@ -45,11 +52,23 @@ const nomePais = (() => {
   } catch {
     dn = null;
   }
-  return (code: string | null, fallback = "—") => (code && dn ? (dn.of(code) ?? code) : fallback);
+  // Intl.DisplayNames.of exige região ISO válida (2 letras ou 3 dígitos); com código inválido/vazio
+  // lança RangeError (quebrava o painel em «Todos os países»). Valida o formato e protege com try/catch.
+  return (code: string | null, fallback = "—") => {
+    if (!code) return fallback;
+    const c = code.trim().toUpperCase();
+    if (!/^[A-Z]{2}$|^[0-9]{3}$/.test(c)) return code;
+    if (!dn) return code;
+    try {
+      return dn.of(c) ?? code;
+    } catch {
+      return code;
+    }
+  };
 })();
 const bandeira = (code: string | null) =>
-  code && code.length === 2
-    ? String.fromCodePoint(...[...code.toUpperCase()].map((c) => 127397 + c.charCodeAt(0)))
+  code && /^[A-Za-z]{2}$/.test(code.trim())
+    ? String.fromCodePoint(...[...code.trim().toUpperCase()].map((c) => 127397 + c.charCodeAt(0)))
     : "🌐";
 const ROTULO_FONTE: Record<string, string> = {
   direto: "Direto / digitou o site",
@@ -72,13 +91,16 @@ const tooltipBase = {
 // Painel de visitantes: de onde vêm (país, departamento, cidade), por qual canal chegam
 // (Google, Instagram, campanha...) e quais origens viram conversa no WhatsApp.
 function VisitantesPage() {
-  const [dias, setDias] = useState(30);
+  const [periodo, setPeriodo] = useState(PERIODOS[3]); // 30 dias
   const [zoom, setZoom] = useState<"uy" | "sul" | "mundo">("uy");
   // O tráfego pago é segmentado para o Uruguai: o painel abre filtrado no Uruguai
   const [soUruguai, setSoUruguai] = useState(true);
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["visitantes", dias, soUruguai],
-    queryFn: () => getVisitantesFn({ data: { dias, pais: soUruguai ? "UY" : null } }),
+    queryKey: ["visitantes", periodo.dias, periodo.atras, soUruguai],
+    queryFn: () =>
+      getVisitantesFn({
+        data: { dias: periodo.dias, atras: periodo.atras, pais: soUruguai ? "UY" : null },
+      }),
     refetchInterval: 60_000,
   });
 
@@ -152,16 +174,18 @@ function VisitantesPage() {
             ))}
           </div>
           <div className="flex gap-1 rounded-lg border bg-card p-1">
-            {PERIODOS.map((d) => (
+            {PERIODOS.map((p) => (
               <button
-                key={d}
-                onClick={() => setDias(d)}
+                key={p.rotulo}
+                onClick={() => setPeriodo(p)}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-sm font-medium transition",
-                  dias === d ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                  periodo.rotulo === p.rotulo
+                    ? "bg-primary text-primary-foreground"
+                    : "hover:bg-muted",
                 )}
               >
-                {d === 1 ? "Hoje" : `${d} dias`}
+                {p.rotulo}
               </button>
             ))}
           </div>

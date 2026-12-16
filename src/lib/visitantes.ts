@@ -63,13 +63,14 @@ export type Visitantes = {
 
 // Painel Visitantes (só admin)
 export const getVisitantesFn = createServerFn({ method: "GET" })
-  .validator((d: { dias: number; pais?: string | null }) => ({
+  .validator((d: { dias: number; pais?: string | null; atras?: number }) => ({
     dias: Math.min(Math.max(Number(d?.dias) || 30, 1), 365),
     pais: d?.pais === "UY" ? "UY" : null,
+    atras: Math.min(Math.max(Number(d?.atras) || 0, 0), 365),
   }))
   .handler(async ({ data }) => {
     const { assertAdmin } = await import("./auth.server");
     await assertAdmin();
     const { resumoVisitantes } = await import("./visitantes.server");
-    return resumoVisitantes(data.dias, data.pais);
+    return resumoVisitantes(data.dias, data.pais, data.atras);
   });

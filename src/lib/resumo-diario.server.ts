@@ -120,11 +120,12 @@ const inc = (m: Cont, k: string, v = 1) => {
 };
 export const hojeLocal = () => new Date(Date.now() + FUSO).toISOString().slice(0, 10);
 export const inicioDia = (dia: string) => new Date(`${dia}T00:00:00.000-03:00`);
-// Os últimos n dias (do mais antigo para hoje)
-export function diasAte(n: number) {
+// Os últimos n dias terminando há `atras` dias (atras=0 → termina hoje; atras=1 e n=1 → só ontem).
+// Do mais antigo para o mais recente.
+export function diasAte(n: number, atras = 0) {
   const hoje = inicioDia(hojeLocal()).getTime();
   return Array.from({ length: n }, (_, i) =>
-    new Date(hoje - (n - 1 - i) * 24 * H + 12 * H + FUSO).toISOString().slice(0, 10),
+    new Date(hoje - (atras + n - 1 - i) * 24 * H + 12 * H + FUSO).toISOString().slice(0, 10),
   );
 }
 export const grupoPagina = (p: string) =>

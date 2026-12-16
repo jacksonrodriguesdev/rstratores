@@ -300,9 +300,9 @@ function juntar(a: SessaoBase, b: SessaoBase): SessaoBase {
 }
 
 // Sessões dos últimos `dias` dias (o último é hoje). pais "UY": só as localizadas no Uruguai.
-export async function sessoesDoPeriodo(dias: number, pais: string | null) {
+export async function sessoesDoPeriodo(dias: number, pais: string | null, atras = 0) {
   const { garantirDias, diasAte, hojeLocal, inicioDia } = await import("./resumo-diario.server");
-  const lista = diasAte(dias);
+  const lista = diasAte(dias, atras);
   const hoje = hojeLocal();
   const fechados = lista.filter((d) => d < hoje);
   await garantirDias(fechados);
