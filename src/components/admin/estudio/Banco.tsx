@@ -69,7 +69,11 @@ const catTopo = (c?: string | null) =>
 const MODELOS_UM: Modelo[] = ["amarelo", "escuro", "verde"];
 const modeloDe = (e: Estilo, sku: string): Modelo =>
   e.modelo === "variar" ? MODELOS_UM[hash(sku) % 3] : e.modelo;
-const tomDe = (e: Estilo, sku: string): Tom => (e.tom === "variar" ? tomDaPeca(sku) : e.tom);
+const tomDe = (e: Estilo, sku: string): Tom => {
+  const t = e.tom === "variar" ? tomDaPeca(sku) : e.tom;
+  // No modo comum não usamos o tom "urgência": ele escreve "PRÉ-BLACK FRIDAY" na legenda.
+  return e.fase === "comum" && t === "urgencia" ? "direto" : t;
+};
 // Idioma por peça: "variar" alterna ES/PT de forma estável (pela paridade do hash do SKU)
 const idiomaDe = (e: Estilo, sku: string): "es" | "pt" =>
   e.idioma === "variar" ? (hash(sku) % 2 ? "pt" : "es") : e.idioma;
@@ -110,7 +114,8 @@ function opcoesDe(e: Estilo, i: Item, formato: Formato = e.formato): OpcoesArte 
 }
 const legendaDe = (e: Estilo, i: Item) =>
   legenda(peca(i), idiomaDe(e, i.sku), tomDe(e, i.sku), { preco: e.mostrar === "preco" });
-const tagsDe = (e: Estilo, i: Item) => hashtags(i, idiomaDe(e, i.sku)).join(" ");
+const tagsDe = (e: Estilo, i: Item) =>
+  hashtags(i, idiomaDe(e, i.sku), e.fase !== "comum").join(" ");
 
 // Miniaturas das artes, geradas uma por vez (fila) para não travar o navegador
 const fila: Array<() => Promise<void>> = [];
@@ -250,6 +255,10 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
   const [porDia, setPorDia] = useState(2);
   const [horas, setHoras] = useState<number[]>([]);
   const [facebook, setFacebook] = useState(true);
+  const [storyTambem, setStoryTambem] = useState(false); // gerar feed + story por peça
+  const formatos: Formato[] = storyTambem
+    ? ["feed", "story"]
+    : [e.formato === "quadrado" ? "feed" : e.formato];
   const [prog, setProg] = useState<{ feito: number; total: number; erros: number } | null>(null);
   const parar = useRef(false);
   useEffect(() => {
@@ -282,30 +291,34 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
     for (const [n, i] of lista.entries()) {
       if (parar.current) break;
       try {
-        const b = await paraJpg(await gerarArte(opcoesDe(e, i)));
         const leg = legendaDe(e, i);
-        const nome = `${String(n + 1).padStart(3, "0")}-${i.codigo}-${e.idioma}`.replace(
-          /[^\w.-]+/g,
-          "_",
-        );
-        if (zip) {
-          zip.file(`${nome}.jpg`, b);
-          legendasTxt.push(
-            `=== ${nome}.jpg ===\n${leg}\n\nPrimeiro comentário:\n${tagsDe(e, i)}\n`,
-          );
-        } else {
-          const m = await enviarBlob(b, `${nome}.jpg`);
-          await salvarPostFn({
-            data: {
-              tipo: e.formato === "story" ? "STORY" : "FEED",
-              legenda: e.formato === "story" ? "" : leg,
-              comentario: e.formato === "story" ? "" : tagsDe(e, i),
-              midias: [m],
-              facebook,
-              acao: acao === "agendar" ? "agendar" : "rascunho",
-              quando: acao === "agendar" ? slots[n]?.toISOString() : null,
-            },
-          });
+        const tags = tagsDe(e, i);
+        // Feed e/ou story da mesma peça; quando pareados, vão ao ar no mesmo horário
+        for (const fmt of formatos) {
+          const b = await paraJpg(await gerarArte(opcoesDe(e, i, fmt)));
+          const nome =
+            `${String(n + 1).padStart(3, "0")}-${i.codigo}-${idiomaDe(e, i.sku)}-${fmt}`.replace(
+              /[^\w.-]+/g,
+              "_",
+            );
+          if (zip) {
+            zip.file(`${nome}.jpg`, b);
+            if (fmt !== "story")
+              legendasTxt.push(`=== ${nome}.jpg ===\n${leg}\n\nPrimeiro comentário:\n${tags}\n`);
+          } else {
+            const m = await enviarBlob(b, `${nome}.jpg`);
+            await salvarPostFn({
+              data: {
+                tipo: fmt === "story" ? "STORY" : "FEED",
+                legenda: fmt === "story" ? "" : leg,
+                comentario: fmt === "story" ? "" : tags,
+                midias: [m],
+                facebook,
+                acao: acao === "agendar" ? "agendar" : "rascunho",
+                quando: acao === "agendar" ? slots[n]?.toISOString() : null,
+              },
+            });
+          }
         }
       } catch (err: any) {
         erros++;
@@ -599,10 +612,11 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
               <div className="flex items-start gap-1 px-0.5 pt-1.5">
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 text-[11px] font-bold">
-                    {e.idioma === "pt" ? i.nomePt : i.nome}
+                    {idiomaDe(e, i.sku) === "pt" ? i.nomePt : i.nome}
                   </p>
                   <p className="text-[10px] text-muted-foreground">
-                    {i.codigo} · {i.preco ? (e.idioma === "pt" ? i.preco.brl : i.preco.uyu) : "—"} ·{" "}
+                    {i.codigo} ·{" "}
+                    {i.preco ? (idiomaDe(e, i.sku) === "pt" ? i.preco.brl : i.preco.uyu) : "—"} ·{" "}
                     {TONS.find((t) => t[0] === tomDe(e, i.sku))?.[1].split(" ")[0]}
                   </p>
                 </div>
@@ -645,6 +659,14 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
                 Também no Facebook
               </label>
             )}
+            <label className="flex items-center gap-1.5 text-xs">
+              <input
+                type="checkbox"
+                checked={storyTambem}
+                onChange={(ev) => setStoryTambem(ev.target.checked)}
+              />{" "}
+              Gerar story junto (feed + story)
+            </label>
           </div>
           {acao === "agendar" && (
             <div className="flex flex-wrap items-end gap-3 text-xs">
@@ -667,13 +689,15 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
                       [2, "2"],
                       [3, "3"],
                       [4, "4"],
+                      [6, "6"],
+                      [8, "8"],
                     ] as const
                   }
                 />
               </Campo>
               <Campo r="Horas (horário do Uruguai)">
-                <div className="flex flex-wrap gap-1">
-                  {[7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 21].map((h) => (
+                <div className="flex flex-wrap items-center gap-1">
+                  {[0, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21].map((h) => (
                     <button
                       key={h}
                       onClick={() =>
@@ -687,6 +711,25 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
                       {h}h
                     </button>
                   ))}
+                  <span className="mx-1 h-4 w-px bg-border" />
+                  <button
+                    onClick={() => {
+                      setHoras([0, 3, 6, 9, 12, 15, 18, 21]);
+                      setPorDia(8);
+                    }}
+                    className="rounded bg-foreground px-2 py-0.5 font-semibold text-background"
+                  >
+                    A cada 3h (8/dia)
+                  </button>
+                  <button
+                    onClick={() => {
+                      setHoras([6, 9, 12, 15, 18, 21]);
+                      setPorDia(6);
+                    }}
+                    className="rounded bg-muted px-2 py-0.5 font-semibold hover:bg-muted/70"
+                  >
+                    A cada 3h (diurno)
+                  </button>
                 </div>
               </Campo>
               {!!slots.length && (
@@ -751,7 +794,7 @@ export function Banco({ modo = "banco" }: { modo?: "banco" | "fila" | "zip" }) {
           <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="line-clamp-1">
-                {e.idioma === "pt" ? ver.nomePt : ver.nome}
+                {idiomaDe(e, ver.sku) === "pt" ? ver.nomePt : ver.nome}
               </DialogTitle>
             </DialogHeader>
             <VerPost
