@@ -23,6 +23,8 @@ import {
   Wallet,
   Mail,
   ChevronDown,
+  ChevronRight,
+  Bell,
   Pin,
   PinOff,
   Menu,
@@ -44,6 +46,7 @@ import {
   Target,
   Store,
 } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { getSessionFn } from "@/lib/user-auth";
 import {
@@ -291,6 +294,79 @@ const somaItem = (it: Item, c: ContadoresAdmin) =>
 const somaGrupo = (g: Grupo, c: ContadoresAdmin) =>
   g.itens.reduce((t, it) => t + somaItem(it, c), 0);
 
+// Cada pendência → rótulo, ícone e para onde leva (usado na Central de notificações e nos toasts)
+type Pendencia = {
+  chave: Contador;
+  label: string;
+  icon: LucideIcon;
+  to: string;
+  search?: Record<string, string>;
+};
+const PENDENCIAS: Pendencia[] = [
+  { chave: "cotacoes_site", label: "Cotações do site", icon: Calculator, to: "/admin/cotacoes" },
+  {
+    chave: "cotacoes_atacado",
+    label: "Cotações de atacado",
+    icon: Building2,
+    to: "/admin/empresas",
+    search: { aba: "cotacoes" },
+  },
+  {
+    chave: "carrinhos",
+    label: "Carrinhos abandonados",
+    icon: ShoppingCart,
+    to: "/admin/carrinhos",
+  },
+  { chave: "clientes", label: "Leads novos", icon: Users, to: "/admin/clientes" },
+  { chave: "vendas", label: "Vendas a processar", icon: ShoppingBag, to: "/admin/vendas" },
+  {
+    chave: "pagamentos",
+    label: "Pagamentos a conferir",
+    icon: CreditCard,
+    to: "/admin/pagamentos",
+  },
+  { chave: "fiscal", label: "Notas fiscais com erro", icon: Landmark, to: "/admin/fiscal" },
+  { chave: "avaliacoes", label: "Avaliações a moderar", icon: Star, to: "/admin/avaliacoes" },
+  {
+    chave: "mkt_denuncias",
+    label: "Denúncias (marketplace)",
+    icon: Store,
+    to: "/admin/marketplace",
+    search: { aba: "denuncias" },
+  },
+  {
+    chave: "mkt_verificacoes",
+    label: "Verificações (marketplace)",
+    icon: Store,
+    to: "/admin/marketplace",
+    search: { aba: "verificaciones" },
+  },
+];
+
+// Caminho da rota ativa (Grupo › Página) para o cabeçalho padrão, derivado do próprio menu
+function caminhoDaRota(
+  path: string,
+  search: Record<string, unknown>,
+): { grupo?: string; item?: string } {
+  for (const g of GRUPOS) {
+    for (const it of g.itens) {
+      if (it.to && ativo(path, it.to, it.exact)) return { grupo: g.titulo, item: it.label };
+      if (it.sub) {
+        for (const s of it.sub) {
+          const chaves = Object.keys(s.search ?? {});
+          if (
+            ativo(path, s.to) &&
+            chaves.every((k) => (s.search?.[k] ?? "") === String(search[k] ?? ""))
+          )
+            return { grupo: g.titulo, item: `${it.label} › ${s.label}` };
+        }
+        if (it.sub.some((s) => ativo(path, s.to))) return { grupo: g.titulo, item: it.label };
+      }
+    }
+  }
+  return {};
+}
+
 // Pílula vermelha de pendências. `mini` = flutuando no canto de um ícone (modo recolhido).
 function Pilula({ n, mini }: { n: number; mini?: boolean }) {
   if (!n) return null;
@@ -317,8 +393,10 @@ function AdminLayout() {
   const [fixo, setFixo] = useState(false); // sidebar fixada aberta (senão, rail que abre no hover)
   const [hover, setHover] = useState(false);
   const [gaveta, setGaveta] = useState(false);
+  const [central, setCentral] = useState(false); // central de notificações (painel lateral direito)
   const [abertos, setAbertos] = useState<Record<string, boolean>>({});
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const contAnterior = useRef<ContadoresAdmin | null>(null);
 
   useEffect(() => {
     getSessionFn()
@@ -353,9 +431,32 @@ function AdminLayout() {
   });
   const cont = contadores ?? CONTADORES_VAZIO;
   const totalGeral = Object.values(cont).reduce((a, b) => a + b, 0);
+  const rota = caminhoDaRota(path, (location.search ?? {}) as Record<string, unknown>);
 
-  // Fecha a gaveta do celular ao trocar de página
-  useEffect(() => setGaveta(false), [path]);
+  // Avisa (toast) quando uma pendência nova aparece. Não dispara na primeira carga.
+  useEffect(() => {
+    if (!contadores) return;
+    const prev = contAnterior.current;
+    if (prev) {
+      for (const p of PENDENCIAS) {
+        const delta = contadores[p.chave] - prev[p.chave];
+        if (delta > 0)
+          toast(`${delta > 1 ? `${delta} novas` : "Nova"} · ${p.label}`, {
+            action: {
+              label: "Abrir",
+              onClick: () => navigate({ to: p.to as any, search: p.search as any }),
+            },
+          });
+      }
+    }
+    contAnterior.current = contadores;
+  }, [contadores, navigate]);
+
+  // Fecha a gaveta e a central ao trocar de página
+  useEffect(() => {
+    setGaveta(false);
+    setCentral(false);
+  }, [path]);
 
   const alternarFixo = () => {
     setFixo((v) => {
@@ -677,24 +778,33 @@ function AdminLayout() {
       <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-card px-4 py-3 shadow-sm lg:hidden">
         <button
           onClick={() => setGaveta(true)}
-          className="relative rounded-lg p-2 hover:bg-muted"
+          className="rounded-lg p-2 hover:bg-muted"
           aria-label="Abrir menu"
         >
           <Menu className="h-6 w-6" />
-          {totalGeral > 0 && (
-            <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-card">
-              {totalGeral > 9 ? "9+" : totalGeral}
-            </span>
-          )}
         </button>
         <Marca compacto={false} />
-        <button
-          onClick={() => handleLogout()}
-          className="rounded-lg p-2 text-muted-foreground hover:text-destructive"
-          aria-label="Sair"
-        >
-          <LogOut className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setCentral(true)}
+            className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label="Notificações"
+          >
+            <Bell className="h-5 w-5" />
+            {totalGeral > 0 && (
+              <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-card">
+                {totalGeral > 9 ? "9+" : totalGeral}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => handleLogout()}
+            className="rounded-lg p-2 text-muted-foreground hover:text-destructive"
+            aria-label="Sair"
+          >
+            <LogOut className="h-5 w-5" />
+          </button>
+        </div>
       </header>
       {gaveta && (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -718,7 +828,97 @@ function AdminLayout() {
         </div>
       )}
 
+      {/* Central de notificações: painel lateral direito com as pendências e seus links */}
+      {central && (
+        <div className="fixed inset-0 z-[60]">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setCentral(false)} />
+          <div className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-card shadow-xl animate-in slide-in-from-right duration-200">
+            <div className="flex items-center justify-between border-b p-4">
+              <h2 className="flex items-center gap-2 font-bold">
+                <Bell className="h-5 w-5 text-primary" /> Notificações
+                {totalGeral > 0 && (
+                  <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold leading-none text-white">
+                    {totalGeral > 9 ? "9+" : totalGeral}
+                  </span>
+                )}
+              </h2>
+              <button
+                onClick={() => setCentral(false)}
+                className="rounded-lg p-2 hover:bg-muted"
+                aria-label="Fechar"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3">
+              {totalGeral === 0 ? (
+                <div className="flex flex-col items-center gap-2 py-16 text-center text-muted-foreground">
+                  <span className="text-3xl">🎉</span>
+                  <p className="text-sm font-medium">Tudo em dia — nada pendente.</p>
+                </div>
+              ) : (
+                <ul className="flex flex-col gap-1">
+                  {PENDENCIAS.filter((p) => cont[p.chave] > 0).map((p) => (
+                    <li key={p.chave}>
+                      <Link
+                        to={p.to as any}
+                        search={p.search as any}
+                        onClick={() => setCentral(false)}
+                        className="flex items-center gap-3 rounded-xl border bg-card p-3 text-sm transition hover:border-primary/40 hover:bg-muted/50"
+                      >
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                          <p.icon className="h-4 w-4" />
+                        </span>
+                        <span className="flex-1 font-medium">{p.label}</span>
+                        <Pilula n={cont[p.chave]} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-4 px-1 text-center text-[11px] text-muted-foreground">
+                Atualiza sozinho a cada minuto.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <main className={cn("transition-[padding] duration-200", fixo ? "lg:pl-64" : "lg:pl-[72px]")}>
+        {/* Cabeçalho padrão (desktop): caminho da rota + sino da central */}
+        <div className="sticky top-0 z-20 hidden items-center justify-between gap-3 border-b bg-card/80 px-6 py-2.5 backdrop-blur lg:flex">
+          <nav className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+            {rota.grupo && (
+              <>
+                <span className="shrink-0">{rota.grupo}</span>
+                <ChevronRight className="h-4 w-4 shrink-0 opacity-50" />
+              </>
+            )}
+            <span className="truncate font-semibold text-foreground">{rota.item ?? "Painel"}</span>
+          </nav>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              onClick={() => setCentral(true)}
+              title="Notificações"
+              className="relative rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            >
+              <Bell className="h-5 w-5" />
+              {totalGeral > 0 && (
+                <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-card">
+                  {totalGeral > 9 ? "9+" : totalGeral}
+                </span>
+              )}
+            </button>
+            <a
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            >
+              <ExternalLink className="h-4 w-4" /> Ver site
+            </a>
+          </div>
+        </div>
         <div className="mx-auto max-w-[1440px] p-4 pb-24 lg:p-8 lg:pb-8">
           <Outlet />
         </div>
