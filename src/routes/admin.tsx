@@ -1,12 +1,12 @@
 import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { AUTOMOTIVA_ATIVA } from "@/lib/linhas";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Building2,
   BarChart3,
   LayoutDashboard,
   Package,
-  Upload,
   LogOut,
   Tags,
   Calculator,
@@ -22,11 +22,9 @@ import {
   CreditCard,
   Wallet,
   Mail,
-  Zap,
-  Images,
   ChevronDown,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Pin,
+  PinOff,
   Menu,
   X,
   ExternalLink,
@@ -48,6 +46,11 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSessionFn } from "@/lib/user-auth";
+import {
+  getContadoresAdminFn,
+  CONTADORES_VAZIO,
+  type ContadoresAdmin,
+} from "@/lib/admin-contadores";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -57,7 +60,9 @@ export const Route = createFileRoute("/admin")({
 });
 
 // Menu do painel. Itens com `sub` abrem e fecham com clique (e já abrem quando a página atual está dentro).
-type Sub = { to: string; label: string; search?: Record<string, string> };
+// `badge` liga o item/subitem a um contador de pendências (ver admin-contadores.ts): vira pílula vermelha.
+type Contador = keyof ContadoresAdmin;
+type Sub = { to: string; label: string; search?: Record<string, string>; badge?: Contador };
 type Item = {
   label: string;
   icon: LucideIcon;
@@ -65,12 +70,14 @@ type Item = {
   search?: Record<string, string>;
   exact?: boolean;
   sub?: Sub[];
+  badge?: Contador;
 };
-type Grupo = { titulo: string; itens: Item[] };
+type Grupo = { titulo: string; icon: LucideIcon; itens: Item[] };
 
 const GRUPOS: Grupo[] = [
   {
     titulo: "Visão geral",
+    icon: LayoutDashboard,
     itens: [
       { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
       { to: "/admin/crescimento", label: "Crescimento da empresa", icon: TrendingUp },
@@ -83,20 +90,27 @@ const GRUPOS: Grupo[] = [
   },
   {
     titulo: "Vendas",
+    icon: ShoppingBag,
     itens: [
-      { to: "/admin/clientes", label: "Clientes", icon: Users },
+      { to: "/admin/clientes", label: "Clientes", icon: Users, badge: "clientes" },
       { to: "/admin/captura", label: "Captação de visitantes", icon: Magnet },
-      { to: "/admin/carrinhos", label: "Carrinhos", icon: ShoppingCart },
-      { to: "/admin/pagamentos", label: "Pagamentos (links)", icon: CreditCard },
-      { to: "/admin/vendas", label: "Vendas e etiquetas", icon: ShoppingBag },
+      { to: "/admin/carrinhos", label: "Carrinhos", icon: ShoppingCart, badge: "carrinhos" },
+      {
+        to: "/admin/pagamentos",
+        label: "Pagamentos (links)",
+        icon: CreditCard,
+        badge: "pagamentos",
+      },
+      { to: "/admin/vendas", label: "Vendas e etiquetas", icon: ShoppingBag, badge: "vendas" },
       { to: "/admin/financeiro", label: "Financeiro", icon: Wallet },
-      { to: "/admin/fiscal", label: "Fiscal (MEI e notas)", icon: Landmark },
+      { to: "/admin/fiscal", label: "Fiscal (MEI e notas)", icon: Landmark, badge: "fiscal" },
       { to: "/admin/extratos", label: "Extrato do banco", icon: ReceiptText },
-      { to: "/admin/avaliacoes", label: "Avaliações", icon: Star },
+      { to: "/admin/avaliacoes", label: "Avaliações", icon: Star, badge: "avaliacoes" },
     ],
   },
   {
     titulo: "Marketplace",
+    icon: Store,
     itens: [
       {
         label: "Máquinas (marketplace)",
@@ -107,20 +121,36 @@ const GRUPOS: Grupo[] = [
           { to: "/admin/marketplace", search: { aba: "anuncios" }, label: "Anúncios" },
           { to: "/admin/marketplace-lote", label: "Anúncios em lote" },
           { to: "/admin/marketplace", search: { aba: "lojas" }, label: "Lojas" },
-          { to: "/admin/marketplace", search: { aba: "denuncias" }, label: "Denúncias" },
-          { to: "/admin/marketplace", search: { aba: "verificaciones" }, label: "Verificações" },
+          {
+            to: "/admin/marketplace",
+            search: { aba: "denuncias" },
+            label: "Denúncias",
+            badge: "mkt_denuncias",
+          },
+          {
+            to: "/admin/marketplace",
+            search: { aba: "verificaciones" },
+            label: "Verificações",
+            badge: "mkt_verificacoes",
+          },
         ],
       },
     ],
   },
   {
     titulo: "Exportação e cotações",
+    icon: Building2,
     itens: [
       {
         label: "Mayorista (empresas)",
         icon: Building2,
         sub: [
-          { to: "/admin/empresas", search: { aba: "cotacoes" }, label: "Cotações (atacado)" },
+          {
+            to: "/admin/empresas",
+            search: { aba: "cotacoes" },
+            label: "Cotações (atacado)",
+            badge: "cotacoes_atacado",
+          },
           { to: "/admin/empresas", search: { aba: "empresas" }, label: "Empresas" },
           { to: "/admin/empresas", search: { aba: "catalogo" }, label: "Catálogo de exportação" },
           { to: "/admin/empresas", search: { aba: "embarques" }, label: "Embarques" },
@@ -131,11 +161,17 @@ const GRUPOS: Grupo[] = [
       },
       { to: "/admin/cubagem", label: "Cubagem / Logística", icon: Boxes },
       { to: "/admin/prospeccion", label: "Prospecção (importadores)", icon: Target },
-      { to: "/admin/cotacoes", label: "Solicitações do site (cotizar)", icon: Calculator },
+      {
+        to: "/admin/cotacoes",
+        label: "Solicitações do site (cotizar)",
+        icon: Calculator,
+        badge: "cotacoes_site",
+      },
     ],
   },
   {
     titulo: "Marketing",
+    icon: Megaphone,
     itens: [
       {
         label: "E-mail marketing",
@@ -196,6 +232,7 @@ const GRUPOS: Grupo[] = [
   },
   {
     titulo: "Catálogo",
+    icon: Package,
     itens: [
       {
         label: "Produtos",
@@ -233,6 +270,7 @@ const GRUPOS: Grupo[] = [
   },
   {
     titulo: "Site",
+    icon: LayoutTemplate,
     itens: [
       { to: "/admin/cms", label: "CMS de Páginas (novo)", icon: LayoutTemplate },
       { to: "/admin/construtor", label: "Construtor da Home", icon: LayoutTemplate },
@@ -244,7 +282,31 @@ const GRUPOS: Grupo[] = [
 
 const ativo = (path: string, to: string, exact?: boolean) =>
   exact ? path === to : path === to || path.startsWith(to + "/");
-const CHAVE = "admin_menu_recolhido";
+const CHAVE = "admin_menu_fixo";
+
+// Soma dos badges de um item (incluindo seus subitens) e de um grupo inteiro
+const somaItem = (it: Item, c: ContadoresAdmin) =>
+  (it.badge ? c[it.badge] : 0) +
+  (it.sub?.reduce((s, sb) => s + (sb.badge ? c[sb.badge] : 0), 0) ?? 0);
+const somaGrupo = (g: Grupo, c: ContadoresAdmin) =>
+  g.itens.reduce((t, it) => t + somaItem(it, c), 0);
+
+// Pílula vermelha de pendências. `mini` = flutuando no canto de um ícone (modo recolhido).
+function Pilula({ n, mini }: { n: number; mini?: boolean }) {
+  if (!n) return null;
+  const txt = n > 9 ? "9+" : String(n);
+  if (mini)
+    return (
+      <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-card">
+        {txt}
+      </span>
+    );
+  return (
+    <span className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold leading-none text-white">
+      {txt}
+    </span>
+  );
+}
 
 function AdminLayout() {
   const location = useLocation();
@@ -252,9 +314,11 @@ function AdminLayout() {
   const path = location.pathname;
   const [authorized, setAuthorized] = useState(false);
   const [usuario, setUsuario] = useState<{ nome: string; email: string } | null>(null);
-  const [recolhido, setRecolhido] = useState(false);
+  const [fixo, setFixo] = useState(false); // sidebar fixada aberta (senão, rail que abre no hover)
+  const [hover, setHover] = useState(false);
   const [gaveta, setGaveta] = useState(false);
   const [abertos, setAbertos] = useState<Record<string, boolean>>({});
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     getSessionFn()
@@ -272,17 +336,29 @@ function AdminLayout() {
       })
       .catch(() => (window.location.href = "/login"));
     try {
-      setRecolhido(localStorage.getItem(CHAVE) === "1");
+      setFixo(localStorage.getItem(CHAVE) === "1");
     } catch {
-      /* sem localStorage: menu aberto */
+      /* sem localStorage: rail + hover */
     }
   }, []);
+
+  // Contadores de pendências (badges vermelhos). Atualiza a cada minuto, só com a aba em foco.
+  const { data: contadores } = useQuery({
+    queryKey: ["admin-contadores"],
+    queryFn: () => getContadoresAdminFn(),
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    staleTime: 30_000,
+    enabled: authorized,
+  });
+  const cont = contadores ?? CONTADORES_VAZIO;
+  const totalGeral = Object.values(cont).reduce((a, b) => a + b, 0);
 
   // Fecha a gaveta do celular ao trocar de página
   useEffect(() => setGaveta(false), [path]);
 
-  const alternarRecolhido = () => {
-    setRecolhido((v) => {
+  const alternarFixo = () => {
+    setFixo((v) => {
       try {
         localStorage.setItem(CHAVE, v ? "0" : "1");
       } catch {
@@ -290,6 +366,14 @@ function AdminLayout() {
       }
       return !v;
     });
+  };
+  const aoEntrar = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    setHover(true);
+  };
+  const aoSair = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setHover(false), 150);
   };
   const handleLogout = async (todos = false) => {
     await fetch("/api/auth/logout", { method: "POST", body: JSON.stringify({ todos }) });
@@ -307,6 +391,8 @@ function AdminLayout() {
 
   if (!authorized) return null;
 
+  const expandido = fixo || hover;
+
   const iniciais = (usuario?.nome ?? "AD")
     .split(" ")
     .map((p) => p[0])
@@ -316,128 +402,145 @@ function AdminLayout() {
 
   const Navegacao = ({ compacto }: { compacto: boolean }) => (
     <nav className="flex flex-col gap-5">
-      {GRUPOS.map((g) => (
-        <div key={g.titulo}>
-          {compacto ? (
-            <div className="mx-auto mb-2 h-px w-8 bg-border" />
-          ) : (
-            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
-              {g.titulo}
-            </p>
-          )}
-          <ul className="flex flex-col gap-0.5">
-            {g.itens.map((it) => {
-              if (it.sub) {
-                const dentro = it.sub.some((s) => ativo(path, s.to));
-                const aberto = abertos[it.label] ?? dentro;
-                if (compacto) {
-                  // Recolhido: o ícone leva à primeira subpágina
+      {GRUPOS.map((g) => {
+        const totalG = somaGrupo(g, cont);
+        return (
+          <div key={g.titulo}>
+            {compacto ? (
+              <div className="mx-auto mb-2 h-px w-8 bg-border" />
+            ) : (
+              <p className="mb-1.5 flex items-center gap-2 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                {g.titulo}
+                {totalG > 0 && (
+                  <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600/90 px-1 text-[9px] font-bold leading-none text-white">
+                    {totalG > 9 ? "9+" : totalG}
+                  </span>
+                )}
+              </p>
+            )}
+            <ul className="flex flex-col gap-0.5">
+              {g.itens.map((it) => {
+                const totalIt = somaItem(it, cont);
+                if (it.sub) {
+                  const dentro = it.sub.some((s) => ativo(path, s.to));
+                  const aberto = abertos[it.label] ?? dentro;
+                  if (compacto) {
+                    // Recolhido: o ícone leva à primeira subpágina
+                    return (
+                      <li key={it.label}>
+                        <Link
+                          to={it.sub[0].to as any}
+                          search={it.sub[0].search as any}
+                          title={it.label}
+                          className={cn(
+                            "relative mx-auto flex h-11 w-11 items-center justify-center rounded-xl transition",
+                            dentro
+                              ? "bg-primary text-white"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                          )}
+                        >
+                          <it.icon className="h-5 w-5" />
+                          <Pilula n={totalIt} mini />
+                        </Link>
+                      </li>
+                    );
+                  }
                   return (
                     <li key={it.label}>
-                      <Link
-                        to={it.sub[0].to as any}
-                        search={it.sub[0].search as any}
-                        title={it.label}
+                      <button
+                        type="button"
+                        onClick={() => setAbertos((a) => ({ ...a, [it.label]: !aberto }))}
+                        aria-expanded={aberto}
                         className={cn(
-                          "mx-auto flex h-11 w-11 items-center justify-center rounded-xl transition",
+                          "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
                           dentro
-                            ? "bg-primary text-white"
+                            ? "text-foreground"
                             : "text-muted-foreground hover:bg-muted hover:text-foreground",
                         )}
                       >
-                        <it.icon className="h-5 w-5" />
-                      </Link>
+                        <it.icon
+                          className={cn("h-4 w-4 shrink-0", dentro ? "text-primary" : "opacity-70")}
+                        />
+                        <span className="flex-1 text-left">{it.label}</span>
+                        {!aberto && <Pilula n={totalIt} />}
+                        <ChevronDown
+                          className={cn("h-4 w-4 transition-transform", aberto && "rotate-180")}
+                        />
+                      </button>
+                      {aberto && (
+                        <ul className="ml-5 mt-0.5 flex flex-col gap-0.5 border-l pl-3">
+                          {it.sub.map((s) => {
+                            // Só o item mais específico acende (/admin/emails/analise não acende «Campanhas»)
+                            // Itens da mesma página separados pela busca (?tela=…&f=…): compara as chaves
+                            const busca = (location.search ?? {}) as Record<string, unknown>;
+                            const chaves = [
+                              ...new Set(it.sub!.flatMap((o) => Object.keys(o.search ?? {}))),
+                            ];
+                            const on =
+                              ativo(path, s.to) &&
+                              !it.sub!.some(
+                                (o) => o.to.length > s.to.length && ativo(path, o.to),
+                              ) &&
+                              chaves.every((k) => (s.search?.[k] ?? "") === String(busca[k] ?? ""));
+                            return (
+                              <li key={s.label}>
+                                <Link
+                                  to={s.to as any}
+                                  search={s.search as any}
+                                  className={cn(
+                                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm transition",
+                                    on
+                                      ? "bg-primary/10 font-semibold text-primary"
+                                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                                  )}
+                                >
+                                  <span className="flex-1">{s.label}</span>
+                                  <Pilula n={s.badge ? cont[s.badge] : 0} />
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
                     </li>
                   );
                 }
+                const on = ativo(path, it.to!, it.exact);
                 return (
                   <li key={it.label}>
-                    <button
-                      type="button"
-                      onClick={() => setAbertos((a) => ({ ...a, [it.label]: !aberto }))}
-                      aria-expanded={aberto}
+                    <Link
+                      to={it.to as any}
+                      search={it.search as any}
+                      title={compacto ? it.label : undefined}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition",
-                        dentro
-                          ? "text-foreground"
+                        "flex items-center gap-3 rounded-lg text-sm font-medium transition",
+                        compacto
+                          ? "relative mx-auto h-11 w-11 justify-center rounded-xl"
+                          : "px-3 py-2.5",
+                        on
+                          ? compacto
+                            ? "bg-primary text-white"
+                            : "bg-primary/10 text-primary"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
                       <it.icon
-                        className={cn("h-4 w-4 shrink-0", dentro ? "text-primary" : "opacity-70")}
+                        className={cn(
+                          "shrink-0",
+                          compacto ? "h-5 w-5" : "h-4 w-4",
+                          !on && !compacto && "opacity-70",
+                        )}
                       />
-                      <span className="flex-1 text-left">{it.label}</span>
-                      <ChevronDown
-                        className={cn("h-4 w-4 transition-transform", aberto && "rotate-180")}
-                      />
-                    </button>
-                    {aberto && (
-                      <ul className="ml-5 mt-0.5 flex flex-col gap-0.5 border-l pl-3">
-                        {it.sub.map((s) => {
-                          // Só o item mais específico acende (/admin/emails/analise não acende «Campanhas»)
-                          // Itens da mesma página separados pela busca (?tela=…&f=…): compara as chaves
-                          const busca = (location.search ?? {}) as Record<string, unknown>;
-                          const chaves = [
-                            ...new Set(it.sub!.flatMap((o) => Object.keys(o.search ?? {}))),
-                          ];
-                          const on =
-                            ativo(path, s.to) &&
-                            !it.sub!.some((o) => o.to.length > s.to.length && ativo(path, o.to)) &&
-                            chaves.every((k) => (s.search?.[k] ?? "") === String(busca[k] ?? ""));
-                          return (
-                            <li key={s.label}>
-                              <Link
-                                to={s.to as any}
-                                search={s.search as any}
-                                className={cn(
-                                  "block rounded-md px-3 py-2 text-sm transition",
-                                  on
-                                    ? "bg-primary/10 font-semibold text-primary"
-                                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                                )}
-                              >
-                                {s.label}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
+                      {!compacto && <span className="flex-1">{it.label}</span>}
+                      <Pilula n={totalIt} mini={compacto} />
+                    </Link>
                   </li>
                 );
-              }
-              const on = ativo(path, it.to!, it.exact);
-              return (
-                <li key={it.label}>
-                  <Link
-                    to={it.to as any}
-                    search={it.search as any}
-                    title={compacto ? it.label : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg text-sm font-medium transition",
-                      compacto ? "mx-auto h-11 w-11 justify-center rounded-xl" : "px-3 py-2.5",
-                      on
-                        ? compacto
-                          ? "bg-primary text-white"
-                          : "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    <it.icon
-                      className={cn(
-                        "shrink-0",
-                        compacto ? "h-5 w-5" : "h-4 w-4",
-                        !on && !compacto && "opacity-70",
-                      )}
-                    />
-                    {!compacto && <span>{it.label}</span>}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+              })}
+            </ul>
+          </div>
+        );
+      })}
     </nav>
   );
 
@@ -503,53 +606,86 @@ function AdminLayout() {
     </div>
   );
 
+  // Bottom-nav do celular: atalhos para o que mais pede atenção + «Menu» (abre a gaveta)
+  const bottomNav: Array<{
+    label: string;
+    icon: LucideIcon;
+    to?: string;
+    search?: Record<string, string>;
+    n: number;
+    acao?: () => void;
+    on?: boolean;
+  }> = [
+    { label: "Painel", icon: LayoutDashboard, to: "/admin", n: 0, on: path === "/admin" },
+    {
+      label: "Vendas",
+      icon: ShoppingBag,
+      to: "/admin/vendas",
+      n: cont.vendas,
+      on: ativo(path, "/admin/vendas"),
+    },
+    {
+      label: "Cotizar",
+      icon: Calculator,
+      to: "/admin/cotacoes",
+      n: cont.cotacoes_site,
+      on: ativo(path, "/admin/cotacoes"),
+    },
+    { label: "Menu", icon: Menu, n: totalGeral, acao: () => setGaveta(true) },
+  ];
+
   return (
     <div className="min-h-screen bg-muted/30">
-      {/* Computador: barra lateral fixa, recolhível */}
+      {/* Computador: rail fixo que expande no hover (ou fixado) */}
       <aside
+        onMouseEnter={aoEntrar}
+        onMouseLeave={aoSair}
         className={cn(
-          "fixed inset-y-0 left-0 z-30 hidden flex-col border-r bg-card shadow-sm transition-[width] duration-200 lg:flex",
-          recolhido ? "w-[76px]" : "w-64",
+          "fixed inset-y-0 left-0 z-40 hidden flex-col border-r bg-card transition-[width] duration-200 lg:flex",
+          expandido ? "w-64 shadow-xl" : "w-[72px] shadow-sm",
         )}
       >
         <div
           className={cn(
             "flex items-center justify-between gap-2 p-4",
-            recolhido && "flex-col px-2",
+            !expandido && "flex-col px-2",
           )}
         >
-          <Marca compacto={recolhido} />
-          <button
-            onClick={alternarRecolhido}
-            title={recolhido ? "Abrir menu" : "Recolher menu"}
-            className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            {recolhido ? (
-              <PanelLeftOpen className="h-5 w-5" />
-            ) : (
-              <PanelLeftClose className="h-5 w-5" />
-            )}
-          </button>
+          <Marca compacto={!expandido} />
+          {expandido && (
+            <button
+              onClick={alternarFixo}
+              title={fixo ? "Soltar menu (abrir no hover)" : "Fixar menu aberto"}
+              className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              {fixo ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />}
+            </button>
+          )}
         </div>
         <div
           className={cn(
             "flex-1 overflow-y-auto pb-4 [scrollbar-width:thin]",
-            recolhido ? "px-2" : "px-3",
+            expandido ? "px-3" : "px-2",
           )}
         >
-          <Navegacao compacto={recolhido} />
+          <Navegacao compacto={!expandido} />
         </div>
-        <Rodape compacto={recolhido} />
+        <Rodape compacto={!expandido} />
       </aside>
 
       {/* Celular: barra no topo + gaveta */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-card px-4 py-3 shadow-sm lg:hidden">
         <button
           onClick={() => setGaveta(true)}
-          className="rounded-lg p-2 hover:bg-muted"
+          className="relative rounded-lg p-2 hover:bg-muted"
           aria-label="Abrir menu"
         >
           <Menu className="h-6 w-6" />
+          {totalGeral > 0 && (
+            <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-card">
+              {totalGeral > 9 ? "9+" : totalGeral}
+            </span>
+          )}
         </button>
         <Marca compacto={false} />
         <button
@@ -582,13 +718,46 @@ function AdminLayout() {
         </div>
       )}
 
-      <main
-        className={cn("transition-[padding] duration-200", recolhido ? "lg:pl-[76px]" : "lg:pl-64")}
-      >
-        <div className="mx-auto max-w-[1440px] p-4 lg:p-8">
+      <main className={cn("transition-[padding] duration-200", fixo ? "lg:pl-64" : "lg:pl-[72px]")}>
+        <div className="mx-auto max-w-[1440px] p-4 pb-24 lg:p-8 lg:pb-8">
           <Outlet />
         </div>
       </main>
+
+      {/* Bottom-nav do celular */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-card/95 backdrop-blur lg:hidden">
+        {bottomNav.map((b) =>
+          b.acao ? (
+            <button
+              key={b.label}
+              onClick={b.acao}
+              className="relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground"
+            >
+              <span className="relative">
+                <b.icon className="h-5 w-5" />
+                <Pilula n={b.n} mini />
+              </span>
+              {b.label}
+            </button>
+          ) : (
+            <Link
+              key={b.label}
+              to={b.to as any}
+              search={b.search as any}
+              className={cn(
+                "relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition",
+                b.on ? "text-primary" : "text-muted-foreground",
+              )}
+            >
+              <span className="relative">
+                <b.icon className="h-5 w-5" />
+                <Pilula n={b.n} mini />
+              </span>
+              {b.label}
+            </Link>
+          ),
+        )}
+      </nav>
     </div>
   );
 }
