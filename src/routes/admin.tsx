@@ -286,6 +286,8 @@ const GRUPOS: Grupo[] = [
 const ativo = (path: string, to: string, exact?: boolean) =>
   exact ? path === to : path === to || path.startsWith(to + "/");
 const CHAVE = "admin_menu_fixo";
+const VISTOS = "admin_vistos"; // contagem já "vista" por pendência: o vermelho some até chegar algo novo
+const CHAVES = Object.keys(CONTADORES_VAZIO) as Contador[];
 
 // Soma dos badges de um item (incluindo seus subitens) e de um grupo inteiro
 const somaItem = (it: Item, c: ContadoresAdmin) =>
@@ -343,6 +345,11 @@ const PENDENCIAS: Pendencia[] = [
   },
 ];
 
+// A página de uma pendência está aberta agora? (rota + chaves de busca batem)
+const pendenciaAtiva = (p: Pendencia, path: string, busca: Record<string, unknown>) =>
+  ativo(path, p.to) &&
+  Object.keys(p.search ?? {}).every((k) => (p.search?.[k] ?? "") === String(busca[k] ?? ""));
+
 // Caminho da rota ativa (Grupo › Página) para o cabeçalho padrão, derivado do próprio menu
 function caminhoDaRota(
   path: string,
@@ -397,6 +404,8 @@ function AdminLayout() {
   const [abertos, setAbertos] = useState<Record<string, boolean>>({});
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const contAnterior = useRef<ContadoresAdmin | null>(null);
+  // Pendências já vistas: contagem vista por chave. O badge vermelho mostra só o que é novo.
+  const [vistos, setVistos] = useState<Partial<Record<Contador, number>>>({});
 
   useEffect(() => {
     getSessionFn()
@@ -415,6 +424,8 @@ function AdminLayout() {
       .catch(() => (window.location.href = "/login"));
     try {
       setFixo(localStorage.getItem(CHAVE) === "1");
+      const v = localStorage.getItem(VISTOS);
+      if (v) setVistos(JSON.parse(v) as Partial<Record<Contador, number>>);
     } catch {
       /* sem localStorage: rail + hover */
     }
@@ -432,6 +443,32 @@ function AdminLayout() {
   const cont = contadores ?? CONTADORES_VAZIO;
   const totalGeral = Object.values(cont).reduce((a, b) => a + b, 0);
   const rota = caminhoDaRota(path, (location.search ?? {}) as Record<string, unknown>);
+
+  // «Novos» = pendências ainda não vistas (contagem atual − já vista). É isto que acende o vermelho.
+  const novos = CHAVES.reduce((o, k) => {
+    o[k] = Math.max(0, cont[k] - Math.min(vistos[k] ?? 0, cont[k]));
+    return o;
+  }, {} as ContadoresAdmin);
+  const totalNovo = Object.values(novos).reduce((a, b) => a + b, 0);
+  const guardarVistos = (v: Partial<Record<Contador, number>>) => {
+    try {
+      localStorage.setItem(VISTOS, JSON.stringify(v));
+    } catch {
+      /* sem localStorage */
+    }
+  };
+  const marcarVistos = (chaves: Contador[]) =>
+    setVistos((prev) => {
+      const next = { ...prev };
+      for (const k of chaves) next[k] = cont[k];
+      guardarVistos(next);
+      return next;
+    });
+  // Abrir a central = ver tudo: zera o vermelho de todas as pendências.
+  const abrirCentral = () => {
+    marcarVistos(CHAVES);
+    setCentral(true);
+  };
 
   // Avisa (toast) quando uma pendência nova aparece. Não dispara na primeira carga.
   useEffect(() => {
@@ -457,6 +494,32 @@ function AdminLayout() {
     setGaveta(false);
     setCentral(false);
   }, [path]);
+
+  // Some o vermelho do que já foi visto: ao abrir a página da pendência e ao resolver itens.
+  useEffect(() => {
+    if (!contadores) return;
+    const busca = (location.search ?? {}) as Record<string, unknown>;
+    setVistos((prev) => {
+      const next = { ...prev };
+      let mudou = false;
+      for (const k of CHAVES) {
+        const visto = next[k];
+        // item resolvido: a marca "visto" não pode ficar acima do real (senão o próximo novo não acende)
+        if (visto != null && visto > contadores[k]) {
+          next[k] = contadores[k];
+          mudou = true;
+        }
+      }
+      for (const p of PENDENCIAS) {
+        if (pendenciaAtiva(p, path, busca) && next[p.chave] !== contadores[p.chave]) {
+          next[p.chave] = contadores[p.chave];
+          mudou = true;
+        }
+      }
+      if (mudou) guardarVistos(next);
+      return mudou ? next : prev;
+    });
+  }, [contadores, path, location.search]);
 
   const alternarFixo = () => {
     setFixo((v) => {
@@ -504,7 +567,7 @@ function AdminLayout() {
   const Navegacao = ({ compacto }: { compacto: boolean }) => (
     <nav className="flex flex-col gap-5">
       {GRUPOS.map((g) => {
-        const totalG = somaGrupo(g, cont);
+        const totalG = somaGrupo(g, novos);
         return (
           <div key={g.titulo}>
             {compacto ? (
@@ -521,7 +584,7 @@ function AdminLayout() {
             )}
             <ul className="flex flex-col gap-0.5">
               {g.itens.map((it) => {
-                const totalIt = somaItem(it, cont);
+                const totalIt = somaItem(it, novos);
                 if (it.sub) {
                   const dentro = it.sub.some((s) => ativo(path, s.to));
                   const aberto = abertos[it.label] ?? dentro;
@@ -596,7 +659,7 @@ function AdminLayout() {
                                   )}
                                 >
                                   <span className="flex-1">{s.label}</span>
-                                  <Pilula n={s.badge ? cont[s.badge] : 0} />
+                                  <Pilula n={s.badge ? novos[s.badge] : 0} />
                                 </Link>
                               </li>
                             );
@@ -722,17 +785,17 @@ function AdminLayout() {
       label: "Vendas",
       icon: ShoppingBag,
       to: "/admin/vendas",
-      n: cont.vendas,
+      n: novos.vendas,
       on: ativo(path, "/admin/vendas"),
     },
     {
       label: "Cotizar",
       icon: Calculator,
       to: "/admin/cotacoes",
-      n: cont.cotacoes_site,
+      n: novos.cotacoes_site,
       on: ativo(path, "/admin/cotacoes"),
     },
-    { label: "Menu", icon: Menu, n: totalGeral, acao: () => setGaveta(true) },
+    { label: "Menu", icon: Menu, n: totalNovo, acao: () => setGaveta(true) },
   ];
 
   return (
@@ -786,14 +849,14 @@ function AdminLayout() {
         <Marca compacto={false} />
         <div className="flex items-center gap-1">
           <button
-            onClick={() => setCentral(true)}
+            onClick={abrirCentral}
             className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Notificações"
           >
             <Bell className="h-5 w-5" />
-            {totalGeral > 0 && (
+            {totalNovo > 0 && (
               <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-card">
-                {totalGeral > 9 ? "9+" : totalGeral}
+                {totalNovo > 9 ? "9+" : totalNovo}
               </span>
             )}
           </button>
@@ -898,14 +961,14 @@ function AdminLayout() {
           </nav>
           <div className="flex shrink-0 items-center gap-1">
             <button
-              onClick={() => setCentral(true)}
+              onClick={abrirCentral}
               title="Notificações"
               className="relative rounded-lg p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
               <Bell className="h-5 w-5" />
-              {totalGeral > 0 && (
+              {totalNovo > 0 && (
                 <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-card">
-                  {totalGeral > 9 ? "9+" : totalGeral}
+                  {totalNovo > 9 ? "9+" : totalNovo}
                 </span>
               )}
             </button>
