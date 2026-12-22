@@ -95,18 +95,21 @@ export async function estadoAds() {
     }
   };
   const g = await google.estadoGoogleAds();
+  const metaPronto = await meta.metaConfigurado();
   return {
     google: {
       ...g,
       conta: conta("google"),
       ultimaSync: e.ads_sync_google || null,
-      erro: e.ads_erro_google || null,
+      // Só mostra erro de sync quando a conta está configurada; senão aparece só o "Falta configurar"
+      // (evita exibir erro antigo que sobrou, ex.: o app reiniciando num deploy).
+      erro: g.pronto ? e.ads_erro_google || null : null,
     },
     meta: {
-      pronto: await meta.metaConfigurado(),
+      pronto: metaPronto,
       conta: conta("meta"),
       ultimaSync: e.ads_sync_meta || null,
-      erro: e.ads_erro_meta || null,
+      erro: metaPronto ? e.ads_erro_meta || null : null,
     },
   };
 }
@@ -224,7 +227,11 @@ export function sincronizarPlataforma(p: Plataforma, dias?: number): Promise<Res
   const chave = p.toLowerCase();
   const tarefa = (async (): Promise<ResultadoSync> => {
     await garantirTabelasAds();
-    if (!(await API[p].pronto())) return { pulado: true };
+    if (!(await API[p].pronto())) {
+      // Plataforma não configurada: limpa erro antigo que tenha sobrado (ex.: restart no deploy)
+      await gravar({ [`ads_erro_${chave}`]: null }).catch(() => {});
+      return { pulado: true };
+    }
     const conta = await API[p].conta();
     const campanhas = await API[p].campanhas();
     await gravarCampanhas(p, campanhas, conta.moeda);
