@@ -28,6 +28,7 @@ import {
   type PedidoCadastro,
 } from "@/lib/pedir-cadastro";
 import { PHONE } from "@/lib/whatsapp";
+import { visitanteAtual } from "@/lib/visitante";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/idioma";
 
@@ -78,7 +79,7 @@ const gravar = (k: string, v: string, store: "local" | "sessao" = "local") => {
   }
 };
 
-type Etapa = "inicio" | "codigo" | "senha" | "whatsapp" | "faceid" | "ok";
+type Etapa = "inicio" | "codigo" | "senha" | "whatsapp" | "faceid" | "ok" | "solo_wa";
 type Resultado = {
   nome: string;
   cupom: string | null;
@@ -416,7 +417,11 @@ export function PopupAcesso() {
         return;
       }
       // Pop-up desligado no admin, ou o aparelho já deixou o WhatsApp: abre direto
-      if (p.motivo === "whatsapp" && p.destino && (!c?.ativo || ler(CONTATO_WA))) {
+      if (
+        p.motivo === "whatsapp" &&
+        p.destino &&
+        (!c?.ativo || ler(CONTATO_WA) || ler(VEIO_ANUNCIO, "sessao"))
+      ) {
         // Quem deixou o WhatsApp: o cupom vai no fim da mensagem
         const cupom = ler(CONTATO_WA);
         abrirWhatsapp(
@@ -594,6 +599,39 @@ export function PopupAcesso() {
     const p = await meuCupomFn().catch(() => null);
     qc.setQueryData(["meu_perfil_popup"], p);
     seguirDepoisDeEntrar(p);
+  });
+
+  // Deixar só o WhatsApp, sem criar conta: registra o contato (ganha o cupom), guarda no aparelho
+  // e vai para a tela de sucesso. A partir daí o pedido de preço pelo WhatsApp abre direto.
+  const deixarWhatsapp = acao(async () => {
+    const r = await fetch("/api/public/contato-whatsapp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-idioma": idioma },
+      body: JSON.stringify({
+        telefone: celular,
+        nome: dados.nome || undefined,
+        motivo: motivo ?? "whatsapp",
+        pagina: window.location.pathname,
+        interesse: termo || undefined,
+        visitorId: visitanteAtual().visitorId,
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || t("Algo salió mal.", "Algo deu errado."));
+    gravar(CONTATO_WA, j.cupom || "1");
+    gravar(FEITO, "1");
+    // "deixou o WhatsApp no pop-up" = cadastro (Meta + conversão secundária do Google Ads)
+    registrarEvento("popup", "whatsapp");
+    setOferta(false);
+    setResultado({
+      nome: j.nome || dados.nome || "",
+      cupom: j.cupom ?? null,
+      usado: j.usado,
+      novo: j.novo,
+    });
+    // A tela "ok" mostra o cupom e, se veio de um botão de preço, o botão para abrir o WhatsApp
+    // (continuar() → abrirWhatsapp, que dispara a conversão de cotação do Google Ads)
+    setEtapa("ok");
   });
 
   const sair = async () => {
@@ -842,9 +880,11 @@ export function PopupAcesso() {
                     ? t("Entrá con tu contraseña", "Entre com sua senha")
                     : etapa === "whatsapp"
                       ? t("Último paso: tu WhatsApp", "Último passo: seu WhatsApp")
-                      : etapa === "faceid"
-                        ? t("Entrá más rápido", "Entre mais rápido")
-                        : titulo}
+                      : etapa === "solo_wa"
+                        ? t("Pedí tu precio por WhatsApp", "Peça seu preço pelo WhatsApp")
+                        : etapa === "faceid"
+                          ? t("Entrá más rápido", "Entre mais rápido")
+                          : titulo}
               </h2>
               <p className="mt-2 text-[15px] text-zinc-600">
                 {etapa === "codigo" ? (
@@ -865,6 +905,11 @@ export function PopupAcesso() {
                   t(
                     "Por ahí te pasamos precios, te avisamos de ofertas y confirmamos si la pieza sirve para tu tractor.",
                     "Por ele passamos preços, avisamos de ofertas e confirmamos se a peça serve no seu trator.",
+                  )
+                ) : etapa === "solo_wa" ? (
+                  t(
+                    "Dejanos tu WhatsApp y te pasamos el precio enseguida. Sin crear cuenta.",
+                    "Deixe seu WhatsApp e te passamos o preço na hora. Sem criar conta.",
                   )
                 ) : etapa === "faceid" ? (
                   t(
@@ -954,6 +999,18 @@ export function PopupAcesso() {
                       </a>
                     </>
                   )}
+                  {/* Caminho sem conta: deixa só o WhatsApp e já pede o preço */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErro(null);
+                      setEtapa("solo_wa");
+                    }}
+                    className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#25D366]/10 text-sm font-bold text-[#128C4A] transition hover:bg-[#25D366]/20"
+                  >
+                    <MessageCircle className="h-4 w-4" />{" "}
+                    {t("Pedir precio solo con WhatsApp", "Pedir preço só com WhatsApp")}
+                  </button>
                   {cfg.codigo && (
                     <button
                       onClick={() => {
@@ -1050,6 +1107,58 @@ export function PopupAcesso() {
                   >
                     {t("No es mi cuenta: salir", "Não é minha conta: sair")}
                   </button>
+                </form>
+              )}
+
+              {etapa === "solo_wa" && (
+                <form onSubmit={deixarWhatsapp} className="mt-4 space-y-3">
+                  {!dados.nome?.trim() && (
+                    <input
+                      autoComplete="name"
+                      placeholder={t("Tu nombre (opcional)", "Seu nome (opcional)")}
+                      value={dados.nome}
+                      onChange={(e) => setDados({ ...dados, nome: e.target.value })}
+                      className={inputCls}
+                    />
+                  )}
+                  <label className="relative block">
+                    <Smartphone className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-400" />
+                    <input
+                      ref={primeiroCampo}
+                      required
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      aria-label={t("Tu celular con WhatsApp", "Seu celular com WhatsApp")}
+                      placeholder={idioma === "pt" ? "(53) 99999-9999" : "09X XXX XXX"}
+                      value={celular}
+                      onChange={(e) =>
+                        setCelular(
+                          idioma === "pt"
+                            ? mascararCelularBR(e.target.value)
+                            : mascararCelularUY(e.target.value),
+                        )
+                      }
+                      className={cn(inputCls, "pl-12 text-lg tracking-wide")}
+                    />
+                  </label>
+                  <button
+                    disabled={ocupado || celular.replace(/\D/g, "").length < 8}
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] text-base font-bold text-white shadow-lg shadow-[#25D366]/30 hover:bg-[#1EBE57] disabled:opacity-60"
+                  >
+                    {ocupado ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <MessageCircle className="h-5 w-5" />
+                    )}{" "}
+                    {t("Pedir precio por WhatsApp", "Pedir preço pelo WhatsApp")}
+                  </button>
+                  <p className="text-center text-[11px] leading-relaxed text-zinc-400">
+                    {t(
+                      "Te escribimos por WhatsApp con el precio. Sin spam: nos pedís que paremos y paramos.",
+                      "Falamos com você no WhatsApp com o preço. Sem spam: é só pedir para parar.",
+                    )}
+                  </p>
                 </form>
               )}
 
