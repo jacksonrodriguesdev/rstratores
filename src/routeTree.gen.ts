@@ -63,13 +63,11 @@ import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketplaceRouteImport } from './routes/admin.marketplace'
 import { Route as AdminMarketplaceLoteRouteImport } from './routes/admin.marketplace-lote'
 import { Route as AdminMetaAdsRouteImport } from './routes/admin.meta-ads'
-import { Route as AdminMetaPainelRouteImport } from './routes/admin.meta-painel'
 import { Route as AdminPagamentosRouteImport } from './routes/admin.pagamentos'
 import { Route as AdminPellegrinoRouteImport } from './routes/admin.pellegrino'
 import { Route as AdminPesquisaPrecosRouteImport } from './routes/admin.pesquisa-precos'
 import { Route as AdminPopupRouteImport } from './routes/admin.popup'
 import { Route as AdminPostsAutoRouteImport } from './routes/admin.posts-auto'
-import { Route as AdminPrecificacaoRouteImport } from './routes/admin.precificacao'
 import { Route as AdminPrecificarRouteImport } from './routes/admin.precificar'
 import { Route as AdminProdutosRouteImport } from './routes/admin.produtos'
 import { Route as AdminProspeccionRouteImport } from './routes/admin.prospeccion'
@@ -514,11 +512,6 @@ const AdminMetaAdsRoute = AdminMetaAdsRouteImport.update({
   path: '/meta-ads',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminMetaPainelRoute = AdminMetaPainelRouteImport.update({
-  id: '/meta-painel',
-  path: '/meta-painel',
-  getParentRoute: () => AdminRoute,
-} as any)
 const AdminPagamentosRoute = AdminPagamentosRouteImport.update({
   id: '/pagamentos',
   path: '/pagamentos',
@@ -542,11 +535,6 @@ const AdminPopupRoute = AdminPopupRouteImport.update({
 const AdminPostsAutoRoute = AdminPostsAutoRouteImport.update({
   id: '/posts-auto',
   path: '/posts-auto',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminPrecificacaoRoute = AdminPrecificacaoRouteImport.update({
-  id: '/precificacao',
-  path: '/precificacao',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPrecificarRoute = AdminPrecificarRouteImport.update({
@@ -1516,13 +1504,11 @@ export interface FileRoutesByFullPath {
   '/admin/marketplace': typeof AdminMarketplaceRoute
   '/admin/marketplace-lote': typeof AdminMarketplaceLoteRoute
   '/admin/meta-ads': typeof AdminMetaAdsRoute
-  '/admin/meta-painel': typeof AdminMetaPainelRoute
   '/admin/pagamentos': typeof AdminPagamentosRoute
   '/admin/pellegrino': typeof AdminPellegrinoRoute
   '/admin/pesquisa-precos': typeof AdminPesquisaPrecosRoute
   '/admin/popup': typeof AdminPopupRoute
   '/admin/posts-auto': typeof AdminPostsAutoRoute
-  '/admin/precificacao': typeof AdminPrecificacaoRoute
   '/admin/precificar': typeof AdminPrecificarRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/prospeccion': typeof AdminProspeccionRoute
@@ -1750,13 +1736,11 @@ export interface FileRoutesByTo {
   '/admin/marketplace': typeof AdminMarketplaceRoute
   '/admin/marketplace-lote': typeof AdminMarketplaceLoteRoute
   '/admin/meta-ads': typeof AdminMetaAdsRoute
-  '/admin/meta-painel': typeof AdminMetaPainelRoute
   '/admin/pagamentos': typeof AdminPagamentosRoute
   '/admin/pellegrino': typeof AdminPellegrinoRoute
   '/admin/pesquisa-precos': typeof AdminPesquisaPrecosRoute
   '/admin/popup': typeof AdminPopupRoute
   '/admin/posts-auto': typeof AdminPostsAutoRoute
-  '/admin/precificacao': typeof AdminPrecificacaoRoute
   '/admin/precificar': typeof AdminPrecificarRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/prospeccion': typeof AdminProspeccionRoute
@@ -1987,13 +1971,11 @@ export interface FileRoutesById {
   '/admin/marketplace': typeof AdminMarketplaceRoute
   '/admin/marketplace-lote': typeof AdminMarketplaceLoteRoute
   '/admin/meta-ads': typeof AdminMetaAdsRoute
-  '/admin/meta-painel': typeof AdminMetaPainelRoute
   '/admin/pagamentos': typeof AdminPagamentosRoute
   '/admin/pellegrino': typeof AdminPellegrinoRoute
   '/admin/pesquisa-precos': typeof AdminPesquisaPrecosRoute
   '/admin/popup': typeof AdminPopupRoute
   '/admin/posts-auto': typeof AdminPostsAutoRoute
-  '/admin/precificacao': typeof AdminPrecificacaoRoute
   '/admin/precificar': typeof AdminPrecificarRoute
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/prospeccion': typeof AdminProspeccionRoute
@@ -2225,13 +2207,11 @@ export interface FileRouteTypes {
     | '/admin/marketplace'
     | '/admin/marketplace-lote'
     | '/admin/meta-ads'
-    | '/admin/meta-painel'
     | '/admin/pagamentos'
     | '/admin/pellegrino'
     | '/admin/pesquisa-precos'
     | '/admin/popup'
     | '/admin/posts-auto'
-    | '/admin/precificacao'
     | '/admin/precificar'
     | '/admin/produtos'
     | '/admin/prospeccion'
@@ -2459,13 +2439,11 @@ export interface FileRouteTypes {
     | '/admin/marketplace'
     | '/admin/marketplace-lote'
     | '/admin/meta-ads'
-    | '/admin/meta-painel'
     | '/admin/pagamentos'
     | '/admin/pellegrino'
     | '/admin/pesquisa-precos'
     | '/admin/popup'
     | '/admin/posts-auto'
-    | '/admin/precificacao'
     | '/admin/precificar'
     | '/admin/produtos'
     | '/admin/prospeccion'
@@ -2695,13 +2673,11 @@ export interface FileRouteTypes {
     | '/admin/marketplace'
     | '/admin/marketplace-lote'
     | '/admin/meta-ads'
-    | '/admin/meta-painel'
     | '/admin/pagamentos'
     | '/admin/pellegrino'
     | '/admin/pesquisa-precos'
     | '/admin/popup'
     | '/admin/posts-auto'
-    | '/admin/precificacao'
     | '/admin/precificar'
     | '/admin/produtos'
     | '/admin/prospeccion'
@@ -3420,13 +3396,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMetaAdsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/meta-painel': {
-      id: '/admin/meta-painel'
-      path: '/meta-painel'
-      fullPath: '/admin/meta-painel'
-      preLoaderRoute: typeof AdminMetaPainelRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/admin/pagamentos': {
       id: '/admin/pagamentos'
       path: '/pagamentos'
@@ -3460,13 +3429,6 @@ declare module '@tanstack/react-router' {
       path: '/posts-auto'
       fullPath: '/admin/posts-auto'
       preLoaderRoute: typeof AdminPostsAutoRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/precificacao': {
-      id: '/admin/precificacao'
-      path: '/precificacao'
-      fullPath: '/admin/precificacao'
-      preLoaderRoute: typeof AdminPrecificacaoRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/precificar': {
@@ -4716,13 +4678,11 @@ interface AdminRouteChildren {
   AdminMarketplaceRoute: typeof AdminMarketplaceRoute
   AdminMarketplaceLoteRoute: typeof AdminMarketplaceLoteRoute
   AdminMetaAdsRoute: typeof AdminMetaAdsRoute
-  AdminMetaPainelRoute: typeof AdminMetaPainelRoute
   AdminPagamentosRoute: typeof AdminPagamentosRoute
   AdminPellegrinoRoute: typeof AdminPellegrinoRoute
   AdminPesquisaPrecosRoute: typeof AdminPesquisaPrecosRoute
   AdminPopupRoute: typeof AdminPopupRoute
   AdminPostsAutoRoute: typeof AdminPostsAutoRoute
-  AdminPrecificacaoRoute: typeof AdminPrecificacaoRoute
   AdminPrecificarRoute: typeof AdminPrecificarRoute
   AdminProdutosRoute: typeof AdminProdutosRoute
   AdminProspeccionRoute: typeof AdminProspeccionRoute
@@ -4777,13 +4737,11 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMarketplaceRoute: AdminMarketplaceRoute,
   AdminMarketplaceLoteRoute: AdminMarketplaceLoteRoute,
   AdminMetaAdsRoute: AdminMetaAdsRoute,
-  AdminMetaPainelRoute: AdminMetaPainelRoute,
   AdminPagamentosRoute: AdminPagamentosRoute,
   AdminPellegrinoRoute: AdminPellegrinoRoute,
   AdminPesquisaPrecosRoute: AdminPesquisaPrecosRoute,
   AdminPopupRoute: AdminPopupRoute,
   AdminPostsAutoRoute: AdminPostsAutoRoute,
-  AdminPrecificacaoRoute: AdminPrecificacaoRoute,
   AdminPrecificarRoute: AdminPrecificarRoute,
   AdminProdutosRoute: AdminProdutosRoute,
   AdminProspeccionRoute: AdminProspeccionRoute,
