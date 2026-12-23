@@ -371,3 +371,79 @@ export const apagarImagensOrfasFn = createServerFn({ method: "POST" }).handler(a
   }
   return { apagadas, mb: paraMb(bytes) };
 });
+
+// ------------------------------------------------- zerar o Banco de posts (posts + imagens)
+// Todos os arquivos de uploads/instagram e seu tamanho total.
+async function totalImagens() {
+  const fsp = await import("fs/promises");
+  const { pastaUploads, caminhoUpload } = await import("./uploads.server");
+  const pasta = `${pastaUploads()}/instagram`;
+  let nomes: string[] = [];
+  try {
+    const ents = await fsp.readdir(pasta, { withFileTypes: true });
+    nomes = ents.filter((e) => e.isFile()).map((e) => e.name);
+  } catch {
+    return { nomes: [] as string[], bytes: 0 };
+  }
+  let bytes = 0;
+  for (const nome of nomes) {
+    try {
+      bytes += (await fsp.stat(caminhoUpload(`instagram/${nome}`))).size;
+    } catch {
+      /* ignora */
+    }
+  }
+  return { nomes, bytes };
+}
+
+// Ensaio do "zerar": quantos posts (por situação) e quantas imagens/MB existem hoje.
+export const resumoBancoFn = createServerFn({ method: "GET" }).handler(async () => {
+  await admin();
+  const { prisma } = await import("./prisma");
+  const grupos = await prisma.instagram_posts.groupBy({ by: ["status"], _count: { _all: true } });
+  const porStatus: Record<string, number> = {};
+  let posts = 0;
+  for (const g of grupos) {
+    porStatus[g.status] = g._count._all;
+    posts += g._count._all;
+  }
+  const img = await totalImagens();
+  return { posts, porStatus, imagens: img.nomes.length, mb: paraMb(img.bytes) };
+});
+
+// Zera o Banco: apaga TODOS os posts (menos os que estão publicando agora) e TODAS as imagens
+// que não pertencem mais a nenhum post. O que já foi ao Instagram continua lá.
+export const zerarBancoFn = createServerFn({ method: "POST" }).handler(async () => {
+  await admin();
+  const { prisma } = await import("./prisma");
+  const fsp = await import("fs/promises");
+  const { caminhoUpload } = await import("./uploads.server");
+  const del = await prisma.instagram_posts.deleteMany({ where: { status: { not: "PUBLICANDO" } } });
+  // Mídias ainda em uso por algum post restante (ex.: publicando agora) não são apagadas
+  const restantes = await prisma.instagram_posts.findMany({ select: { midias: true } });
+  const manter = new Set<string>();
+  for (const r of restantes) {
+    try {
+      for (const m of JSON.parse(r.midias || "[]") as Array<{ path: string }>)
+        if (m?.path) manter.add(m.path.replace(/^instagram\//, ""));
+    } catch {
+      /* ignora */
+    }
+  }
+  const { nomes } = await totalImagens();
+  let imagens = 0;
+  let bytes = 0;
+  for (const nome of nomes) {
+    if (manter.has(nome)) continue;
+    try {
+      const alvo = caminhoUpload(`instagram/${nome}`);
+      const st = await fsp.stat(alvo).catch(() => null);
+      await fsp.unlink(alvo);
+      imagens++;
+      if (st) bytes += st.size;
+    } catch {
+      /* já sumiu ou sem permissão: ignora */
+    }
+  }
+  return { posts: del.count, imagens, mb: paraMb(bytes) };
+});

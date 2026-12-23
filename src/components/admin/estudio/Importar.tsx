@@ -24,8 +24,10 @@ import {
   apagarImagensOrfasFn,
   apagarPostsSemImagemFn,
   contarImagensOrfasFn,
+  resumoBancoFn,
   salvarPostFn,
   verificarPostsFn,
+  zerarBancoFn,
 } from "@/lib/instagram";
 import { cn } from "@/lib/utils";
 import { Campo, enviarBlob } from "./comum";
@@ -191,6 +193,7 @@ export function Importar() {
     <div className="space-y-4">
       <Verificacao />
       <LimparImagens />
+      <ZerarBanco />
       {pacote && !!Object.keys(feitos).length && (
         <Card className="flex flex-wrap items-center gap-3 border-amber-200 bg-amber-50/60 p-3 text-sm">
           <span className="flex-1">
@@ -559,6 +562,92 @@ function LimparImagens() {
               <Trash2 className="mr-1.5 h-4 w-4" />
             )}
             Apagar {data.orfas} imagens
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+// Zerar o Banco: apaga TODOS os posts e TODAS as imagens (sobras de automações antigas). Mostra
+// os números antes e exige dupla confirmação, porque não dá para desfazer.
+function ZerarBanco() {
+  const qc = useQueryClient();
+  const [apagando, setApagando] = useState(false);
+  const { data, isFetching, refetch } = useQuery({
+    queryKey: ["ig-resumo-banco"],
+    queryFn: () => resumoBancoFn(),
+  });
+  const nomes: Record<string, string> = {
+    AGENDADO: "agendados",
+    PUBLICADO: "publicados",
+    ERRO: "com erro",
+    RASCUNHO: "rascunhos",
+    PUBLICANDO: "publicando agora",
+  };
+  return (
+    <Card className="space-y-3 border-red-200 bg-red-50/40 p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Trash2 className="h-5 w-5 text-red-600" />
+        <p className="flex-1 font-bold">Zerar o Banco de posts</p>
+        <Button size="sm" variant="ghost" onClick={() => refetch()} disabled={isFetching}>
+          {isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Recontar"}
+        </Button>
+      </div>
+      {!data ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Contando posts e imagens…
+        </p>
+      ) : data.posts === 0 && data.imagens === 0 ? (
+        <p className="text-sm text-emerald-700">O Banco já está vazio.</p>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-sm">
+            Apaga <b>{data.posts}</b> posts
+            {Object.keys(data.porStatus).length
+              ? ` (${Object.entries(data.porStatus)
+                  .map(([k, n]) => `${n} ${nomes[k] ?? k.toLowerCase()}`)
+                  .join(" · ")})`
+              : ""}{" "}
+            e <b>{data.imagens}</b> imagens (<b>{data.mb} MB</b>). Os posts que já foram ao
+            Instagram continuam lá; some só o registro aqui. <b>Não dá para desfazer.</b>
+          </p>
+          <Button
+            size="sm"
+            variant="destructive"
+            disabled={apagando}
+            onClick={async () => {
+              if (
+                !window.confirm(
+                  `Zerar o Banco? Apaga ${data.posts} posts e ${data.imagens} imagens (${data.mb} MB) do servidor. Não dá para desfazer.`,
+                )
+              )
+                return;
+              if (!window.confirm("Tem certeza? Esta ação é definitiva.")) return;
+              setApagando(true);
+              try {
+                const r = await zerarBancoFn();
+                toast.success(
+                  `Banco zerado: ${r.posts} posts e ${r.imagens} imagens apagados · ${r.mb} MB liberados.`,
+                );
+                qc.invalidateQueries({ queryKey: ["ig-posts"] });
+                qc.invalidateQueries({ queryKey: ["ig-orfas"] });
+                qc.invalidateQueries({ queryKey: ["ig-verificar"] });
+                qc.invalidateQueries({ queryKey: ["ig-resumo-banco"] });
+                refetch();
+              } catch (e: any) {
+                toast.error(e.message);
+              } finally {
+                setApagando(false);
+              }
+            }}
+          >
+            {apagando ? (
+              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="mr-1.5 h-4 w-4" />
+            )}
+            Zerar tudo ({data.posts} posts · {data.imagens} imagens)
           </Button>
         </div>
       )}
