@@ -61,6 +61,8 @@ import {
   negativaAdsFn,
   sugestoesCampanhaFn,
   criarCampanhaFn,
+  paginasMetaFn,
+  criarCampanhaMetaFn,
   regrasAdsFn,
   salvarRegrasAdsFn,
   aplicarRegrasAdsFn,
@@ -165,7 +167,7 @@ function CentralAnuncios() {
               <RefreshCw className={cn("h-4 w-4", ocupado && "animate-spin")} /> Atualizar agora
             </Button>
           )}
-          {estado.data?.google.pronto && (
+          {(estado.data?.google.pronto || estado.data?.meta.pronto) && (
             <Button size="sm" className="gap-1.5" onClick={() => setCriar(true)}>
               <Plus className="h-4 w-4" /> Criar campanha
             </Button>
@@ -178,7 +180,9 @@ function CentralAnuncios() {
 
       {estado.data && <ChipsStatus e={estado.data} onConfig={() => setConfig(true)} />}
 
-      {criar && <ModalCriar onClose={() => setCriar(false)} aoCriar={recarregar} />}
+      {criar && estado.data && (
+        <ModalCriar estado={estado.data} onClose={() => setCriar(false)} aoCriar={recarregar} />
+      )}
 
       {estado.data && (
         <Dialog open={config} onOpenChange={setConfig}>
@@ -935,12 +939,29 @@ function Automacao() {
   );
 }
 
-// ---------------------------------------------------------------- Criar campanha (Google)
-function ModalCriar({ onClose, aoCriar }: { onClose: () => void; aoCriar: () => void }) {
+// ---------------------------------------------------------------- Criar campanha (Google + Meta)
+function ModalCriar({
+  estado,
+  onClose,
+  aoCriar,
+}: {
+  estado: Awaited<ReturnType<typeof estadoAdsFn>>;
+  onClose: () => void;
+  aoCriar: () => void;
+}) {
+  const [plataforma, setPlataforma] = useState<"GOOGLE" | "META">(
+    estado.google.pronto ? "GOOGLE" : "META",
+  );
   const [foco, setFoco] = useState("");
   const sug = useQuery({
     queryKey: ["ads-sugestoes", foco],
     queryFn: () => sugestoesCampanhaFn({ data: { categoria: foco } }),
+    enabled: estado.google.pronto,
+  });
+  const paginas = useQuery({
+    queryKey: ["ads-paginas-meta"],
+    queryFn: () => paginasMetaFn(),
+    enabled: plataforma === "META" && estado.meta.pronto,
   });
   const [nome, setNome] = useState("");
   const [url, setUrl] = useState("https://agropartsuy.com/");
@@ -954,6 +975,12 @@ function ModalCriar({ onClose, aoCriar }: { onClose: () => void; aoCriar: () => 
   const [descricoes, setDescricoes] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [focoAplicado, setFocoAplicado] = useState<string | null>(null);
+  // Campos do Meta
+  const [pageId, setPageId] = useState("");
+  const [mensagem, setMensagem] = useState("Repuestos agrícolas con envío a todo Uruguay.");
+  const [tituloMeta, setTituloMeta] = useState("Repuestos Agrícolas");
+  const [descMeta, setDescMeta] = useState("Mejor precio y atención por WhatsApp.");
+  const [imagem, setImagem] = useState("");
 
   // Preenche (ou re-preenche ao trocar a categoria foco) com as sugestões do catálogo.
   useEffect(() => {
@@ -1016,177 +1043,338 @@ function ModalCriar({ onClose, aoCriar }: { onClose: () => void; aoCriar: () => 
     }
   };
 
+  const publicarMeta = async () => {
+    if (nome.trim().length < 3) return toast.error("Dê um nome à campanha.");
+    if (!(Number(orc) > 0)) return toast.error("Informe o orçamento diário.");
+    if (!pageId) return toast.error("Escolha a Página do Facebook.");
+    if (!tituloMeta.trim() || !mensagem.trim())
+      return toast.error("Preencha o título e a mensagem.");
+    setEnviando(true);
+    try {
+      await criarCampanhaMetaFn({
+        data: {
+          nome,
+          pageId,
+          orcamentoDiario: Number(orc),
+          url,
+          mensagem,
+          titulo: tituloMeta,
+          descricao: descMeta,
+          imagem,
+        },
+      });
+      toast.success("Campanha criada no Meta — entra PAUSADA. Revise e ative quando quiser.");
+      aoCriar();
+      onClose();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
   const Rotulo = ({ children }: { children: ReactNode }) => (
     <span className="block text-sm font-semibold text-zinc-700">{children}</span>
   );
   const areaCls =
     "mt-1 w-full rounded-md border border-zinc-300 p-2 text-sm focus:border-primary focus:outline-none";
+  const abaCls = (ativo: boolean) =>
+    cn(
+      "rounded-full px-3 py-1.5 text-sm font-semibold",
+      ativo ? "bg-primary text-white" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200",
+    );
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" /> Criar campanha de Busca (Google)
+            <Sparkles className="h-5 w-5 text-primary" /> Criar campanha
           </DialogTitle>
           <DialogDescription>
-            Palavras e textos pré-preenchidos a partir do seu catálogo. A campanha entra{" "}
-            <b>pausada</b> para você revisar antes de gastar.
+            A campanha entra <b>pausada</b> para você revisar antes de gastar.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
-          <label className="block rounded-md bg-primary/5 p-2">
-            <Rotulo>Focar numa categoria do catálogo (opcional)</Rotulo>
-            <span className="text-xs text-zinc-500">
-              Escolha e o assistente gera palavras e textos focados nela.
-            </span>
-            <select
-              value={foco}
-              onChange={(e) => {
-                setFoco(e.target.value);
-                setFocoAplicado(null);
-              }}
-              className="mt-1 w-full rounded-md border border-zinc-300 p-2 text-sm"
+        <div className="flex gap-2">
+          {estado.google.pronto && (
+            <button
+              className={abaCls(plataforma === "GOOGLE")}
+              onClick={() => setPlataforma("GOOGLE")}
             >
-              <option value="">Geral (toda a loja)</option>
-              {(sug.data?.categorias ?? []).map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
+              Google · Busca
+            </button>
+          )}
+          {estado.meta.pronto && (
+            <button className={abaCls(plataforma === "META")} onClick={() => setPlataforma("META")}>
+              Meta · Tráfego
+            </button>
+          )}
+        </div>
 
-          <label className="block">
-            <Rotulo>Nome da campanha</Rotulo>
-            <Input
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              placeholder="Ex.: Repuestos Uruguay - Busca 2"
-              className="mt-1"
-            />
-          </label>
+        {plataforma === "META" ? (
+          <div className="mt-3 space-y-3">
+            {!estado.meta.pronto ? (
+              <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">
+                O Meta não está conectado. Abra <b>Configurar contas</b> e cole o token do Meta
+                primeiro.
+              </p>
+            ) : (
+              <>
+                <label className="block">
+                  <Rotulo>Nome da campanha</Rotulo>
+                  <Input
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    placeholder="Ex.: Tráfego site - Uruguai"
+                    className="mt-1"
+                  />
+                </label>
+                <label className="block">
+                  <Rotulo>Página do Facebook</Rotulo>
+                  {paginas.isLoading ? (
+                    <p className="text-xs text-zinc-500">Carregando páginas…</p>
+                  ) : paginas.data?.length ? (
+                    <select
+                      value={pageId}
+                      onChange={(e) => setPageId(e.target.value)}
+                      className="mt-1 w-full rounded-md border border-zinc-300 p-2 text-sm"
+                    >
+                      <option value="">Escolha…</option>
+                      {paginas.data.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.nome}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Input
+                      value={pageId}
+                      onChange={(e) => setPageId(e.target.value)}
+                      placeholder="ID da Página (o token não listou nenhuma)"
+                      className="mt-1"
+                    />
+                  )}
+                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <Rotulo>Orçamento diário (R$)</Rotulo>
+                    <Input
+                      type="number"
+                      value={orc}
+                      onChange={(e) => setOrc(e.target.value)}
+                      className="mt-1"
+                    />
+                  </label>
+                  <label className="block">
+                    <Rotulo>Link de destino</Rotulo>
+                    <Input value={url} onChange={(e) => setUrl(e.target.value)} className="mt-1" />
+                  </label>
+                </div>
+                <label className="block">
+                  <Rotulo>Título do anúncio</Rotulo>
+                  <Input
+                    value={tituloMeta}
+                    onChange={(e) => setTituloMeta(e.target.value)}
+                    className="mt-1"
+                  />
+                </label>
+                <label className="block">
+                  <Rotulo>Mensagem (texto principal)</Rotulo>
+                  <textarea
+                    value={mensagem}
+                    onChange={(e) => setMensagem(e.target.value)}
+                    rows={3}
+                    className={areaCls}
+                  />
+                </label>
+                <label className="block">
+                  <Rotulo>Descrição (opcional)</Rotulo>
+                  <Input
+                    value={descMeta}
+                    onChange={(e) => setDescMeta(e.target.value)}
+                    className="mt-1"
+                  />
+                </label>
+                <label className="block">
+                  <Rotulo>Imagem (URL, opcional)</Rotulo>
+                  <Input
+                    value={imagem}
+                    onChange={(e) => setImagem(e.target.value)}
+                    placeholder="https://agropartsuy.com/…/foto.jpg"
+                    className="mt-1"
+                  />
+                </label>
+                <div className="flex items-center justify-end gap-2 border-t pt-3">
+                  <Button variant="ghost" onClick={onClose} disabled={enviando}>
+                    Cancelar
+                  </Button>
+                  <Button className="gap-1.5" onClick={publicarMeta} disabled={enviando}>
+                    {enviando ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Plus className="h-4 w-4" />
+                    )}
+                    Criar (pausada)
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="mt-3 space-y-3">
+            <label className="block rounded-md bg-primary/5 p-2">
+              <Rotulo>Focar numa categoria do catálogo (opcional)</Rotulo>
+              <span className="text-xs text-zinc-500">
+                Escolha e o assistente gera palavras e textos focados nela.
+              </span>
+              <select
+                value={foco}
+                onChange={(e) => {
+                  setFoco(e.target.value);
+                  setFocoAplicado(null);
+                }}
+                className="mt-1 w-full rounded-md border border-zinc-300 p-2 text-sm"
+              >
+                <option value="">Geral (toda a loja)</option>
+                {(sug.data?.categorias ?? []).map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <label className="block">
-            <Rotulo>Página de destino (URL final)</Rotulo>
-            <Input value={url} onChange={(e) => setUrl(e.target.value)} className="mt-1" />
-          </label>
-
-          <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <Rotulo>Orçamento diário (R$)</Rotulo>
+              <Rotulo>Nome da campanha</Rotulo>
               <Input
-                type="number"
-                value={orc}
-                onChange={(e) => setOrc(e.target.value)}
+                value={nome}
+                onChange={(e) => setNome(e.target.value)}
+                placeholder="Ex.: Repuestos Uruguay - Busca 2"
                 className="mt-1"
               />
             </label>
-            <div>
-              <Rotulo>Estratégia de lance</Rotulo>
-              <div className="mt-1 flex gap-2">
-                <select
-                  value={lance}
-                  onChange={(e) => setLance(e.target.value as "manual" | "cliques")}
-                  className="flex-1 rounded-md border border-zinc-300 p-2 text-sm"
-                >
-                  <option value="manual">CPC manual</option>
-                  <option value="cliques">Maximizar cliques</option>
-                </select>
-                {lance === "manual" && (
-                  <Input
-                    type="number"
-                    value={cpc}
-                    onChange={(e) => setCpc(e.target.value)}
-                    className="w-24"
-                    placeholder="CPC máx"
-                  />
-                )}
+
+            <label className="block">
+              <Rotulo>Página de destino (URL final)</Rotulo>
+              <Input value={url} onChange={(e) => setUrl(e.target.value)} className="mt-1" />
+            </label>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <Rotulo>Orçamento diário (R$)</Rotulo>
+                <Input
+                  type="number"
+                  value={orc}
+                  onChange={(e) => setOrc(e.target.value)}
+                  className="mt-1"
+                />
+              </label>
+              <div>
+                <Rotulo>Estratégia de lance</Rotulo>
+                <div className="mt-1 flex gap-2">
+                  <select
+                    value={lance}
+                    onChange={(e) => setLance(e.target.value as "manual" | "cliques")}
+                    className="flex-1 rounded-md border border-zinc-300 p-2 text-sm"
+                  >
+                    <option value="manual">CPC manual</option>
+                    <option value="cliques">Maximizar cliques</option>
+                  </select>
+                  {lance === "manual" && (
+                    <Input
+                      type="number"
+                      value={cpc}
+                      onChange={(e) => setCpc(e.target.value)}
+                      className="w-24"
+                      placeholder="CPC máx"
+                    />
+                  )}
+                </div>
               </div>
             </div>
-          </div>
 
-          <label className="block">
-            <Rotulo>Localização</Rotulo>
-            <span className="text-xs text-zinc-500">
-              Vazio = todo o Uruguai. Ou liste cidades (uma por linha ou separadas por vírgula).
-            </span>
-            <textarea
-              value={cidades}
-              onChange={(e) => setCidades(e.target.value)}
-              rows={2}
-              placeholder="Montevideo, Canelones, Salto…"
-              className={areaCls}
-            />
-          </label>
+            <label className="block">
+              <Rotulo>Localização</Rotulo>
+              <span className="text-xs text-zinc-500">
+                Vazio = todo o Uruguai. Ou liste cidades (uma por linha ou separadas por vírgula).
+              </span>
+              <textarea
+                value={cidades}
+                onChange={(e) => setCidades(e.target.value)}
+                rows={2}
+                placeholder="Montevideo, Canelones, Salto…"
+                className={areaCls}
+              />
+            </label>
 
-          <div>
-            <div className="flex items-center justify-between">
-              <Rotulo>Palavras-chave ({listaPalavras.length})</Rotulo>
-              <select
-                value={corresp}
-                onChange={(e) => setCorresp(e.target.value)}
-                className="rounded-md border border-zinc-300 p-1 text-xs"
-              >
-                <option value="Ampla">Ampla</option>
-                <option value="Frase">Frase</option>
-                <option value="Exata">Exata</option>
-              </select>
+            <div>
+              <div className="flex items-center justify-between">
+                <Rotulo>Palavras-chave ({listaPalavras.length})</Rotulo>
+                <select
+                  value={corresp}
+                  onChange={(e) => setCorresp(e.target.value)}
+                  className="rounded-md border border-zinc-300 p-1 text-xs"
+                >
+                  <option value="Ampla">Ampla</option>
+                  <option value="Frase">Frase</option>
+                  <option value="Exata">Exata</option>
+                </select>
+              </div>
+              <textarea
+                value={palavras}
+                onChange={(e) => setPalavras(e.target.value)}
+                rows={6}
+                className={areaCls}
+                placeholder="uma palavra-chave por linha"
+              />
             </div>
-            <textarea
-              value={palavras}
-              onChange={(e) => setPalavras(e.target.value)}
-              rows={6}
-              className={areaCls}
-              placeholder="uma palavra-chave por linha"
-            />
+
+            <label className="block">
+              <Rotulo>
+                Títulos do anúncio ({listaTitulos.length}/15){" "}
+                {tLongos > 0 && <span className="text-red-600">· {tLongos} acima de 30</span>}
+              </Rotulo>
+              <span className="text-xs text-zinc-500">Até 30 caracteres cada · mínimo 3.</span>
+              <textarea
+                value={titulos}
+                onChange={(e) => setTitulos(e.target.value)}
+                rows={6}
+                className={areaCls}
+                placeholder="um título por linha"
+              />
+            </label>
+
+            <label className="block">
+              <Rotulo>
+                Descrições ({listaDesc.length}/4){" "}
+                {dLongos > 0 && <span className="text-red-600">· {dLongos} acima de 90</span>}
+              </Rotulo>
+              <span className="text-xs text-zinc-500">Até 90 caracteres cada · mínimo 2.</span>
+              <textarea
+                value={descricoes}
+                onChange={(e) => setDescricoes(e.target.value)}
+                rows={4}
+                className={areaCls}
+                placeholder="uma descrição por linha"
+              />
+            </label>
+
+            <div className="flex items-center justify-end gap-2 border-t pt-3">
+              <Button variant="ghost" onClick={onClose} disabled={enviando}>
+                Cancelar
+              </Button>
+              <Button className="gap-1.5" onClick={publicar} disabled={enviando}>
+                {enviando ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+                Criar (pausada)
+              </Button>
+            </div>
           </div>
-
-          <label className="block">
-            <Rotulo>
-              Títulos do anúncio ({listaTitulos.length}/15){" "}
-              {tLongos > 0 && <span className="text-red-600">· {tLongos} acima de 30</span>}
-            </Rotulo>
-            <span className="text-xs text-zinc-500">Até 30 caracteres cada · mínimo 3.</span>
-            <textarea
-              value={titulos}
-              onChange={(e) => setTitulos(e.target.value)}
-              rows={6}
-              className={areaCls}
-              placeholder="um título por linha"
-            />
-          </label>
-
-          <label className="block">
-            <Rotulo>
-              Descrições ({listaDesc.length}/4){" "}
-              {dLongos > 0 && <span className="text-red-600">· {dLongos} acima de 90</span>}
-            </Rotulo>
-            <span className="text-xs text-zinc-500">Até 90 caracteres cada · mínimo 2.</span>
-            <textarea
-              value={descricoes}
-              onChange={(e) => setDescricoes(e.target.value)}
-              rows={4}
-              className={areaCls}
-              placeholder="uma descrição por linha"
-            />
-          </label>
-
-          <div className="flex items-center justify-end gap-2 border-t pt-3">
-            <Button variant="ghost" onClick={onClose} disabled={enviando}>
-              Cancelar
-            </Button>
-            <Button className="gap-1.5" onClick={publicar} disabled={enviando}>
-              {enviando ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="h-4 w-4" />
-              )}
-              Criar (pausada)
-            </Button>
-          </div>
-        </div>
+        )}
       </DialogContent>
     </Dialog>
   );

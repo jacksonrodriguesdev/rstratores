@@ -338,6 +338,88 @@ export async function dashboardMeta(ini: string, fim: string) {
   };
 }
 
+// ---------- Criar campanha de Tráfego (Meta) ----------
+// Páginas do Facebook que o token enxerga (para o criativo do anúncio)
+export async function paginasMeta(): Promise<Array<{ id: string; nome: string }>> {
+  const j = await chamar("me/accounts", { fields: "id,name", limit: "100" }).catch(() => ({
+    data: [],
+  }));
+  return (j.data ?? []).map((p: any) => ({ id: String(p.id), nome: String(p.name ?? p.id) }));
+}
+
+export type NovaCampanhaMeta = {
+  nome: string;
+  pageId: string;
+  orcamentoDiario: number; // moeda da conta
+  url: string;
+  mensagem: string;
+  titulo: string;
+  descricao: string;
+  imagem: string; // URL (opcional)
+};
+
+export async function criarCampanhaTrafegoMeta(d: NovaCampanhaMeta) {
+  const c = await cfg();
+  if (!c.conta) throw new Error("Meta: configure a conta de anúncios.");
+  // 1) Campanha (objetivo Tráfego, pausada)
+  const camp = await chamar(
+    `${c.conta}/campaigns`,
+    {
+      name: d.nome,
+      objective: "OUTCOME_TRAFFIC",
+      status: "PAUSED",
+      special_ad_categories: "[]",
+    },
+    "POST",
+  );
+  const campaignId = String(camp.id);
+  // 2) Conjunto (orçamento diário, Uruguai, otimiza para cliques no link)
+  const adset = await chamar(
+    `${c.conta}/adsets`,
+    {
+      name: `${d.nome} · conjunto`,
+      campaign_id: campaignId,
+      daily_budget: String(Math.round(d.orcamentoDiario * 100)),
+      billing_event: "IMPRESSIONS",
+      optimization_goal: "LINK_CLICKS",
+      bid_strategy: "LOWEST_COST_WITHOUT_CAP",
+      targeting: JSON.stringify({ geo_locations: { countries: ["UY"] } }),
+      status: "PAUSED",
+    },
+    "POST",
+  );
+  const adsetId = String(adset.id);
+  // 3) Criativo (usa a Página + link para o site)
+  const story = {
+    page_id: d.pageId,
+    link_data: {
+      message: d.mensagem,
+      link: d.url,
+      name: d.titulo,
+      description: d.descricao,
+      ...(d.imagem ? { picture: d.imagem } : {}),
+    },
+  };
+  const creative = await chamar(
+    `${c.conta}/adcreatives`,
+    { name: `${d.nome} · criativo`, object_story_spec: JSON.stringify(story) },
+    "POST",
+  );
+  const creativeId = String(creative.id);
+  // 4) Anúncio (pausado)
+  const ad = await chamar(
+    `${c.conta}/ads`,
+    {
+      name: `${d.nome} · anúncio`,
+      adset_id: adsetId,
+      creative: JSON.stringify({ creative_id: creativeId }),
+      status: "PAUSED",
+    },
+    "POST",
+  );
+  return { id: campaignId, adId: String(ad.id) };
+}
+
 export async function statusMeta(id: string, ativa: boolean) {
   await chamar(id, { status: ativa ? "ACTIVE" : "PAUSED" }, "POST");
 }

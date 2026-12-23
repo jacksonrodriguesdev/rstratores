@@ -778,6 +778,48 @@ export async function criarCampanha(p: Plataforma, d: google.NovaCampanhaGoogle,
   }
 }
 
+export async function paginasMeta() {
+  return meta.paginasMeta();
+}
+
+export async function criarCampanhaMeta(d: meta.NovaCampanhaMeta, adminId: number) {
+  await garantirTabelasAds();
+  if (!(await meta.metaConfigurado()))
+    throw new Error("Meta não está conectado. Religue o Meta em “Configurar contas”.");
+  const nome = d.nome.trim();
+  if (nome.length < 3) throw new Error("Dê um nome à campanha.");
+  if (!(d.orcamentoDiario > 0)) throw new Error("Informe o orçamento diário.");
+  if (!d.pageId) throw new Error("Escolha a Página do Facebook do anúncio.");
+  if (!/^https?:\/\//i.test(d.url)) throw new Error("A URL precisa começar com http(s)://.");
+  if (!d.titulo.trim() || !d.mensagem.trim())
+    throw new Error("Preencha o título e a mensagem do anúncio.");
+  try {
+    const r = await meta.criarCampanhaTrafegoMeta({ ...d, nome });
+    await registrar({
+      plataforma: "META",
+      id: r.id || "nova",
+      nome,
+      acao: "CRIAR",
+      para: `R$ ${d.orcamentoDiario}/dia`,
+      adminId,
+      ok: true,
+    });
+    void sincronizarPlataforma("META").catch(() => {});
+    return { ...r, nome };
+  } catch (e: any) {
+    await registrar({
+      plataforma: "META",
+      id: "nova",
+      nome,
+      acao: "CRIAR",
+      adminId,
+      ok: false,
+      erro: String(e?.message ?? e),
+    });
+    throw e;
+  }
+}
+
 // ---------- Regras automáticas (opt-in, conservadoras) ----------
 export type RegrasAds = {
   negativarAtivo: boolean;

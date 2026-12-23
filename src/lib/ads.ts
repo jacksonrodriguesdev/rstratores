@@ -80,6 +80,29 @@ export const sugestoesCampanhaFn = createServerFn({ method: "GET" })
     return (await ads()).sugestoesCampanha(data.categoria);
   });
 
+export const paginasMetaFn = createServerFn({ method: "GET" }).handler(async () => {
+  await admin();
+  return (await ads()).paginasMeta();
+});
+
+export const criarCampanhaMetaFn = createServerFn({ method: "POST" })
+  .validator((d: any) => ({
+    nome: String(d?.nome ?? "").slice(0, 120),
+    pageId: String(d?.pageId ?? "")
+      .replace(/[^\d]/g, "")
+      .slice(0, 40),
+    orcamentoDiario: Math.round(Number(d?.orcamentoDiario) * 100) / 100,
+    url: String(d?.url ?? "").slice(0, 500),
+    mensagem: String(d?.mensagem ?? "").slice(0, 500),
+    titulo: String(d?.titulo ?? "").slice(0, 120),
+    descricao: String(d?.descricao ?? "").slice(0, 200),
+    imagem: String(d?.imagem ?? "").slice(0, 500),
+  }))
+  .handler(async ({ data }) => {
+    const s = await admin();
+    return (await ads()).criarCampanhaMeta(data, s.id);
+  });
+
 export const regrasAdsFn = createServerFn({ method: "GET" }).handler(async () => {
   await admin();
   return (await ads()).lerRegras();
