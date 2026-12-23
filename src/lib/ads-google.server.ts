@@ -550,6 +550,140 @@ export async function dashboardGoogle(ini: string, fim: string) {
   return { moeda: conta.moeda, dispositivos, horas, diasSemana, locais: cidades };
 }
 
+// ---------- Criar campanha de Busca (Search) ----------
+export type NovaCampanhaGoogle = {
+  nome: string;
+  orcamentoDiario: number; // moeda da conta (R$)
+  lance: "manual" | "cliques";
+  cpcMax: number | null; // R$, só no lance manual
+  cidades: string[]; // vazio = todo o Uruguai
+  palavras: string[];
+  correspondencia: string; // Ampla | Frase | Exata
+  titulos: string[]; // RSA (3–15, até 30 caracteres)
+  descricoes: string[]; // RSA (2–4, até 90 caracteres)
+  url: string;
+};
+const URUGUAI = "geoTargetConstants/2858";
+const ESPANHOL = "languageConstants/1003";
+
+// Resolve nomes de cidades do Uruguai para os IDs do Google (vazio = país inteiro)
+async function resolverCidadesUY(nomes: string[]): Promise<string[]> {
+  if (!nomes.length) return [URUGUAI];
+  const rows = await gaql(
+    `SELECT geo_target_constant.resource_name, geo_target_constant.name
+     FROM geo_target_constant
+     WHERE geo_target_constant.country_code = 'UY' AND geo_target_constant.status = 'ENABLED'`,
+  ).catch(() => [] as any[]);
+  const norm = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  const querem = new Set(nomes.map(norm));
+  const achados: string[] = [];
+  for (const r of rows) {
+    const nm = norm(String(r.geoTargetConstant?.name ?? ""));
+    const rn = String(r.geoTargetConstant?.resourceName ?? "");
+    if (nm && rn && querem.has(nm) && !achados.includes(rn)) achados.push(rn);
+  }
+  return achados.length ? achados : [URUGUAI];
+}
+
+export async function criarCampanhaBuscaGoogle(d: NovaCampanhaGoogle) {
+  const c = await lerConfig();
+  const cid = c.cliente;
+  const R = (t: string, n: number) => `customers/${cid}/${t}/${n}`;
+  const emMicros = (v: number) => String(Math.round(v * 1e6));
+  const locais = await resolverCidadesUY(d.cidades);
+  const matchType = correspOrigem(d.correspondencia);
+
+  const campanha: any = {
+    resourceName: R("campaigns", -2),
+    name: d.nome,
+    // Começa PAUSADA para você revisar antes de gastar
+    status: "PAUSED",
+    advertisingChannelType: "SEARCH",
+    campaignBudget: R("campaignBudgets", -1),
+    networkSettings: {
+      targetGoogleSearch: true,
+      targetSearchNetwork: true,
+      targetContentNetwork: false,
+      targetPartnerSearchNetwork: false,
+    },
+  };
+  if (d.lance === "cliques") campanha.targetSpend = {};
+  else campanha.manualCpc = { enhancedCpcEnabled: false };
+
+  const grupo: any = {
+    resourceName: R("adGroups", -3),
+    name: `${d.nome} · grupo`,
+    campaign: R("campaigns", -2),
+    status: "ENABLED",
+    type: "SEARCH_STANDARD",
+  };
+  if (d.lance === "manual") grupo.cpcBidMicros = emMicros(d.cpcMax && d.cpcMax > 0 ? d.cpcMax : 2);
+
+  const ops: any[] = [
+    {
+      campaignBudgetOperation: {
+        create: {
+          resourceName: R("campaignBudgets", -1),
+          name: `${d.nome} · orçamento ${Date.now()}`,
+          amountMicros: emMicros(d.orcamentoDiario),
+          deliveryMethod: "STANDARD",
+          explicitlyShared: false,
+        },
+      },
+    },
+    { campaignOperation: { create: campanha } },
+    { adGroupOperation: { create: grupo } },
+    {
+      adGroupAdOperation: {
+        create: {
+          adGroup: R("adGroups", -3),
+          status: "ENABLED",
+          ad: {
+            finalUrls: [d.url],
+            responsiveSearchAd: {
+              headlines: d.titulos.map((text) => ({ text })),
+              descriptions: d.descricoes.map((text) => ({ text })),
+            },
+          },
+        },
+      },
+    },
+    ...d.palavras.map((text, i) => ({
+      adGroupCriterionOperation: {
+        create: {
+          resourceName: R("adGroupCriteria", -100 - i),
+          adGroup: R("adGroups", -3),
+          status: "ENABLED",
+          keyword: { text, matchType },
+        },
+      },
+    })),
+    ...locais.map((loc) => ({
+      campaignCriterionOperation: {
+        create: { campaign: R("campaigns", -2), location: { geoTargetConstant: loc } },
+      },
+    })),
+    {
+      campaignCriterionOperation: {
+        create: { campaign: R("campaigns", -2), language: { languageConstant: ESPANHOL } },
+      },
+    },
+  ];
+
+  const resp = await chamar("googleAds:mutate", {
+    mutateOperations: ops,
+    responseContentType: "RESOURCE_NAME_ONLY",
+  });
+  const results: any[] = resp?.mutateOperationResponses ?? [];
+  const nomeRec = results.find((r) => r.campaignResult)?.campaignResult?.resourceName ?? "";
+  return { id: String(nomeRec.split("/").pop() ?? ""), cidades: locais.length };
+}
+
 export async function negativaCampanhaGoogle(campanhaId: string, texto: string, corresp: string) {
   const c = await lerConfig();
   await chamar("campaignCriteria:mutate", {

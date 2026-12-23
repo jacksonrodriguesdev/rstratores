@@ -641,6 +641,108 @@ export async function adicionarNegativa(
   }
 }
 
+// ---------- Criar campanha (Google, Busca) ----------
+// Sugestões de palavras-chave e textos a partir do catálogo
+export async function sugestoesCampanha() {
+  const [cats, marcasRows] = await Promise.all([
+    prisma.categories.findMany({
+      where: { linha: "AGRICOLA" },
+      select: { nome: true },
+      take: 40,
+    }),
+    prisma.products
+      .groupBy({
+        by: ["marca"],
+        where: { linha: "AGRICOLA", marca: { not: null } },
+        _count: { sku: true },
+        orderBy: { _count: { sku: "desc" } },
+        take: 12,
+      })
+      .catch(() => [] as Array<{ marca: string | null }>),
+  ]);
+  const marcas = marcasRows.map((m) => (m.marca ?? "").trim()).filter(Boolean);
+  const nomesCat = cats.map((c) => c.nome.trim()).filter(Boolean);
+  const corte = (s: string, n: number) => s.slice(0, n).trim();
+
+  const kw = new Set<string>([
+    "repuestos agrícolas",
+    "repuestos para tractores",
+    "repuestos para cosechadoras",
+    "repuestos uruguay",
+  ]);
+  marcas.slice(0, 8).forEach((m) => kw.add(`repuestos ${m.toLowerCase()}`));
+  nomesCat.slice(0, 8).forEach((c) => kw.add(`repuestos ${c.toLowerCase()}`));
+
+  const titulos = [
+    ...new Set(
+      [
+        "Repuestos Agrícolas",
+        "Envíos a todo Uruguay",
+        "Repuestos para Tractores",
+        "Mejor Precio del Mercado",
+        "Atención por WhatsApp",
+        "Entrega Rápida",
+        "Amplio Stock",
+        ...marcas.slice(0, 5).map((m) => `Repuestos ${m}`),
+      ].map((t) => corte(t, 30)),
+    ),
+  ].filter((t) => t.length >= 3 && t.length <= 30);
+
+  const descricoes = [
+    "Repuestos agrícolas con envío a todo Uruguay. Marcas líderes y el mejor precio.",
+    "Tractores, cosechadoras y más. Pedí tu presupuesto por WhatsApp hoy mismo.",
+    "Amplio stock de repuestos. Atención rápida y envíos a todo el país.",
+  ].map((d) => corte(d, 90));
+
+  return { keywords: [...kw], titulos, descricoes, url: "https://agropartsuy.com/" };
+}
+
+export async function criarCampanha(p: Plataforma, d: google.NovaCampanhaGoogle, adminId: number) {
+  if (p !== "GOOGLE") throw new Error("Por enquanto só dá para criar campanha no Google Ads.");
+  await garantirTabelasAds();
+  const nome = d.nome.trim();
+  if (nome.length < 3) throw new Error("Dê um nome à campanha.");
+  if (!(d.orcamentoDiario > 0)) throw new Error("Informe o orçamento diário (R$).");
+  if (!/^https?:\/\//i.test(d.url)) throw new Error("A URL final precisa começar com http(s)://.");
+  const palavras = d.palavras.map((s) => s.trim()).filter(Boolean);
+  if (!palavras.length) throw new Error("Adicione pelo menos uma palavra-chave.");
+  const titulos = d.titulos.map((s) => s.trim()).filter((s) => s && s.length <= 30);
+  const descricoes = d.descricoes.map((s) => s.trim()).filter((s) => s && s.length <= 90);
+  if (titulos.length < 3)
+    throw new Error("O anúncio precisa de pelo menos 3 títulos (até 30 caracteres).");
+  if (descricoes.length < 2)
+    throw new Error("O anúncio precisa de pelo menos 2 descrições (até 90 caracteres).");
+
+  const dados: google.NovaCampanhaGoogle = { ...d, nome, palavras, titulos, descricoes };
+  try {
+    const r = await google.criarCampanhaBuscaGoogle(dados);
+    await registrar({
+      plataforma: p,
+      id: r.id || "nova",
+      nome,
+      acao: "CRIAR",
+      para: `R$ ${d.orcamentoDiario}/dia`,
+      adminId,
+      ok: true,
+    });
+    // Importa a nova campanha para ela aparecer no painel
+    void sincronizarPlataforma("GOOGLE").catch(() => {});
+    return { ...r, nome };
+  } catch (e: any) {
+    await registrar({
+      plataforma: p,
+      id: "nova",
+      nome,
+      acao: "CRIAR",
+      para: `R$ ${d.orcamentoDiario}/dia`,
+      adminId,
+      ok: false,
+      erro: String(e?.message ?? e),
+    });
+    throw e;
+  }
+}
+
 // ---------- Relatório ----------
 const norm = (s: string) =>
   s

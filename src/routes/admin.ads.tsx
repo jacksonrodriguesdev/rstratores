@@ -32,6 +32,8 @@ import {
   Ban,
   ExternalLink,
   Settings,
+  Plus,
+  Sparkles,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -57,6 +59,8 @@ import {
   statusItemAdsFn,
   lanceKeywordAdsFn,
   negativaAdsFn,
+  sugestoesCampanhaFn,
+  criarCampanhaFn,
 } from "@/lib/ads";
 import { cn } from "@/lib/utils";
 
@@ -85,6 +89,7 @@ function CentralAnuncios() {
   const [dias, setDias] = useState(30);
   const [ocupado, setOcupado] = useState(false);
   const [config, setConfig] = useState(false);
+  const [criar, setCriar] = useState(false);
   useEffect(() => {
     if (gads === "ok") toast.success("Google Ads conectado. Importando as campanhas…");
     if (gads === "erro") toast.error(msg || "Não foi possível conectar o Google Ads.");
@@ -157,6 +162,11 @@ function CentralAnuncios() {
               <RefreshCw className={cn("h-4 w-4", ocupado && "animate-spin")} /> Atualizar agora
             </Button>
           )}
+          {estado.data?.google.pronto && (
+            <Button size="sm" className="gap-1.5" onClick={() => setCriar(true)}>
+              <Plus className="h-4 w-4" /> Criar campanha
+            </Button>
+          )}
           <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setConfig(true)}>
             <Settings className="h-4 w-4" /> Configurar contas
           </Button>
@@ -164,6 +174,8 @@ function CentralAnuncios() {
       </div>
 
       {estado.data && <ChipsStatus e={estado.data} onConfig={() => setConfig(true)} />}
+
+      {criar && <ModalCriar onClose={() => setCriar(false)} aoCriar={recarregar} />}
 
       {estado.data && (
         <Dialog open={config} onOpenChange={setConfig}>
@@ -742,6 +754,234 @@ function Dashboard({ dias }: { dias: number }) {
         </>
       )}
     </Card>
+  );
+}
+
+// ---------------------------------------------------------------- Criar campanha (Google)
+function ModalCriar({ onClose, aoCriar }: { onClose: () => void; aoCriar: () => void }) {
+  const sug = useQuery({ queryKey: ["ads-sugestoes"], queryFn: () => sugestoesCampanhaFn() });
+  const [nome, setNome] = useState("");
+  const [url, setUrl] = useState("https://agropartsuy.com/");
+  const [orc, setOrc] = useState("35");
+  const [lance, setLance] = useState<"manual" | "cliques">("manual");
+  const [cpc, setCpc] = useState("2");
+  const [cidades, setCidades] = useState("");
+  const [corresp, setCorresp] = useState("Frase");
+  const [palavras, setPalavras] = useState("");
+  const [titulos, setTitulos] = useState("");
+  const [descricoes, setDescricoes] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [preenchido, setPreenchido] = useState(false);
+
+  useEffect(() => {
+    if (sug.data && !preenchido) {
+      setPalavras((p) => p || sug.data.keywords.join("\n"));
+      setTitulos((t) => t || sug.data.titulos.join("\n"));
+      setDescricoes((d) => d || sug.data.descricoes.join("\n"));
+      setUrl((u) => u || sug.data.url);
+      setPreenchido(true);
+    }
+  }, [sug.data, preenchido]);
+
+  const linhas = (s: string) =>
+    s
+      .split(/\r?\n/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+  const listaTitulos = linhas(titulos);
+  const listaDesc = linhas(descricoes);
+  const listaPalavras = linhas(palavras);
+  const tLongos = listaTitulos.filter((t) => t.length > 30).length;
+  const dLongos = listaDesc.filter((d) => d.length > 90).length;
+
+  const publicar = async () => {
+    if (nome.trim().length < 3) return toast.error("Dê um nome à campanha.");
+    if (!(Number(orc) > 0)) return toast.error("Informe o orçamento diário.");
+    if (listaPalavras.length < 1) return toast.error("Adicione ao menos uma palavra-chave.");
+    if (listaTitulos.length < 3) return toast.error("Mínimo de 3 títulos (até 30 caracteres).");
+    if (listaDesc.length < 2) return toast.error("Mínimo de 2 descrições (até 90 caracteres).");
+    if (tLongos || dLongos) return toast.error("Há títulos/descrições acima do limite.");
+    setEnviando(true);
+    try {
+      await criarCampanhaFn({
+        data: {
+          plataforma: "GOOGLE",
+          nome,
+          orcamentoDiario: Number(orc),
+          lance,
+          cpcMax: lance === "manual" ? Number(cpc) : null,
+          cidades: cidades
+            .split(/[\n,;]+/)
+            .map((x) => x.trim())
+            .filter(Boolean),
+          palavras: listaPalavras,
+          correspondencia: corresp,
+          titulos: listaTitulos,
+          descricoes: listaDesc,
+          url,
+        },
+      });
+      toast.success("Campanha criada — ela entra PAUSADA. Revise e ative quando quiser.");
+      aoCriar();
+      onClose();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const Rotulo = ({ children }: { children: ReactNode }) => (
+    <span className="block text-sm font-semibold text-zinc-700">{children}</span>
+  );
+  const areaCls =
+    "mt-1 w-full rounded-md border border-zinc-300 p-2 text-sm focus:border-primary focus:outline-none";
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" /> Criar campanha de Busca (Google)
+          </DialogTitle>
+          <DialogDescription>
+            Palavras e textos pré-preenchidos a partir do seu catálogo. A campanha entra{" "}
+            <b>pausada</b> para você revisar antes de gastar.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          <label className="block">
+            <Rotulo>Nome da campanha</Rotulo>
+            <Input
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              placeholder="Ex.: Repuestos Uruguay - Busca 2"
+              className="mt-1"
+            />
+          </label>
+
+          <label className="block">
+            <Rotulo>Página de destino (URL final)</Rotulo>
+            <Input value={url} onChange={(e) => setUrl(e.target.value)} className="mt-1" />
+          </label>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <Rotulo>Orçamento diário (R$)</Rotulo>
+              <Input
+                type="number"
+                value={orc}
+                onChange={(e) => setOrc(e.target.value)}
+                className="mt-1"
+              />
+            </label>
+            <div>
+              <Rotulo>Estratégia de lance</Rotulo>
+              <div className="mt-1 flex gap-2">
+                <select
+                  value={lance}
+                  onChange={(e) => setLance(e.target.value as "manual" | "cliques")}
+                  className="flex-1 rounded-md border border-zinc-300 p-2 text-sm"
+                >
+                  <option value="manual">CPC manual</option>
+                  <option value="cliques">Maximizar cliques</option>
+                </select>
+                {lance === "manual" && (
+                  <Input
+                    type="number"
+                    value={cpc}
+                    onChange={(e) => setCpc(e.target.value)}
+                    className="w-24"
+                    placeholder="CPC máx"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
+          <label className="block">
+            <Rotulo>Localização</Rotulo>
+            <span className="text-xs text-zinc-500">
+              Vazio = todo o Uruguai. Ou liste cidades (uma por linha ou separadas por vírgula).
+            </span>
+            <textarea
+              value={cidades}
+              onChange={(e) => setCidades(e.target.value)}
+              rows={2}
+              placeholder="Montevideo, Canelones, Salto…"
+              className={areaCls}
+            />
+          </label>
+
+          <div>
+            <div className="flex items-center justify-between">
+              <Rotulo>Palavras-chave ({listaPalavras.length})</Rotulo>
+              <select
+                value={corresp}
+                onChange={(e) => setCorresp(e.target.value)}
+                className="rounded-md border border-zinc-300 p-1 text-xs"
+              >
+                <option value="Ampla">Ampla</option>
+                <option value="Frase">Frase</option>
+                <option value="Exata">Exata</option>
+              </select>
+            </div>
+            <textarea
+              value={palavras}
+              onChange={(e) => setPalavras(e.target.value)}
+              rows={6}
+              className={areaCls}
+              placeholder="uma palavra-chave por linha"
+            />
+          </div>
+
+          <label className="block">
+            <Rotulo>
+              Títulos do anúncio ({listaTitulos.length}/15){" "}
+              {tLongos > 0 && <span className="text-red-600">· {tLongos} acima de 30</span>}
+            </Rotulo>
+            <span className="text-xs text-zinc-500">Até 30 caracteres cada · mínimo 3.</span>
+            <textarea
+              value={titulos}
+              onChange={(e) => setTitulos(e.target.value)}
+              rows={6}
+              className={areaCls}
+              placeholder="um título por linha"
+            />
+          </label>
+
+          <label className="block">
+            <Rotulo>
+              Descrições ({listaDesc.length}/4){" "}
+              {dLongos > 0 && <span className="text-red-600">· {dLongos} acima de 90</span>}
+            </Rotulo>
+            <span className="text-xs text-zinc-500">Até 90 caracteres cada · mínimo 2.</span>
+            <textarea
+              value={descricoes}
+              onChange={(e) => setDescricoes(e.target.value)}
+              rows={4}
+              className={areaCls}
+              placeholder="uma descrição por linha"
+            />
+          </label>
+
+          <div className="flex items-center justify-end gap-2 border-t pt-3">
+            <Button variant="ghost" onClick={onClose} disabled={enviando}>
+              Cancelar
+            </Button>
+            <Button className="gap-1.5" onClick={publicar} disabled={enviando}>
+              {enviando ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Plus className="h-4 w-4" />
+              )}
+              Criar (pausada)
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

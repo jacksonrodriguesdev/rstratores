@@ -71,6 +71,47 @@ export const dashboardAdsFn = createServerFn({ method: "GET" })
     return (await ads()).dashboardAds(data.dias);
   });
 
+export const sugestoesCampanhaFn = createServerFn({ method: "GET" }).handler(async () => {
+  await admin();
+  return (await ads()).sugestoesCampanha();
+});
+
+export const criarCampanhaFn = createServerFn({ method: "POST" })
+  .validator((d: any) => {
+    const lista = (x: unknown, n: number, len: number) =>
+      Array.isArray(x)
+        ? x
+            .map((s) =>
+              String(s ?? "")
+                .slice(0, len)
+                .trim(),
+            )
+            .filter(Boolean)
+            .slice(0, n)
+        : [];
+    return {
+      plataforma: plataforma(d?.plataforma),
+      nome: String(d?.nome ?? "").slice(0, 120),
+      orcamentoDiario: Math.round(Number(d?.orcamentoDiario) * 100) / 100,
+      lance: (d?.lance === "cliques" ? "cliques" : "manual") as "manual" | "cliques",
+      cpcMax:
+        d?.cpcMax != null && d?.cpcMax !== "" ? Math.round(Number(d.cpcMax) * 100) / 100 : null,
+      cidades: lista(d?.cidades, 30, 60),
+      palavras: lista(d?.palavras, 100, 80),
+      correspondencia: ["Ampla", "Frase", "Exata"].includes(d?.correspondencia)
+        ? d.correspondencia
+        : "Frase",
+      titulos: lista(d?.titulos, 15, 30),
+      descricoes: lista(d?.descricoes, 4, 90),
+      url: String(d?.url ?? "").slice(0, 500),
+    };
+  })
+  .handler(async ({ data }) => {
+    const s = await admin();
+    const { plataforma: p, ...resto } = data;
+    return (await ads()).criarCampanha(p, resto, s.id);
+  });
+
 export const statusCampanhaFn = createServerFn({ method: "POST" })
   .validator((d: { plataforma: Plataforma; id: string; ativa: boolean }) => ({
     plataforma: plataforma(d?.plataforma),
