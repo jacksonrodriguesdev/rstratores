@@ -460,6 +460,80 @@ export async function detalheCampanha(p: Plataforma, id: string, dias: number) {
   };
 }
 
+// ---------- Dashboard: recortes por dispositivo, horário, dia e local ----------
+type RecorteAds = {
+  chave: string;
+  rotulo: string;
+  impressoes: number;
+  cliques: number;
+  custo: number;
+  conversoes: number;
+};
+export type Fatia = {
+  chave: string;
+  rotulo: string;
+  impressoes: number;
+  cliques: number;
+  conversoes: number;
+  gastoUYU: number | null;
+};
+
+export async function dashboardAds(dias: number) {
+  await garantirTabelasAds();
+  const { ini, fim } = periodoDias(dias);
+  const temG = (await google.estadoGoogleAds()).pronto;
+  const temM = await meta.metaConfigurado();
+  const [g, m] = await Promise.all([
+    temG
+      ? google.dashboardGoogle(ini, fim).catch((e) => ({ erro: String(e?.message ?? e) }))
+      : null,
+    temM ? meta.dashboardMeta(ini, fim).catch((e) => ({ erro: String(e?.message ?? e) })) : null,
+  ]);
+  const gOk = g && !("erro" in g) ? g : null;
+  const mOk = m && !("erro" in m) ? m : null;
+  const taxaG = gOk ? await taxaUYU(gOk.moeda).catch(() => null) : null;
+  const taxaM = mOk ? await taxaUYU(mOk.moeda).catch(() => null) : null;
+
+  const merge = (gl?: RecorteAds[], ml?: RecorteAds[]): Fatia[] => {
+    const map = new Map<string, Fatia>();
+    const push = (itens: RecorteAds[] | undefined, taxa: number | null) => {
+      for (const it of itens ?? []) {
+        const cur = map.get(it.chave) ?? {
+          chave: it.chave,
+          rotulo: it.rotulo,
+          impressoes: 0,
+          cliques: 0,
+          conversoes: 0,
+          gastoUYU: 0 as number | null,
+        };
+        cur.impressoes += it.impressoes;
+        cur.cliques += it.cliques;
+        cur.conversoes += it.conversoes;
+        cur.gastoUYU = cur.gastoUYU == null || taxa == null ? null : cur.gastoUYU + it.custo * taxa;
+        map.set(it.chave, cur);
+      }
+    };
+    push(gl, taxaG);
+    push(ml, taxaM);
+    return [...map.values()];
+  };
+  const porNum = (a: Fatia, b: Fatia) => Number(a.chave) - Number(b.chave);
+  const porGasto = (a: Fatia, b: Fatia) => (b.gastoUYU ?? 0) - (a.gastoUYU ?? 0);
+
+  return {
+    periodo: { ini, fim },
+    fontes: { google: !!gOk, meta: !!mOk },
+    erro:
+      [g && "erro" in g ? `Google: ${g.erro}` : "", m && "erro" in m ? `Meta: ${m.erro}` : ""]
+        .filter(Boolean)
+        .join(" · ") || null,
+    dispositivos: merge(gOk?.dispositivos, mOk?.dispositivos).sort(porGasto),
+    horas: merge(gOk?.horas, mOk?.horas).sort(porNum),
+    diasSemana: merge(gOk?.diasSemana).sort(porNum),
+    locais: merge(gOk?.locais, mOk?.locais).sort(porGasto).slice(0, 15),
+  };
+}
+
 export type TipoItem = "GRUPO" | "ANUNCIO" | "KEYWORD";
 
 export async function alterarStatusItem(

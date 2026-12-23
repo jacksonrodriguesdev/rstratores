@@ -255,6 +255,89 @@ export async function diasMeta(ini: string, fim: string): Promise<DiaApi[]> {
   });
 }
 
+// ---------- Dashboard: recortes por dispositivo, horário e região ----------
+export type RecorteAds = {
+  chave: string;
+  rotulo: string;
+  impressoes: number;
+  cliques: number;
+  custo: number; // moeda da conta principal
+  conversoes: number;
+};
+const DISP_META: Record<string, [string, string]> = {
+  mobile: ["celular", "Celular"],
+  desktop: ["computador", "Computador"],
+  tablet: ["tablet", "Tablet"],
+  connected_tv: ["tv", "TV"],
+};
+
+export async function dashboardMeta(ini: string, fim: string) {
+  const { contas } = await contasMeta();
+  const moeda = contas[0]?.moeda ?? "USD";
+  const dispositivos = new Map<string, RecorteAds>();
+  const horas = new Map<string, RecorteAds>();
+  const locais = new Map<string, RecorteAds>();
+  const base = (brk: string) => ({
+    level: "account",
+    time_range: JSON.stringify({ since: ini, until: fim }),
+    fields: "spend,impressions,clicks,actions",
+    breakdowns: brk,
+    limit: "500",
+  });
+  const acc = (
+    m: Map<string, RecorteAds>,
+    chave: string,
+    rotulo: string,
+    x: any,
+    fator: number,
+  ) => {
+    const cur = m.get(chave) ?? {
+      chave,
+      rotulo,
+      impressoes: 0,
+      cliques: 0,
+      custo: 0,
+      conversoes: 0,
+    };
+    cur.impressoes += Number(x.impressions || 0);
+    cur.cliques += Number(x.clicks || 0);
+    cur.custo += Number(x.spend || 0) * fator;
+    cur.conversoes += soma(x.actions, LEADS);
+    m.set(chave, cur);
+  };
+  await Promise.all(
+    contas.map(async (c) => {
+      const [d, r, h] = await Promise.all([
+        todas(`${c.id}/insights`, base("device_platform")).catch(() => []),
+        todas(`${c.id}/insights`, base("region")).catch(() => []),
+        todas(`${c.id}/insights`, base("hourly_stats_aggregated_by_advertiser_time_zone")).catch(
+          () => [],
+        ),
+      ]);
+      for (const x of d) {
+        const k = String(x.device_platform || "outro").toLowerCase();
+        const dd = DISP_META[k];
+        acc(dispositivos, dd?.[0] ?? k, dd?.[1] ?? k, x, c.fator);
+      }
+      for (const x of r) {
+        const reg = String(x.region || "—");
+        acc(locais, reg.toLowerCase(), reg, x, c.fator);
+      }
+      for (const x of h) {
+        const hh = String(x.hourly_stats_aggregated_by_advertiser_time_zone || "");
+        const n = parseInt(hh.slice(0, 2), 10);
+        if (!Number.isNaN(n)) acc(horas, String(n), `${n}h`, x, c.fator);
+      }
+    }),
+  );
+  return {
+    moeda,
+    dispositivos: [...dispositivos.values()],
+    horas: [...horas.values()],
+    locais: [...locais.values()],
+  };
+}
+
 export async function statusMeta(id: string, ativa: boolean) {
   await chamar(id, { status: ativa ? "ACTIVE" : "PAUSED" }, "POST");
 }

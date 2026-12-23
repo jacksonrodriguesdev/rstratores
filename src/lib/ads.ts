@@ -62,6 +62,15 @@ export const sincronizarAdsFn = createServerFn({ method: "POST" }).handler(async
   return (await ads()).sincronizarAds();
 });
 
+export const dashboardAdsFn = createServerFn({ method: "GET" })
+  .validator((d: { dias: number }) => ({
+    dias: [7, 14, 30, 90].includes(Number(d?.dias)) ? Number(d.dias) : 30,
+  }))
+  .handler(async ({ data }) => {
+    await admin();
+    return (await ads()).dashboardAds(data.dias);
+  });
+
 export const statusCampanhaFn = createServerFn({ method: "POST" })
   .validator((d: { plataforma: Plataforma; id: string; ativa: boolean }) => ({
     plataforma: plataforma(d?.plataforma),

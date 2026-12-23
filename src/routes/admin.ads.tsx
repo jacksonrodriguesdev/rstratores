@@ -31,6 +31,7 @@ import {
   ChevronRight,
   Ban,
   ExternalLink,
+  Settings,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,7 @@ import {
   estadoAdsFn,
   salvarContasAdsFn,
   relatorioAdsFn,
+  dashboardAdsFn,
   sincronizarAdsFn,
   statusCampanhaFn,
   orcamentoCampanhaFn,
@@ -82,6 +84,7 @@ function CentralAnuncios() {
   const qc = useQueryClient();
   const [dias, setDias] = useState(30);
   const [ocupado, setOcupado] = useState(false);
+  const [config, setConfig] = useState(false);
   useEffect(() => {
     if (gads === "ok") toast.success("Google Ads conectado. Importando as campanhas…");
     if (gads === "erro") toast.error(msg || "Não foi possível conectar o Google Ads.");
@@ -154,10 +157,30 @@ function CentralAnuncios() {
               <RefreshCw className={cn("h-4 w-4", ocupado && "animate-spin")} /> Atualizar agora
             </Button>
           )}
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setConfig(true)}>
+            <Settings className="h-4 w-4" /> Configurar contas
+          </Button>
         </div>
       </div>
 
-      {estado.data && <Contas e={estado.data} aoMudar={recarregar} />}
+      {estado.data && <ChipsStatus e={estado.data} onConfig={() => setConfig(true)} />}
+
+      {estado.data && (
+        <Dialog open={config} onOpenChange={setConfig}>
+          <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Settings className="h-5 w-5 text-primary" /> Configurar contas de anúncios
+              </DialogTitle>
+              <DialogDescription>
+                Conecte o Google Ads e o Meta. Os tokens ficam só no servidor.
+              </DialogDescription>
+            </DialogHeader>
+            <Contas e={estado.data} aoMudar={recarregar} />
+          </DialogContent>
+        </Dialog>
+      )}
+
       {rel.isLoading ? (
         <p className="flex items-center gap-2 text-sm text-zinc-500">
           <Loader2 className="h-4 w-4 animate-spin" /> Carregando…
@@ -169,7 +192,17 @@ function CentralAnuncios() {
           Nenhuma campanha importada ainda. Clique em <b>Atualizar agora</b> (a primeira importação
           traz 90 dias).
         </Card>
-      ) : null}
+      ) : (
+        <Card className="flex flex-col items-start gap-3 p-6 text-sm text-zinc-600">
+          <p>
+            Nenhuma conta conectada ainda. Conecte o Google Ads e/ou o Meta para ver os dados das
+            campanhas aqui.
+          </p>
+          <Button size="sm" className="gap-1.5" onClick={() => setConfig(true)}>
+            <Settings className="h-4 w-4" /> Configurar contas
+          </Button>
+        </Card>
+      )}
     </div>
   );
 }
@@ -184,7 +217,6 @@ function Contas({
 }) {
   const [campos, setCampos] = useState(e.campos);
   const [salvando, setSalvando] = useState(false);
-  const [aberto, setAberto] = useState(!e.google.pronto || !e.meta.pronto);
   useEffect(() => setCampos(e.campos), [e.campos]);
   const salvar = async () => {
     setSalvando(true);
@@ -243,132 +275,154 @@ function Contas({
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card className="p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="font-extrabold text-zinc-900">Google Ads</h2>
-          <button
-            onClick={() => setAberto((a) => !a)}
-            className="text-xs font-semibold text-primary"
-          >
-            {aberto ? "fechar" : "configurar"}
-          </button>
-        </div>
+        <h2 className="font-extrabold text-zinc-900">Google Ads</h2>
         <Selo
           pronto={e.google.pronto}
           erro={e.google.erro}
           ultima={e.google.ultimaSync}
           conta={e.google.conta}
         />
-        {aberto && (
-          <div className="mt-3 space-y-3">
-            <ol className="list-decimal space-y-1 pl-5 text-xs text-zinc-600">
-              <li>
-                Crie uma <b>conta de gerente (MCC)</b> em ads.google.com/home/tools/manager-accounts
-                e vincule a conta da AGRO PARTS a ela.
-              </li>
-              <li>
-                Na MCC: Ferramentas → <b>Centro de API</b> → copie o <b>token de desenvolvedor</b>.
-                Se aparecer “Acesso de teste”, peça o acesso <b>Explorador</b> (é
-                automático/rápido).
-              </li>
-              <li>Preencha abaixo e salve; depois clique em “Conectar conta Google”.</li>
-            </ol>
-            {campo(
-              "mkt_gads_customer_id",
-              "ID da conta do Google Ads",
-              "123-456-7890",
-              "No topo do Google Ads, ao lado do nome da conta.",
+        <div className="mt-3 space-y-3">
+          <ol className="list-decimal space-y-1 pl-5 text-xs text-zinc-600">
+            <li>
+              Crie uma <b>conta de gerente (MCC)</b> em ads.google.com/home/tools/manager-accounts e
+              vincule a conta da AGRO PARTS a ela.
+            </li>
+            <li>
+              Na MCC: Ferramentas → <b>Centro de API</b> → copie o <b>token de desenvolvedor</b>. Se
+              aparecer “Acesso de teste”, peça o acesso <b>Explorador</b> (é automático/rápido).
+            </li>
+            <li>Preencha abaixo e salve; depois clique em “Conectar conta Google”.</li>
+          </ol>
+          {campo(
+            "mkt_gads_customer_id",
+            "ID da conta do Google Ads",
+            "123-456-7890",
+            "No topo do Google Ads, ao lado do nome da conta.",
+          )}
+          {campo(
+            "mkt_gads_login_customer_id",
+            "ID da conta de gerente (MCC)",
+            "987-654-3210",
+            "Opcional se a conta não for gerenciada por uma MCC.",
+          )}
+          {campo("mkt_gads_dev_token", "Token de desenvolvedor", "cole aqui (fica só no servidor)")}
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={salvar} disabled={salvando}>
+              Salvar
+            </Button>
+            {e.google.conectado ? (
+              <>
+                <span className="self-center text-xs text-zinc-500">
+                  Conectado: {e.google.email}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="gap-1 text-zinc-500"
+                  onClick={async () => {
+                    if (!confirm("Desconectar a conta Google do Google Ads?")) return;
+                    await desconectarGoogleAdsFn();
+                    aoMudar();
+                  }}
+                >
+                  <Unplug className="h-4 w-4" /> Desconectar
+                </Button>
+              </>
+            ) : (
+              <a href="/api/admin/google/conectar?para=ads">
+                <Button size="sm" variant="outline" className="gap-1.5">
+                  <Link2 className="h-4 w-4" /> Conectar conta Google
+                </Button>
+              </a>
             )}
-            {campo(
-              "mkt_gads_login_customer_id",
-              "ID da conta de gerente (MCC)",
-              "987-654-3210",
-              "Opcional se a conta não for gerenciada por uma MCC.",
-            )}
-            {campo(
-              "mkt_gads_dev_token",
-              "Token de desenvolvedor",
-              "cole aqui (fica só no servidor)",
-            )}
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={salvar} disabled={salvando}>
-                Salvar
-              </Button>
-              {e.google.conectado ? (
-                <>
-                  <span className="self-center text-xs text-zinc-500">
-                    Conectado: {e.google.email}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="gap-1 text-zinc-500"
-                    onClick={async () => {
-                      if (!confirm("Desconectar a conta Google do Google Ads?")) return;
-                      await desconectarGoogleAdsFn();
-                      aoMudar();
-                    }}
-                  >
-                    <Unplug className="h-4 w-4" /> Desconectar
-                  </Button>
-                </>
-              ) : (
-                <a href="/api/admin/google/conectar?para=ads">
-                  <Button size="sm" variant="outline" className="gap-1.5">
-                    <Link2 className="h-4 w-4" /> Conectar conta Google
-                  </Button>
-                </a>
-              )}
-            </div>
           </div>
-        )}
+        </div>
       </Card>
 
       <Card className="p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="font-extrabold text-zinc-900">Meta (Facebook / Instagram)</h2>
-          <button
-            onClick={() => setAberto((a) => !a)}
-            className="text-xs font-semibold text-primary"
-          >
-            {aberto ? "fechar" : "configurar"}
-          </button>
-        </div>
+        <h2 className="font-extrabold text-zinc-900">Meta (Facebook / Instagram)</h2>
         <Selo
           pronto={e.meta.pronto}
           erro={e.meta.erro}
           ultima={e.meta.ultimaSync}
           conta={e.meta.conta}
         />
-        {aberto && (
-          <div className="mt-3 space-y-3">
-            <ol className="list-decimal space-y-1 pl-5 text-xs text-zinc-600">
-              <li>
-                business.facebook.com → Configurações do negócio → <b>Usuários do sistema</b> → crie
-                um (Admin) e dê acesso à conta de anúncios.
-              </li>
-              <li>
-                “Gerar token” → marque <b>ads_read</b> e <b>ads_management</b> (para pausar e mudar
-                orçamento) → validade “Nunca”.
-              </li>
-              <li>Cole abaixo. O token fica só no servidor; nunca mande por chat.</li>
-            </ol>
-            {campo(
-              "mkt_meta_ad_account",
-              "Contas de anúncios",
-              "act_1234567890, act_9876543210",
-              "Gerenciador de Anúncios → ID da conta. Mais de uma (ex.: a do Facebook e a que o app do Instagram criou ao impulsionar)? Separe por vírgula; o painel soma todas. A primeira é a principal.",
-            )}
-            {campo(
-              "mkt_meta_ads_token",
-              "Token do usuário do sistema",
-              "cole aqui (fica só no servidor)",
-            )}
-            <Button size="sm" onClick={salvar} disabled={salvando}>
-              Salvar
-            </Button>
-          </div>
-        )}
+        <div className="mt-3 space-y-3">
+          <ol className="list-decimal space-y-1 pl-5 text-xs text-zinc-600">
+            <li>
+              business.facebook.com → Configurações do negócio → <b>Usuários do sistema</b> → crie
+              um (Admin) e dê acesso à conta de anúncios.
+            </li>
+            <li>
+              “Gerar token” → marque <b>ads_read</b> e <b>ads_management</b> (para pausar e mudar
+              orçamento) → validade “Nunca”.
+            </li>
+            <li>Cole abaixo. O token fica só no servidor; nunca mande por chat.</li>
+          </ol>
+          {campo(
+            "mkt_meta_ad_account",
+            "Contas de anúncios",
+            "act_1234567890, act_9876543210",
+            "Gerenciador de Anúncios → ID da conta. Mais de uma (ex.: a do Facebook e a que o app do Instagram criou ao impulsionar)? Separe por vírgula; o painel soma todas. A primeira é a principal.",
+          )}
+          {campo(
+            "mkt_meta_ads_token",
+            "Token do usuário do sistema",
+            "cole aqui (fica só no servidor)",
+          )}
+          <Button size="sm" onClick={salvar} disabled={salvando}>
+            Salvar
+          </Button>
+        </div>
       </Card>
+    </div>
+  );
+}
+
+// Chips compactos de status (no topo da página; clicam para abrir o modal de configuração)
+function ChipsStatus({
+  e,
+  onConfig,
+}: {
+  e: Awaited<ReturnType<typeof estadoAdsFn>>;
+  onConfig: () => void;
+}) {
+  const chip = (
+    nome: string,
+    cor: string,
+    g: { pronto: boolean; erro: string | null; conta: { nome: string; moeda: string } | null },
+  ) => {
+    const texto = g.erro
+      ? "erro de conexão"
+      : g.pronto
+        ? g.conta
+          ? `${g.conta.nome} · ${g.conta.moeda}`
+          : "conectado"
+        : "falta configurar";
+    const classe = g.erro
+      ? "bg-red-50 text-red-700"
+      : g.pronto
+        ? "bg-emerald-50 text-emerald-700"
+        : "bg-amber-50 text-amber-700";
+    return (
+      <button
+        onClick={onConfig}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
+          classe,
+        )}
+        title="Abrir configuração das contas"
+      >
+        <span className="inline-block h-2 w-2 rounded-full" style={{ background: cor }} />
+        {nome}: {texto}
+      </button>
+    );
+  };
+  return (
+    <div className="flex flex-wrap gap-2">
+      {chip("Google Ads", COR.GOOGLE, e.google)}
+      {chip("Meta", COR.META, e.meta)}
     </div>
   );
 }
@@ -395,6 +449,12 @@ function Painel({ r, aoMudar, dias }: { r: Rel; aoMudar: () => void; dias: numbe
       valor: uyu(t.gastoUYU),
       delta: <Delta a={t.gastoUYU} b={r.anterior.gastoUYU} />,
       cor: "text-zinc-900",
+    },
+    {
+      rotulo: "Impressões",
+      valor: n(t.impressoes),
+      extra: `CTR ${t.impressoes ? ((t.cliques / t.impressoes) * 100).toFixed(1) + "%" : "—"}`,
+      cor: "text-zinc-700",
     },
     {
       rotulo: "Cliques",
@@ -479,10 +539,21 @@ function Painel({ r, aoMudar, dias }: { r: Rel; aoMudar: () => void; dias: numbe
               <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-zinc-600">
                 <span>Investido</span>
                 <b className="text-right">{uyu(p.gastoUYU)}</b>
-                <span>Cliques</span>
-                <b className="text-right">{n(p.cliques)}</b>
-                <span>Pedidos WhatsApp</span>
-                <b className="text-right">{n(p.leadsSite)}</b>
+                <span>Impressões</span>
+                <b className="text-right">{n(p.impressoes)}</b>
+                <span>Cliques · CTR</span>
+                <b className="text-right">
+                  {n(p.cliques)} ·{" "}
+                  {p.impressoes ? `${((p.cliques / p.impressoes) * 100).toFixed(1)}%` : "—"}
+                </b>
+                <span>Leads (plat.) · custo</span>
+                <b className="text-right">
+                  {n(p.leadsPlataforma)} · {uyu(div(p.gastoUYU, p.leadsPlataforma))}
+                </b>
+                <span>Pedidos WhatsApp · custo</span>
+                <b className="text-right">
+                  {n(p.leadsSite)} · {uyu(div(p.gastoUYU, p.leadsSite))}
+                </b>
                 <span>Vendas / receita</span>
                 <b className="text-right">
                   {n(p.vendasSite)} / {uyu(p.receitaSite)}
@@ -493,10 +564,184 @@ function Painel({ r, aoMudar, dias }: { r: Rel; aoMudar: () => void; dias: numbe
         </Card>
       </div>
 
+      <Ranking campanhas={r.campanhas} />
+      <Dashboard dias={dias} />
       <Campanhas r={r} aoMudar={aoMudar} dias={dias} />
       <Utm soltas={r.utmSoltas} />
       <Historico acoes={r.acoes} />
     </>
+  );
+}
+
+// ---------------------------------------------------------------- Ranking de eficiência
+function Ranking({ campanhas }: { campanhas: Rel["campanhas"] }) {
+  const ativas = campanhas.filter((c) => (c.gastoUYU ?? c.gasto) > 0);
+  const conv = (c: Rel["campanhas"][number]) => c.leadsSite + c.vendasSite + c.leadsPlataforma;
+  const custoLead = (c: Rel["campanhas"][number]) =>
+    conv(c) > 0 && c.gastoUYU != null ? c.gastoUYU / conv(c) : null;
+  const melhores = ativas
+    .filter((c) => custoLead(c) != null)
+    .sort((a, b) => custoLead(a)! - custoLead(b)!)
+    .slice(0, 5);
+  const semResultado = ativas
+    .filter((c) => conv(c) === 0)
+    .sort((a, b) => (b.gastoUYU ?? 0) - (a.gastoUYU ?? 0))
+    .slice(0, 5);
+  if (!ativas.length) return null;
+  const Nome = ({ c }: { c: Rel["campanhas"][number] }) => (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: COR[c.plataforma] }} />
+      <span className="truncate">{c.nome}</span>
+    </span>
+  );
+  return (
+    <Card className="p-4">
+      <h2 className="font-bold text-zinc-900">Ranking de eficiência</h2>
+      <p className="text-xs text-zinc-500">
+        “Converteu” = pedido no WhatsApp, venda fechada ou lead contado pela plataforma. Período
+        selecionado acima.
+      </p>
+      <div className="mt-3 grid gap-5 md:grid-cols-2">
+        <div>
+          <h3 className="mb-1 text-sm font-bold text-emerald-700">Melhor custo por lead</h3>
+          <div className="space-y-1 text-sm">
+            {melhores.map((c) => (
+              <div key={c.id} className="flex items-center justify-between gap-2">
+                <Nome c={c} />
+                <b className="shrink-0 text-emerald-700">
+                  {uyu(custoLead(c))}
+                  <span className="font-normal text-zinc-400"> · {n(conv(c))} conv</span>
+                </b>
+              </div>
+            ))}
+            {!melhores.length && (
+              <p className="text-xs text-zinc-400">Nenhuma campanha com conversão no período.</p>
+            )}
+          </div>
+        </div>
+        <div>
+          <h3 className="mb-1 text-sm font-bold text-red-600">Gastou e não converteu</h3>
+          <div className="space-y-1 text-sm">
+            {semResultado.map((c) => (
+              <div key={c.id} className="flex items-center justify-between gap-2">
+                <Nome c={c} />
+                <b className="shrink-0 text-red-600">{uyu(c.gastoUYU)}</b>
+              </div>
+            ))}
+            {!semResultado.length && (
+              <p className="text-xs text-emerald-700">
+                Toda campanha com gasto teve pelo menos uma conversão. 👏
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+// ---------------------------------------------------------------- Dashboard (recortes)
+type Fatia = {
+  chave: string;
+  rotulo: string;
+  impressoes: number;
+  cliques: number;
+  conversoes: number;
+  gastoUYU: number | null;
+};
+function Fatias({
+  titulo,
+  dica,
+  itens,
+  max,
+}: {
+  titulo: string;
+  dica: string;
+  itens: Fatia[];
+  max?: number;
+}) {
+  const lista = itens.slice(0, max ?? 12);
+  const maxG = Math.max(1, ...lista.map((i) => i.gastoUYU ?? 0));
+  return (
+    <div className="rounded-lg border border-zinc-100 p-3">
+      <h3 className="text-sm font-bold text-zinc-900">{titulo}</h3>
+      <p className="text-xs text-zinc-400">{dica}</p>
+      <div className="mt-2 space-y-1.5">
+        {lista.map((i) => (
+          <div key={i.chave} className="text-xs">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="truncate font-semibold text-zinc-700">{i.rotulo}</span>
+              <span className="shrink-0 text-zinc-500">
+                {uyu(i.gastoUYU)} · {n(i.cliques)} cliq
+                {i.conversoes ? ` · ${n(i.conversoes)} conv` : ""}
+              </span>
+            </div>
+            <div className="mt-0.5 h-1.5 overflow-hidden rounded bg-zinc-100">
+              <div
+                className="h-full rounded bg-primary"
+                style={{ width: `${Math.round(((i.gastoUYU ?? 0) / maxG) * 100)}%` }}
+              />
+            </div>
+          </div>
+        ))}
+        {!lista.length && <p className="text-xs text-zinc-400">Sem dados no período.</p>}
+      </div>
+    </div>
+  );
+}
+
+function Dashboard({ dias }: { dias: number }) {
+  const q = useQuery({
+    queryKey: ["ads-dash", dias],
+    queryFn: () => dashboardAdsFn({ data: { dias } }),
+    refetchInterval: 300_000,
+  });
+  const d = q.data;
+  return (
+    <Card className="p-4">
+      <h2 className="font-bold text-zinc-900">Análises · dispositivo, local, horário e dia</h2>
+      {q.isLoading ? (
+        <p className="mt-2 flex items-center gap-2 text-sm text-zinc-500">
+          <Loader2 className="h-4 w-4 animate-spin" /> Consultando as plataformas…
+        </p>
+      ) : !d ? (
+        <p className="mt-2 text-sm text-zinc-500">Sem dados para o período.</p>
+      ) : (
+        <>
+          <p className="text-xs text-zinc-500">
+            Fontes:{" "}
+            {[d.fontes.google && "Google", d.fontes.meta && "Meta"].filter(Boolean).join(" + ") ||
+              "—"}{" "}
+            · valores em $U, ao vivo das plataformas
+          </p>
+          {d.erro && <p className="mt-1 text-xs text-amber-700">{d.erro}</p>}
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            <Fatias
+              titulo="Por dispositivo"
+              dica="Onde as pessoas veem e clicam."
+              itens={d.dispositivos}
+            />
+            <Fatias
+              titulo="Por local"
+              dica="Cidades (Google) e regiões (Meta) com mais investimento."
+              itens={d.locais}
+            />
+            <Fatias
+              titulo="Por horário"
+              dica="Hora do dia (fuso da conta)."
+              itens={d.horas}
+              max={24}
+            />
+            <Fatias
+              titulo="Por dia da semana"
+              dica="Só Google (o Meta não fornece)."
+              itens={d.diasSemana}
+              max={7}
+            />
+          </div>
+        </>
+      )}
+    </Card>
   );
 }
 

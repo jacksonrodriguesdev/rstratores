@@ -445,6 +445,111 @@ export async function lanceKeywordGoogle(grupoId: string, criterionId: string, v
   });
 }
 
+// ---------- Dashboard: recortes por dispositivo, horário, dia e cidade ----------
+export type RecorteAds = {
+  chave: string;
+  rotulo: string;
+  impressoes: number;
+  cliques: number;
+  custo: number; // moeda da conta
+  conversoes: number;
+};
+const DISP_GOOGLE: Record<string, [string, string]> = {
+  MOBILE: ["celular", "Celular"],
+  DESKTOP: ["computador", "Computador"],
+  TABLET: ["tablet", "Tablet"],
+  CONNECTED_TV: ["tv", "TV"],
+  OTHER: ["outro", "Outro"],
+};
+const DIA_GOOGLE: Record<string, [string, string]> = {
+  MONDAY: ["1", "Seg"],
+  TUESDAY: ["2", "Ter"],
+  WEDNESDAY: ["3", "Qua"],
+  THURSDAY: ["4", "Qui"],
+  FRIDAY: ["5", "Sex"],
+  SATURDAY: ["6", "Sáb"],
+  SUNDAY: ["7", "Dom"],
+};
+function agrupar(
+  rows: any[],
+  chaveRotulo: (x: any) => { chave: string; rotulo: string } | null,
+): RecorteAds[] {
+  const m = new Map<string, RecorteAds>();
+  for (const x of rows) {
+    const kr = chaveRotulo(x);
+    if (!kr || !kr.chave) continue;
+    const met = metricas(x.metrics);
+    const cur = m.get(kr.chave) ?? {
+      ...kr,
+      impressoes: 0,
+      cliques: 0,
+      custo: 0,
+      conversoes: 0,
+    };
+    cur.impressoes += met.impressoes;
+    cur.cliques += met.cliques;
+    cur.custo += met.custo;
+    cur.conversoes += met.conversoes;
+    m.set(kr.chave, cur);
+  }
+  return [...m.values()];
+}
+
+export async function dashboardGoogle(ini: string, fim: string) {
+  const periodo = `segments.date BETWEEN '${ini}' AND '${fim}'`;
+  const M = "metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions";
+  const vazio = () => [] as any[];
+  const [dev, hora, dow, geo, conta] = await Promise.all([
+    gaql(`SELECT segments.device, ${M} FROM campaign WHERE ${periodo}`).catch(vazio),
+    gaql(`SELECT segments.hour, ${M} FROM campaign WHERE ${periodo}`).catch(vazio),
+    gaql(`SELECT segments.day_of_week, ${M} FROM campaign WHERE ${periodo}`).catch(vazio),
+    gaql(`SELECT segments.geo_target_city, ${M} FROM user_location_view WHERE ${periodo}`).catch(
+      vazio,
+    ),
+    contaGoogle(),
+  ]);
+
+  const dispositivos = agrupar(dev, (x) => {
+    const d = String(x.segments?.device ?? "");
+    const r = DISP_GOOGLE[d];
+    return d ? { chave: r?.[0] ?? d.toLowerCase(), rotulo: r?.[1] ?? d } : null;
+  });
+  const horas = agrupar(hora, (x) => {
+    const h = x.segments?.hour;
+    return h != null ? { chave: String(h), rotulo: `${h}h` } : null;
+  });
+  const diasSemana = agrupar(dow, (x) => {
+    const d = String(x.segments?.dayOfWeek ?? "");
+    const r = DIA_GOOGLE[d];
+    return r ? { chave: r[0], rotulo: r[1] } : null;
+  });
+  const cidades = agrupar(geo, (x) => {
+    const c = String(x.segments?.geoTargetCity ?? "");
+    return c ? { chave: c, rotulo: c } : null;
+  });
+  // Resolve os nomes das cidades (o segmento vem como "geoTargetConstants/123")
+  const ids = cidades.map((c) => c.chave).filter(Boolean);
+  if (ids.length) {
+    const nomes = await gaql(
+      `SELECT geo_target_constant.resource_name, geo_target_constant.name
+       FROM geo_target_constant
+       WHERE geo_target_constant.resource_name IN (${ids.map((i) => `'${i}'`).join(",")})`,
+    ).catch(vazio);
+    const mapa = new Map(
+      nomes.map((n) => [
+        String(n.geoTargetConstant?.resourceName ?? ""),
+        String(n.geoTargetConstant?.name ?? ""),
+      ]),
+    );
+    for (const c of cidades) {
+      const nome = mapa.get(c.chave);
+      c.chave = (nome || c.rotulo).toLowerCase();
+      c.rotulo = nome || "—";
+    }
+  }
+  return { moeda: conta.moeda, dispositivos, horas, diasSemana, locais: cidades };
+}
+
 export async function negativaCampanhaGoogle(campanhaId: string, texto: string, corresp: string) {
   const c = await lerConfig();
   await chamar("campaignCriteria:mutate", {
