@@ -101,3 +101,102 @@ export const desconectarGoogleAdsFn = createServerFn({ method: "POST" }).handler
   await desconectarAds();
   return { ok: true };
 });
+
+const idItem = (v: unknown) =>
+  String(v || "")
+    .replace(/[^\w-]/g, "")
+    .slice(0, 40);
+
+export const detalheCampanhaFn = createServerFn({ method: "GET" })
+  .validator((d: { plataforma: Plataforma; id: string; dias: number }) => ({
+    plataforma: plataforma(d?.plataforma),
+    id: idItem(d?.id),
+    dias: [7, 14, 30, 90].includes(Number(d?.dias)) ? Number(d.dias) : 30,
+  }))
+  .handler(async ({ data }) => {
+    await admin();
+    return (await ads()).detalheCampanha(data.plataforma, data.id, data.dias);
+  });
+
+export const statusItemAdsFn = createServerFn({ method: "POST" })
+  .validator(
+    (d: {
+      plataforma: Plataforma;
+      tipo: "GRUPO" | "ANUNCIO" | "KEYWORD";
+      grupoId: string;
+      itemId: string;
+      ativa: boolean;
+      rotulo: string;
+    }) => ({
+      plataforma: plataforma(d?.plataforma),
+      tipo: (["GRUPO", "ANUNCIO", "KEYWORD"].includes(d?.tipo) ? d.tipo : "GRUPO") as
+        "GRUPO" | "ANUNCIO" | "KEYWORD",
+      grupoId: idItem(d?.grupoId),
+      itemId: idItem(d?.itemId),
+      ativa: !!d?.ativa,
+      rotulo: String(d?.rotulo ?? "").slice(0, 280),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const s = await admin();
+    await (
+      await ads()
+    ).alterarStatusItem(
+      data.plataforma,
+      data.tipo,
+      data.grupoId,
+      data.itemId,
+      data.ativa,
+      s.id,
+      data.rotulo,
+    );
+    return { ok: true };
+  });
+
+export const lanceKeywordAdsFn = createServerFn({ method: "POST" })
+  .validator(
+    (d: {
+      plataforma: Plataforma;
+      grupoId: string;
+      itemId: string;
+      valor: number;
+      rotulo: string;
+    }) => ({
+      plataforma: plataforma(d?.plataforma),
+      grupoId: idItem(d?.grupoId),
+      itemId: idItem(d?.itemId),
+      valor: Math.round(Number(d?.valor) * 100) / 100,
+      rotulo: String(d?.rotulo ?? "").slice(0, 280),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const s = await admin();
+    await (
+      await ads()
+    ).alterarLanceKeyword(
+      data.plataforma,
+      data.grupoId,
+      data.itemId,
+      data.valor,
+      s.id,
+      data.rotulo,
+    );
+    return { ok: true };
+  });
+
+export const negativaAdsFn = createServerFn({ method: "POST" })
+  .validator(
+    (d: { plataforma: Plataforma; campanhaId: string; texto: string; corresp: string }) => ({
+      plataforma: plataforma(d?.plataforma),
+      campanhaId: idItem(d?.campanhaId),
+      texto: String(d?.texto ?? "").slice(0, 80),
+      corresp: ["Exata", "Frase", "Ampla"].includes(d?.corresp) ? d.corresp : "Frase",
+    }),
+  )
+  .handler(async ({ data }) => {
+    const s = await admin();
+    await (
+      await ads()
+    ).adicionarNegativa(data.plataforma, data.campanhaId, data.texto, data.corresp, s.id);
+    return { ok: true };
+  });

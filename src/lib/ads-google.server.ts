@@ -278,3 +278,184 @@ export async function orcamentoGoogle(orcamentoRef: string, valor: number) {
     ],
   });
 }
+
+// ---------- Detalhe de uma campanha (grupos, anúncios, palavras-chave, termos) ----------
+const metricas = (m: any) => ({
+  impressoes: Number(m?.impressions || 0),
+  cliques: Number(m?.clicks || 0),
+  custo: micros(m?.costMicros),
+  conversoes: Number(m?.conversions || 0),
+});
+const CORRESP: Record<string, string> = { EXACT: "Exata", PHRASE: "Frase", BROAD: "Ampla" };
+const correspOrigem = (s: string) => (s === "Exata" ? "EXACT" : s === "Ampla" ? "BROAD" : "PHRASE");
+const textos = (a: any): string[] =>
+  Array.isArray(a) ? a.map((x) => String(x?.text ?? "")).filter(Boolean) : [];
+
+export type DetalheGoogle = Awaited<ReturnType<typeof detalheCampanhaGoogle>>;
+
+export async function detalheCampanhaGoogle(campanhaId: string, ini: string, fim: string) {
+  const id = soDigitos(campanhaId);
+  const periodo = `segments.date BETWEEN '${ini}' AND '${fim}'`;
+  const [grupos, anuncios, kwEstrutura, kwMetricas, termos, negativas] = await Promise.all([
+    gaql(
+      `SELECT ad_group.id, ad_group.name, ad_group.status, metrics.impressions, metrics.clicks,
+              metrics.cost_micros, metrics.conversions
+       FROM ad_group WHERE campaign.id = ${id} AND ad_group.status != 'REMOVED' AND ${periodo}`,
+    ),
+    gaql(
+      `SELECT ad_group_ad.ad.id, ad_group_ad.status, ad_group_ad.ad.type, ad_group_ad.ad.final_urls,
+              ad_group_ad.ad.responsive_search_ad.headlines,
+              ad_group_ad.ad.responsive_search_ad.descriptions, ad_group.id, ad_group.name,
+              metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions
+       FROM ad_group_ad WHERE campaign.id = ${id} AND ad_group_ad.status != 'REMOVED' AND ${periodo}`,
+    ),
+    gaql(
+      `SELECT ad_group_criterion.criterion_id, ad_group_criterion.keyword.text,
+              ad_group_criterion.keyword.match_type, ad_group_criterion.status,
+              ad_group_criterion.cpc_bid_micros, ad_group.id, ad_group.name
+       FROM ad_group_criterion WHERE campaign.id = ${id} AND ad_group_criterion.type = 'KEYWORD'
+         AND ad_group_criterion.negative = false AND ad_group_criterion.status != 'REMOVED'`,
+    ),
+    gaql(
+      `SELECT ad_group_criterion.criterion_id, metrics.impressions, metrics.clicks,
+              metrics.cost_micros, metrics.conversions
+       FROM keyword_view WHERE campaign.id = ${id} AND ${periodo}`,
+    ),
+    gaql(
+      `SELECT search_term_view.search_term, search_term_view.status, ad_group.name,
+              metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions
+       FROM search_term_view WHERE campaign.id = ${id} AND ${periodo}
+       ORDER BY metrics.impressions DESC LIMIT 150`,
+    ),
+    gaql(
+      `SELECT campaign_criterion.criterion_id, campaign_criterion.keyword.text,
+              campaign_criterion.keyword.match_type
+       FROM campaign_criterion WHERE campaign.id = ${id} AND campaign_criterion.type = 'KEYWORD'
+         AND campaign_criterion.negative = true`,
+    ),
+  ]);
+
+  const mKw = new Map(
+    kwMetricas.map((x) => [String(x.adGroupCriterion.criterionId), metricas(x.metrics)]),
+  );
+
+  return {
+    grupos: grupos.map((x) => ({
+      id: String(x.adGroup.id),
+      nome: String(x.adGroup.name),
+      status: STATUS[x.adGroup.status] ?? "OUTRO",
+      ...metricas(x.metrics),
+    })),
+    anuncios: anuncios.map((x) => ({
+      id: String(x.adGroupAd.ad.id),
+      grupoId: String(x.adGroup.id),
+      grupoNome: String(x.adGroup.name),
+      status: STATUS[x.adGroupAd.status] ?? "OUTRO",
+      tipo: String(x.adGroupAd.ad.type ?? ""),
+      urls: Array.isArray(x.adGroupAd.ad.finalUrls) ? (x.adGroupAd.ad.finalUrls as string[]) : [],
+      titulos: textos(x.adGroupAd.ad.responsiveSearchAd?.headlines),
+      descricoes: textos(x.adGroupAd.ad.responsiveSearchAd?.descriptions),
+      ...metricas(x.metrics),
+    })),
+    keywords: kwEstrutura.map((x) => {
+      const id = String(x.adGroupCriterion.criterionId);
+      return {
+        id,
+        grupoId: String(x.adGroup.id),
+        grupoNome: String(x.adGroup.name),
+        texto: String(x.adGroupCriterion.keyword?.text ?? ""),
+        correspondencia: CORRESP[x.adGroupCriterion.keyword?.matchType] ?? "—",
+        status: STATUS[x.adGroupCriterion.status] ?? "OUTRO",
+        lance:
+          x.adGroupCriterion.cpcBidMicros != null ? micros(x.adGroupCriterion.cpcBidMicros) : null,
+        ...(mKw.get(id) ?? { impressoes: 0, cliques: 0, custo: 0, conversoes: 0 }),
+      };
+    }),
+    termos: termos.map((x) => ({
+      termo: String(x.searchTermView.searchTerm ?? ""),
+      grupo: String(x.adGroup?.name ?? ""),
+      situacao: String(x.searchTermView.status ?? "NONE"),
+      ...metricas(x.metrics),
+    })),
+    negativas: negativas.map((x) => ({
+      id: String(x.campaignCriterion.criterionId),
+      texto: String(x.campaignCriterion.keyword?.text ?? ""),
+      correspondencia: CORRESP[x.campaignCriterion.keyword?.matchType] ?? "—",
+    })),
+  };
+}
+
+export async function statusGrupoGoogle(grupoId: string, ativa: boolean) {
+  const c = await lerConfig();
+  await chamar("adGroups:mutate", {
+    operations: [
+      {
+        update: {
+          resourceName: `customers/${c.cliente}/adGroups/${soDigitos(grupoId)}`,
+          status: ativa ? "ENABLED" : "PAUSED",
+        },
+        updateMask: "status",
+      },
+    ],
+  });
+}
+
+export async function statusAnuncioGoogle(grupoId: string, adId: string, ativa: boolean) {
+  const c = await lerConfig();
+  await chamar("adGroupAds:mutate", {
+    operations: [
+      {
+        update: {
+          resourceName: `customers/${c.cliente}/adGroupAds/${soDigitos(grupoId)}~${soDigitos(adId)}`,
+          status: ativa ? "ENABLED" : "PAUSED",
+        },
+        updateMask: "status",
+      },
+    ],
+  });
+}
+
+export async function statusKeywordGoogle(grupoId: string, criterionId: string, ativa: boolean) {
+  const c = await lerConfig();
+  await chamar("adGroupCriteria:mutate", {
+    operations: [
+      {
+        update: {
+          resourceName: `customers/${c.cliente}/adGroupCriteria/${soDigitos(grupoId)}~${soDigitos(criterionId)}`,
+          status: ativa ? "ENABLED" : "PAUSED",
+        },
+        updateMask: "status",
+      },
+    ],
+  });
+}
+
+export async function lanceKeywordGoogle(grupoId: string, criterionId: string, valor: number) {
+  const c = await lerConfig();
+  await chamar("adGroupCriteria:mutate", {
+    operations: [
+      {
+        update: {
+          resourceName: `customers/${c.cliente}/adGroupCriteria/${soDigitos(grupoId)}~${soDigitos(criterionId)}`,
+          cpcBidMicros: String(Math.round(valor * 1e6)),
+        },
+        updateMask: "cpc_bid_micros",
+      },
+    ],
+  });
+}
+
+export async function negativaCampanhaGoogle(campanhaId: string, texto: string, corresp: string) {
+  const c = await lerConfig();
+  await chamar("campaignCriteria:mutate", {
+    operations: [
+      {
+        create: {
+          campaign: `customers/${c.cliente}/campaigns/${soDigitos(campanhaId)}`,
+          negative: true,
+          keyword: { text: texto, matchType: correspOrigem(corresp) },
+        },
+      },
+    ],
+  });
+}

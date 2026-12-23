@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
@@ -28,10 +28,21 @@ import {
   CheckCircle2,
   History,
   Loader2,
+  ChevronRight,
+  Ban,
+  ExternalLink,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   estadoAdsFn,
   salvarContasAdsFn,
@@ -40,6 +51,10 @@ import {
   statusCampanhaFn,
   orcamentoCampanhaFn,
   desconectarGoogleAdsFn,
+  detalheCampanhaFn,
+  statusItemAdsFn,
+  lanceKeywordAdsFn,
+  negativaAdsFn,
 } from "@/lib/ads";
 import { cn } from "@/lib/utils";
 
@@ -148,7 +163,7 @@ function CentralAnuncios() {
           <Loader2 className="h-4 w-4 animate-spin" /> Carregando…
         </p>
       ) : rel.data && rel.data.campanhas.length ? (
-        <Painel r={rel.data} aoMudar={recarregar} />
+        <Painel r={rel.data} aoMudar={recarregar} dias={dias} />
       ) : algumaConta ? (
         <Card className="p-5 text-sm text-zinc-600">
           Nenhuma campanha importada ainda. Clique em <b>Atualizar agora</b> (a primeira importação
@@ -372,7 +387,7 @@ function Delta({ a, b, inverso }: { a: number | null; b: number | null; inverso?
   );
 }
 
-function Painel({ r, aoMudar }: { r: Rel; aoMudar: () => void }) {
+function Painel({ r, aoMudar, dias }: { r: Rel; aoMudar: () => void; dias: number }) {
   const t = r.totais;
   const kpis = [
     {
@@ -478,18 +493,19 @@ function Painel({ r, aoMudar }: { r: Rel; aoMudar: () => void }) {
         </Card>
       </div>
 
-      <Campanhas r={r} aoMudar={aoMudar} />
+      <Campanhas r={r} aoMudar={aoMudar} dias={dias} />
       <Utm soltas={r.utmSoltas} />
       <Historico acoes={r.acoes} />
     </>
   );
 }
 
-function Campanhas({ r, aoMudar }: { r: Rel; aoMudar: () => void }) {
+function Campanhas({ r, aoMudar, dias }: { r: Rel; aoMudar: () => void; dias: number }) {
   const [filtro, setFiltro] = useState<"" | "GOOGLE" | "META">("");
   const [editando, setEditando] = useState<string | null>(null);
   const [valor, setValor] = useState("");
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const [detalhe, setDetalhe] = useState<Rel["campanhas"][number] | null>(null);
   const lista = r.campanhas.filter((c) => !filtro || c.plataforma === filtro);
 
   const status = async (c: Rel["campanhas"][number]) => {
@@ -603,7 +619,14 @@ function Campanhas({ r, aoMudar }: { r: Rel; aoMudar: () => void }) {
                   >
                     {c.plataforma === "GOOGLE" ? "G" : "META"}
                   </span>
-                  <span className="font-semibold text-zinc-900">{c.nome}</span>
+                  <button
+                    onClick={() => setDetalhe(c)}
+                    className="group text-left font-semibold text-zinc-900 hover:text-primary hover:underline"
+                    title="Ver detalhes, anúncios e palavras-chave"
+                  >
+                    {c.nome}
+                    <ChevronRight className="ml-0.5 inline h-3.5 w-3.5 text-zinc-400 group-hover:text-primary" />
+                  </button>
                   <span className="block text-[11px] text-zinc-400">
                     ID {c.id}
                     {c.objetivo ? ` · ${c.objetivo}` : ""}
@@ -713,9 +736,527 @@ function Campanhas({ r, aoMudar }: { r: Rel; aoMudar: () => void }) {
       </div>
       <p className="mt-2 text-xs text-zinc-500">
         “WhatsApp (site)” e “Vendas” vêm do próprio site, pela UTM da visita: configure as UTMs
-        abaixo para cada campanha aparecer aqui.
+        abaixo para cada campanha aparecer aqui. Clique no nome de uma campanha para ver e editar
+        grupos, anúncios e palavras-chave.
       </p>
+      {detalhe && (
+        <ModalCampanha
+          alvo={detalhe}
+          dias={dias}
+          onClose={() => setDetalhe(null)}
+          aoMudar={aoMudar}
+        />
+      )}
     </Card>
+  );
+}
+
+// ---------------------------------------------------------------- Modal de detalhe
+type Alvo = Rel["campanhas"][number];
+const pct = (num: number, den: number) => (den > 0 ? `${((num / den) * 100).toFixed(1)}%` : "—");
+
+function Pastilha({ status }: { status: string }) {
+  return (
+    <span
+      className={cn(
+        "rounded-full px-2 py-0.5 text-[11px] font-bold",
+        status === "ATIVA" && "bg-emerald-100 text-emerald-800",
+        status === "PAUSADA" && "bg-amber-100 text-amber-800",
+        (status === "REMOVIDA" || status === "OUTRO") && "bg-zinc-200 text-zinc-600",
+      )}
+    >
+      {status === "ATIVA"
+        ? "Ativa"
+        : status === "PAUSADA"
+          ? "Pausada"
+          : status === "REMOVIDA"
+            ? "Removida"
+            : "—"}
+    </span>
+  );
+}
+
+function ModalCampanha({
+  alvo,
+  dias,
+  onClose,
+  aoMudar,
+}: {
+  alvo: Alvo;
+  dias: number;
+  onClose: () => void;
+  aoMudar: () => void;
+}) {
+  const det = useQuery({
+    queryKey: ["ads-detalhe", alvo.plataforma, alvo.id, dias],
+    queryFn: () => detalheCampanhaFn({ data: { plataforma: alvo.plataforma, id: alvo.id, dias } }),
+  });
+  const [ocupado, setOcupado] = useState<string | null>(null);
+  const [editKw, setEditKw] = useState<string | null>(null);
+  const [vkw, setVkw] = useState("");
+  const [neg, setNeg] = useState("");
+  const [negCorresp, setNegCorresp] = useState<"Frase" | "Exata" | "Ampla">("Frase");
+  const moeda = det.data?.moeda ?? alvo.moeda;
+  const fmt = (v: number | null | undefined) => moedaFmt(v, moeda);
+
+  const correr = async (chave: string, fn: () => Promise<unknown>, msg: string) => {
+    setOcupado(chave);
+    try {
+      await fn();
+      toast.success(msg);
+      await det.refetch();
+      aoMudar();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setOcupado(null);
+    }
+  };
+  const alternar = (
+    tipo: "GRUPO" | "ANUNCIO" | "KEYWORD",
+    grupoId: string,
+    itemId: string,
+    ativa: boolean,
+    rotulo: string,
+  ) =>
+    correr(
+      `${tipo}-${itemId}`,
+      () =>
+        statusItemAdsFn({
+          data: { plataforma: alvo.plataforma, tipo, grupoId, itemId, ativa: !ativa, rotulo },
+        }),
+      ativa ? "Pausado" : "Ativado",
+    );
+  const salvarLance = (grupoId: string, itemId: string, rotulo: string) => {
+    const v = Number(vkw.replace(/\./g, "").replace(",", "."));
+    if (!(v > 0)) return toast.error("Lance inválido");
+    correr(
+      `KW-${itemId}`,
+      () =>
+        lanceKeywordAdsFn({
+          data: { plataforma: alvo.plataforma, grupoId, itemId, valor: v, rotulo },
+        }),
+      "Lance atualizado",
+    ).then(() => setEditKw(null));
+  };
+  const negativar = (texto: string, corresp: "Frase" | "Exata" | "Ampla") => {
+    if (!texto.trim()) return;
+    if (!confirm(`Adicionar “${texto}” como palavra negativa (${corresp}) desta campanha?`)) return;
+    correr(
+      `NEG-${texto}`,
+      () =>
+        negativaAdsFn({
+          data: { plataforma: alvo.plataforma, campanhaId: alvo.id, texto, corresp },
+        }),
+      "Palavra negativa adicionada",
+    ).then(() => setNeg(""));
+  };
+
+  const d = det.data;
+  const conta = (arr: unknown[] | undefined) => (arr ? arr.length : 0);
+  const Th = ({ children }: { children: ReactNode }) => (
+    <th className="pb-1 pr-2 text-right font-semibold">{children}</th>
+  );
+  const Met = ({
+    m,
+  }: {
+    m: { impressoes: number; cliques: number; custo: number; conversoes: number };
+  }) => (
+    <>
+      <td className="pr-2 text-right">{n(m.impressoes)}</td>
+      <td className="pr-2 text-right">{n(m.cliques)}</td>
+      <td className="pr-2 text-right">{pct(m.cliques, m.impressoes)}</td>
+      <td className="pr-2 text-right">{fmt(m.custo)}</td>
+      <td className="pr-2 text-right font-semibold text-violet-700">
+        {m.conversoes ? m.conversoes.toFixed(m.conversoes % 1 ? 1 : 0) : "0"}
+      </td>
+    </>
+  );
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[88vh] max-w-5xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex flex-wrap items-center gap-2 pr-6">
+            <span
+              className="inline-block rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
+              style={{ background: COR[alvo.plataforma] }}
+            >
+              {alvo.plataforma === "GOOGLE" ? "G" : "META"}
+            </span>
+            {alvo.nome}
+            <Pastilha status={alvo.status} />
+          </DialogTitle>
+          <DialogDescription>
+            ID {alvo.id}
+            {alvo.objetivo ? ` · ${alvo.objetivo}` : ""} · últimos {dias} dias · valores em {moeda}
+            {alvo.plataforma === "GOOGLE" && (
+              <>
+                {" · "}
+                <a
+                  href={`https://ads.google.com/aw/adgroups?campaignId=${alvo.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-0.5 font-semibold text-primary"
+                >
+                  abrir no Google Ads <ExternalLink className="h-3 w-3" />
+                </a>
+              </>
+            )}
+          </DialogDescription>
+        </DialogHeader>
+
+        {det.isLoading ? (
+          <p className="flex items-center gap-2 py-8 text-sm text-zinc-500">
+            <Loader2 className="h-4 w-4 animate-spin" /> Carregando os detalhes no Google Ads…
+          </p>
+        ) : det.isError ? (
+          <p className="py-6 text-sm text-red-600">{(det.error as any)?.message}</p>
+        ) : d && !d.suportado ? (
+          <p className="py-6 text-sm text-zinc-600">
+            O detalhamento por grupo, anúncio e palavra-chave está disponível para o{" "}
+            <b>Google Ads</b>. Para o Meta, use o Gerenciador de Anúncios (pausar/ativar e orçamento
+            da campanha você faz na tabela).
+          </p>
+        ) : d ? (
+          <Tabs defaultValue="grupos" className="mt-1">
+            <TabsList className="flex-wrap">
+              <TabsTrigger value="grupos">Grupos ({conta(d.grupos)})</TabsTrigger>
+              <TabsTrigger value="anuncios">Anúncios ({conta(d.anuncios)})</TabsTrigger>
+              <TabsTrigger value="keywords">Palavras-chave ({conta(d.keywords)})</TabsTrigger>
+              <TabsTrigger value="termos">Termos de busca ({conta(d.termos)})</TabsTrigger>
+              <TabsTrigger value="negativas">Negativas ({conta(d.negativas)})</TabsTrigger>
+            </TabsList>
+
+            {/* Grupos */}
+            <TabsContent value="grupos" className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-sm">
+                <thead>
+                  <tr className="border-b text-xs uppercase text-zinc-500">
+                    <th className="pb-1 pr-2 text-left font-semibold">Grupo</th>
+                    <th className="pb-1 pr-2 text-left font-semibold">Situação</th>
+                    <Th>Impr.</Th>
+                    <Th>Cliques</Th>
+                    <Th>CTR</Th>
+                    <Th>Custo</Th>
+                    <Th>Conv.</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.grupos.map((g) => (
+                    <tr key={g.id} className="border-b last:border-0">
+                      <td className="py-1.5 pr-2 font-semibold text-zinc-800">{g.nome}</td>
+                      <td className="pr-2">
+                        <TogglePausar
+                          status={g.status}
+                          carregando={ocupado === `GRUPO-${g.id}`}
+                          onClick={() =>
+                            alternar("GRUPO", g.id, g.id, g.status === "ATIVA", `Grupo: ${g.nome}`)
+                          }
+                        />
+                      </td>
+                      <Met m={g} />
+                    </tr>
+                  ))}
+                  {!d.grupos.length && <LinhaVazia col={7} />}
+                </tbody>
+              </table>
+            </TabsContent>
+
+            {/* Anúncios */}
+            <TabsContent value="anuncios" className="space-y-3">
+              {d.anuncios.map((a) => (
+                <Card key={a.id} className="p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Pastilha status={a.status} />
+                      <span className="text-xs text-zinc-500">
+                        {a.grupoNome} ·{" "}
+                        {a.tipo === "RESPONSIVE_SEARCH_AD" ? "Anúncio de pesquisa" : a.tipo}
+                      </span>
+                    </div>
+                    <TogglePausar
+                      status={a.status}
+                      carregando={ocupado === `ANUNCIO-${a.id}`}
+                      onClick={() =>
+                        alternar(
+                          "ANUNCIO",
+                          a.grupoId,
+                          a.id,
+                          a.status === "ATIVA",
+                          `Anúncio em ${a.grupoNome}`,
+                        )
+                      }
+                    />
+                  </div>
+                  {a.titulos.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {a.titulos.map((t, i) => (
+                        <span
+                          key={i}
+                          className="rounded bg-sky-50 px-1.5 py-0.5 text-xs text-sky-900"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {a.descricoes.length > 0 && (
+                    <p className="mt-1 text-xs text-zinc-600">{a.descricoes.join(" · ")}</p>
+                  )}
+                  {a.urls[0] && (
+                    <a
+                      href={a.urls[0]}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 inline-flex items-center gap-0.5 break-all text-xs text-primary"
+                    >
+                      {a.urls[0]} <ExternalLink className="h-3 w-3 shrink-0" />
+                    </a>
+                  )}
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-zinc-600">
+                    <span>{n(a.impressoes)} impr.</span>
+                    <span>{n(a.cliques)} cliques</span>
+                    <span>CTR {pct(a.cliques, a.impressoes)}</span>
+                    <span>{fmt(a.custo)}</span>
+                    <span className="font-semibold text-violet-700">
+                      {a.conversoes ? a.conversoes.toFixed(a.conversoes % 1 ? 1 : 0) : "0"} conv.
+                    </span>
+                  </div>
+                </Card>
+              ))}
+              {!d.anuncios.length && <p className="py-4 text-sm text-zinc-500">Sem anúncios.</p>}
+              <p className="text-xs text-zinc-400">
+                Para reescrever títulos e descrições, use “abrir no Google Ads” (a API cria um novo
+                anúncio em vez de editar o texto do atual).
+              </p>
+            </TabsContent>
+
+            {/* Palavras-chave */}
+            <TabsContent value="keywords" className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-sm">
+                <thead>
+                  <tr className="border-b text-xs uppercase text-zinc-500">
+                    <th className="pb-1 pr-2 text-left font-semibold">Palavra-chave</th>
+                    <th className="pb-1 pr-2 text-left font-semibold">Situação</th>
+                    <Th>Lance máx.</Th>
+                    <Th>Impr.</Th>
+                    <Th>Cliques</Th>
+                    <Th>CTR</Th>
+                    <Th>Custo</Th>
+                    <Th>Conv.</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.keywords.map((k) => (
+                    <tr key={k.id} className="border-b align-top last:border-0">
+                      <td className="py-1.5 pr-2">
+                        <span className="font-semibold text-zinc-800">{k.texto}</span>
+                        <span className="block text-[11px] text-zinc-400">
+                          {k.correspondencia} · {k.grupoNome}
+                        </span>
+                      </td>
+                      <td className="pr-2">
+                        <TogglePausar
+                          status={k.status}
+                          carregando={ocupado === `KEYWORD-${k.id}`}
+                          onClick={() =>
+                            alternar(
+                              "KEYWORD",
+                              k.grupoId,
+                              k.id,
+                              k.status === "ATIVA",
+                              `Palavra: ${k.texto}`,
+                            )
+                          }
+                        />
+                      </td>
+                      <td className="pr-2 text-right">
+                        {editKw === k.id ? (
+                          <span className="inline-flex items-center gap-1">
+                            <Input
+                              value={vkw}
+                              onChange={(e) => setVkw(e.target.value)}
+                              className="h-7 w-20 text-right"
+                              inputMode="decimal"
+                              autoFocus
+                            />
+                            <button
+                              onClick={() => salvarLance(k.grupoId, k.id, `Palavra: ${k.texto}`)}
+                              disabled={ocupado === `KW-${k.id}`}
+                              className="text-emerald-600"
+                            >
+                              <Check className="h-4 w-4" />
+                            </button>
+                            <button onClick={() => setEditKw(null)} className="text-zinc-400">
+                              <X className="h-4 w-4" />
+                            </button>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            {k.lance != null ? (
+                              fmt(k.lance)
+                            ) : (
+                              <span className="text-zinc-400">auto</span>
+                            )}
+                            <button
+                              onClick={() => {
+                                setEditKw(k.id);
+                                setVkw(String(k.lance ?? "").replace(".", ","));
+                              }}
+                              className="text-zinc-400 hover:text-primary"
+                              title="Mudar lance máximo de CPC"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                          </span>
+                        )}
+                      </td>
+                      <Met m={k} />
+                    </tr>
+                  ))}
+                  {!d.keywords.length && <LinhaVazia col={8} />}
+                </tbody>
+              </table>
+            </TabsContent>
+
+            {/* Termos de busca */}
+            <TabsContent value="termos" className="overflow-x-auto">
+              <p className="mb-2 text-xs text-zinc-500">
+                O que as pessoas realmente digitaram. Clique em <b>negativar</b> para impedir que um
+                termo ruim gaste de novo.
+              </p>
+              <table className="w-full min-w-[720px] text-sm">
+                <thead>
+                  <tr className="border-b text-xs uppercase text-zinc-500">
+                    <th className="pb-1 pr-2 text-left font-semibold">Termo buscado</th>
+                    <Th>Impr.</Th>
+                    <Th>Cliques</Th>
+                    <Th>CTR</Th>
+                    <Th>Custo</Th>
+                    <Th>Conv.</Th>
+                    <th className="pb-1 pr-2" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.termos.map((tm, i) => (
+                    <tr key={i} className="border-b last:border-0">
+                      <td className="py-1.5 pr-2">
+                        <span className="text-zinc-800">{tm.termo}</span>
+                        {tm.situacao === "ADDED" && (
+                          <span className="ml-1 text-[10px] text-emerald-700">(keyword)</span>
+                        )}
+                        {(tm.situacao === "EXCLUDED" || tm.situacao === "ADDED_EXCLUDED") && (
+                          <span className="ml-1 text-[10px] text-zinc-400">(negativada)</span>
+                        )}
+                      </td>
+                      <Met m={tm} />
+                      <td className="pr-2 text-right">
+                        {tm.situacao !== "EXCLUDED" && tm.situacao !== "ADDED_EXCLUDED" && (
+                          <button
+                            onClick={() => negativar(tm.termo, "Frase")}
+                            disabled={ocupado === `NEG-${tm.termo}`}
+                            className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                          >
+                            <Ban className="h-3 w-3" /> negativar
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {!d.termos.length && <LinhaVazia col={7} />}
+                </tbody>
+              </table>
+            </TabsContent>
+
+            {/* Negativas */}
+            <TabsContent value="negativas">
+              <div className="mb-3 flex flex-wrap items-end gap-2">
+                <label className="text-sm font-semibold text-zinc-700">
+                  Adicionar palavra negativa
+                  <Input
+                    value={neg}
+                    onChange={(e) => setNeg(e.target.value)}
+                    placeholder="ex.: ford ranger"
+                    className="mt-1 w-56"
+                  />
+                </label>
+                <select
+                  value={negCorresp}
+                  onChange={(e) => setNegCorresp(e.target.value as any)}
+                  className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+                >
+                  <option value="Frase">Frase</option>
+                  <option value="Exata">Exata</option>
+                  <option value="Ampla">Ampla</option>
+                </select>
+                <Button
+                  size="sm"
+                  onClick={() => negativar(neg, negCorresp)}
+                  disabled={!neg.trim() || ocupado === `NEG-${neg}`}
+                >
+                  Adicionar
+                </Button>
+              </div>
+              <ul className="space-y-1 text-sm">
+                {d.negativas.map((ng) => (
+                  <li key={ng.id} className="flex items-center gap-2">
+                    <Ban className="h-3.5 w-3.5 text-zinc-400" />
+                    <span className="text-zinc-800">{ng.texto}</span>
+                    <span className="text-xs text-zinc-400">{ng.correspondencia}</span>
+                  </li>
+                ))}
+                {!d.negativas.length && (
+                  <li className="text-zinc-500">Nenhuma palavra negativa na campanha.</li>
+                )}
+              </ul>
+            </TabsContent>
+          </Tabs>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function TogglePausar({
+  status,
+  carregando,
+  onClick,
+}: {
+  status: string;
+  carregando: boolean;
+  onClick: () => void;
+}) {
+  const ativa = status === "ATIVA";
+  if (status === "REMOVIDA") return <Pastilha status={status} />;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Pastilha status={status} />
+      <button
+        onClick={onClick}
+        disabled={carregando}
+        className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+      >
+        {carregando ? (
+          <Loader2 className="h-3 w-3 animate-spin" />
+        ) : ativa ? (
+          <Pause className="h-3 w-3" />
+        ) : (
+          <Play className="h-3 w-3" />
+        )}
+        {ativa ? "Pausar" : "Ativar"}
+      </button>
+    </span>
+  );
+}
+
+function LinhaVazia({ col }: { col: number }) {
+  return (
+    <tr>
+      <td colSpan={col} className="py-4 text-center text-sm text-zinc-500">
+        Nada no período.
+      </td>
+    </tr>
   );
 }
 
@@ -784,11 +1325,25 @@ function Historico({ acoes }: { acoes: Rel["acoes"] }) {
             <span className="w-32 shrink-0 text-xs text-zinc-400">
               {new Date(a.quando).toLocaleString("pt-BR")}
             </span>
-            <b>{a.acao === "PAUSAR" ? "Pausou" : a.acao === "ATIVAR" ? "Ativou" : "Orçamento"}</b>
+            <b>
+              {a.acao === "PAUSAR"
+                ? "Pausou"
+                : a.acao === "ATIVAR"
+                  ? "Ativou"
+                  : a.acao === "ORCAMENTO"
+                    ? "Orçamento"
+                    : a.acao === "LANCE"
+                      ? "Lance"
+                      : a.acao === "NEGATIVA"
+                        ? "Negativa"
+                        : a.acao}
+            </b>
             <span>{a.nome}</span>
             <span className="text-zinc-500">
               ({a.plataforma === "GOOGLE" ? "Google" : "Meta"}
-              {a.acao === "ORCAMENTO" ? `: ${a.de} → ${a.para}` : ""})
+              {a.acao === "ORCAMENTO" ? `: ${a.de} → ${a.para}` : ""}
+              {a.acao === "LANCE" ? `: ${a.para}` : ""}
+              {a.acao === "NEGATIVA" ? `: ${a.para}` : ""})
             </span>
             {!a.ok && <span className="text-red-600">falhou: {a.erro}</span>}
           </li>

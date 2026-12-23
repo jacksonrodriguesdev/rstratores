@@ -432,6 +432,141 @@ export async function alterarOrcamento(
   }
 }
 
+// ---------- Detalhe da campanha (grupos, anúncios, palavras-chave, termos) ----------
+function periodoDias(dias: number) {
+  const fim = new Date();
+  const ini = new Date(fim.getTime() - (dias - 1) * 86400000);
+  return { ini: diaIso(ini), fim: diaIso(fim) };
+}
+
+export async function detalheCampanha(p: Plataforma, id: string, dias: number) {
+  const c = await campanha(p, id);
+  const { ini, fim } = periodoDias(dias);
+  const d = p === "GOOGLE" ? await google.detalheCampanhaGoogle(id, ini, fim) : null;
+  return {
+    plataforma: p,
+    id,
+    nome: c.nome,
+    moeda: c.moeda,
+    status: c.status,
+    objetivo: c.objetivo,
+    orcamentoDiario: c.orcamento_diario,
+    suportado: p === "GOOGLE",
+    grupos: d?.grupos ?? [],
+    anuncios: d?.anuncios ?? [],
+    keywords: d?.keywords ?? [],
+    termos: d?.termos ?? [],
+    negativas: d?.negativas ?? [],
+  };
+}
+
+export type TipoItem = "GRUPO" | "ANUNCIO" | "KEYWORD";
+
+export async function alterarStatusItem(
+  p: Plataforma,
+  tipo: TipoItem,
+  grupoId: string,
+  itemId: string,
+  ativa: boolean,
+  adminId: number,
+  rotulo: string,
+) {
+  if (p !== "GOOGLE") throw new Error("Esta ação está disponível só para o Google Ads.");
+  await garantirTabelasAds();
+  const acao = ativa ? "ATIVAR" : "PAUSAR";
+  try {
+    if (tipo === "GRUPO") await google.statusGrupoGoogle(itemId, ativa);
+    else if (tipo === "ANUNCIO") await google.statusAnuncioGoogle(grupoId, itemId, ativa);
+    else await google.statusKeywordGoogle(grupoId, itemId, ativa);
+    await registrar({ plataforma: p, id: itemId, nome: rotulo, acao, adminId, ok: true });
+  } catch (e: any) {
+    await registrar({
+      plataforma: p,
+      id: itemId,
+      nome: rotulo,
+      acao,
+      adminId,
+      ok: false,
+      erro: String(e?.message ?? e),
+    });
+    throw e;
+  }
+}
+
+export async function alterarLanceKeyword(
+  p: Plataforma,
+  grupoId: string,
+  criterionId: string,
+  valor: number,
+  adminId: number,
+  rotulo: string,
+) {
+  if (p !== "GOOGLE") throw new Error("Esta ação está disponível só para o Google Ads.");
+  if (!(valor > 0) || valor > 1e6) throw new Error("Lance inválido.");
+  await garantirTabelasAds();
+  try {
+    await google.lanceKeywordGoogle(grupoId, criterionId, valor);
+    await registrar({
+      plataforma: p,
+      id: criterionId,
+      nome: rotulo,
+      acao: "LANCE",
+      para: String(valor),
+      adminId,
+      ok: true,
+    });
+  } catch (e: any) {
+    await registrar({
+      plataforma: p,
+      id: criterionId,
+      nome: rotulo,
+      acao: "LANCE",
+      para: String(valor),
+      adminId,
+      ok: false,
+      erro: String(e?.message ?? e),
+    });
+    throw e;
+  }
+}
+
+export async function adicionarNegativa(
+  p: Plataforma,
+  campanhaId: string,
+  texto: string,
+  corresp: string,
+  adminId: number,
+) {
+  if (p !== "GOOGLE") throw new Error("Esta ação está disponível só para o Google Ads.");
+  const t = texto.trim();
+  if (!t) throw new Error("Escreva a palavra negativa.");
+  const c = await campanha(p, campanhaId);
+  try {
+    await google.negativaCampanhaGoogle(campanhaId, t, corresp);
+    await registrar({
+      plataforma: p,
+      id: campanhaId,
+      nome: `${c.nome} · negativa “${t}”`,
+      acao: "NEGATIVA",
+      para: corresp,
+      adminId,
+      ok: true,
+    });
+  } catch (e: any) {
+    await registrar({
+      plataforma: p,
+      id: campanhaId,
+      nome: `${c.nome} · negativa “${t}”`,
+      acao: "NEGATIVA",
+      para: corresp,
+      adminId,
+      ok: false,
+      erro: String(e?.message ?? e),
+    });
+    throw e;
+  }
+}
+
 // ---------- Relatório ----------
 const norm = (s: string) =>
   s
