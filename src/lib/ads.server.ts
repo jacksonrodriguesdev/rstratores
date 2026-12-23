@@ -642,59 +642,94 @@ export async function adicionarNegativa(
 }
 
 // ---------- Criar campanha (Google, Busca) ----------
-// Sugestões de palavras-chave e textos a partir do catálogo
-export async function sugestoesCampanha() {
+// Sugestões de palavras-chave e textos a partir do catálogo (opcionalmente focadas numa categoria)
+export async function sugestoesCampanha(categoria?: string) {
+  const foco = (categoria ?? "").trim();
   const [cats, marcasRows] = await Promise.all([
     prisma.categories.findMany({
       where: { linha: "AGRICOLA" },
       select: { nome: true },
-      take: 40,
+      orderBy: { nome: "asc" },
+      take: 200,
     }),
     prisma.products
       .groupBy({
         by: ["marca"],
-        where: { linha: "AGRICOLA", marca: { not: null } },
+        where: {
+          linha: "AGRICOLA",
+          marca: { not: null },
+          ...(foco ? { category: { nome: foco } } : {}),
+        },
         _count: { sku: true },
         orderBy: { _count: { sku: "desc" } },
         take: 12,
       })
       .catch(() => [] as Array<{ marca: string | null }>),
   ]);
+  const categorias = [...new Set(cats.map((c) => c.nome.trim()).filter(Boolean))];
   const marcas = marcasRows.map((m) => (m.marca ?? "").trim()).filter(Boolean);
-  const nomesCat = cats.map((c) => c.nome.trim()).filter(Boolean);
   const corte = (s: string, n: number) => s.slice(0, n).trim();
 
-  const kw = new Set<string>([
-    "repuestos agrícolas",
-    "repuestos para tractores",
-    "repuestos para cosechadoras",
-    "repuestos uruguay",
-  ]);
-  marcas.slice(0, 8).forEach((m) => kw.add(`repuestos ${m.toLowerCase()}`));
-  nomesCat.slice(0, 8).forEach((c) => kw.add(`repuestos ${c.toLowerCase()}`));
-
-  const titulos = [
-    ...new Set(
-      [
-        "Repuestos Agrícolas",
-        "Envíos a todo Uruguay",
-        "Repuestos para Tractores",
-        "Mejor Precio del Mercado",
-        "Atención por WhatsApp",
-        "Entrega Rápida",
-        "Amplio Stock",
-        ...marcas.slice(0, 5).map((m) => `Repuestos ${m}`),
-      ].map((t) => corte(t, 30)),
-    ),
-  ].filter((t) => t.length >= 3 && t.length <= 30);
+  const kw = new Set<string>();
+  let titulos: string[];
+  if (foco) {
+    const f = foco.toLowerCase();
+    [`repuestos ${f}`, `${f} para tractores`, `${f} uruguay`, `repuestos ${f} uruguay`].forEach(
+      (k) => kw.add(k),
+    );
+    marcas.slice(0, 8).forEach((m) => kw.add(`${f} ${m.toLowerCase()}`));
+    titulos = [
+      ...new Set(
+        [
+          `Repuestos de ${foco}`,
+          `${foco} Agrícola`,
+          "Envíos a todo Uruguay",
+          "Mejor Precio del Mercado",
+          "Atención por WhatsApp",
+          "Entrega Rápida",
+          ...marcas.slice(0, 4).map((m) => `${foco} ${m}`),
+        ].map((t) => corte(t, 30)),
+      ),
+    ].filter((t) => t.length >= 3 && t.length <= 30);
+  } else {
+    [
+      "repuestos agrícolas",
+      "repuestos para tractores",
+      "repuestos para cosechadoras",
+      "repuestos uruguay",
+    ].forEach((k) => kw.add(k));
+    marcas.slice(0, 8).forEach((m) => kw.add(`repuestos ${m.toLowerCase()}`));
+    categorias.slice(0, 8).forEach((c) => kw.add(`repuestos ${c.toLowerCase()}`));
+    titulos = [
+      ...new Set(
+        [
+          "Repuestos Agrícolas",
+          "Envíos a todo Uruguay",
+          "Repuestos para Tractores",
+          "Mejor Precio del Mercado",
+          "Atención por WhatsApp",
+          "Entrega Rápida",
+          "Amplio Stock",
+          ...marcas.slice(0, 5).map((m) => `Repuestos ${m}`),
+        ].map((t) => corte(t, 30)),
+      ),
+    ].filter((t) => t.length >= 3 && t.length <= 30);
+  }
 
   const descricoes = [
-    "Repuestos agrícolas con envío a todo Uruguay. Marcas líderes y el mejor precio.",
+    `Repuestos ${foco ? `de ${foco.toLowerCase()} ` : "agrícolas "}con envío a todo Uruguay. Mejor precio.`,
     "Tractores, cosechadoras y más. Pedí tu presupuesto por WhatsApp hoy mismo.",
     "Amplio stock de repuestos. Atención rápida y envíos a todo el país.",
   ].map((d) => corte(d, 90));
 
-  return { keywords: [...kw], titulos, descricoes, url: "https://agropartsuy.com/" };
+  return {
+    categorias,
+    foco: foco || null,
+    keywords: [...kw],
+    titulos,
+    descricoes,
+    url: "https://agropartsuy.com/",
+  };
 }
 
 export async function criarCampanha(p: Plataforma, d: google.NovaCampanhaGoogle, adminId: number) {
@@ -741,6 +776,159 @@ export async function criarCampanha(p: Plataforma, d: google.NovaCampanhaGoogle,
     });
     throw e;
   }
+}
+
+// ---------- Regras automáticas (opt-in, conservadoras) ----------
+export type RegrasAds = {
+  negativarAtivo: boolean;
+  negativarLimite: number; // R$ gastos sem conversão para negativar o termo
+  negativarDias: number; // janela
+  orcamentoAtivo: boolean;
+  orcamentoAlvo: number; // custo por lead alvo (R$); campanha abaixo disso sobe
+  orcamentoPasso: number; // % de aumento
+  orcamentoTeto: number; // R$ teto do orçamento diário
+};
+const REGRAS_PADRAO: RegrasAds = {
+  negativarAtivo: false,
+  negativarLimite: 50,
+  negativarDias: 30,
+  orcamentoAtivo: false,
+  orcamentoAlvo: 300,
+  orcamentoPasso: 20,
+  orcamentoTeto: 100,
+};
+export async function lerRegras(): Promise<RegrasAds & { ultima: string | null }> {
+  const e = await lerEstado();
+  let r = REGRAS_PADRAO;
+  try {
+    r = { ...REGRAS_PADRAO, ...JSON.parse(e.ads_regras || "{}") };
+  } catch {
+    /* usa o padrão */
+  }
+  return { ...r, ultima: e.ads_regras_ultima || null };
+}
+export async function salvarRegras(r: Partial<RegrasAds>) {
+  const { ultima, ...atual } = await lerRegras();
+  void ultima;
+  const limpa = (v: unknown, def: number) => (Number.isFinite(Number(v)) ? Number(v) : def);
+  const novo: RegrasAds = {
+    negativarAtivo: !!r.negativarAtivo,
+    negativarLimite: limpa(r.negativarLimite, atual.negativarLimite),
+    negativarDias: [7, 14, 30, 90].includes(Number(r.negativarDias))
+      ? Number(r.negativarDias)
+      : atual.negativarDias,
+    orcamentoAtivo: !!r.orcamentoAtivo,
+    orcamentoAlvo: limpa(r.orcamentoAlvo, atual.orcamentoAlvo),
+    orcamentoPasso: Math.min(100, Math.max(1, limpa(r.orcamentoPasso, atual.orcamentoPasso))),
+    orcamentoTeto: limpa(r.orcamentoTeto, atual.orcamentoTeto),
+  };
+  await gravar({ ads_regras: JSON.stringify(novo) });
+  return novo;
+}
+
+// Roda as regras ligadas (no máximo 1×/dia, salvo "forcar"). Só Google (temos as mutações).
+export async function aplicarRegrasAds(forcar = false, adminId = 0) {
+  await garantirTabelasAds();
+  const r = await lerRegras();
+  if (!r.negativarAtivo && !r.orcamentoAtivo)
+    return { pulado: true, motivo: "nenhuma regra ligada", acoes: [] as string[] };
+  if (!forcar && r.ultima && Date.now() - new Date(r.ultima).getTime() < 20 * 3600_000)
+    return { pulado: true, motivo: "já rodou nas últimas 20 h", acoes: [] as string[] };
+  if (!(await google.estadoGoogleAds()).pronto)
+    return { pulado: true, motivo: "Google Ads não está pronto", acoes: [] as string[] };
+
+  const acoes: string[] = [];
+  const { ini, fim } = periodoDias(r.negativarDias);
+
+  // Regra 1: negativar termos que gastaram sem converter
+  if (r.negativarAtivo) {
+    const ativas = await prisma.ads_campanha.findMany({
+      where: { plataforma: "GOOGLE", status: "ATIVA" },
+    });
+    let feitas = 0;
+    for (const c of ativas) {
+      if (feitas >= 15) break;
+      const det = await google.detalheCampanhaGoogle(c.id_externo, ini, fim).catch(() => null);
+      if (!det) continue;
+      const jaNeg = new Set(det.negativas.map((x) => norm(x.texto)));
+      for (const t of det.termos) {
+        if (feitas >= 15) break;
+        const ruim =
+          t.custo >= r.negativarLimite &&
+          t.conversoes === 0 &&
+          t.situacao !== "EXCLUDED" &&
+          t.situacao !== "ADDED_EXCLUDED" &&
+          t.termo &&
+          !jaNeg.has(norm(t.termo));
+        if (!ruim) continue;
+        try {
+          await google.negativaCampanhaGoogle(c.id_externo, t.termo, "Frase");
+          jaNeg.add(norm(t.termo));
+          feitas++;
+          acoes.push(`negativou “${t.termo}” em ${c.nome}`);
+          await registrar({
+            plataforma: "GOOGLE",
+            id: c.id_externo,
+            nome: `${c.nome} · auto-negativa “${t.termo}”`,
+            acao: "AUTO-NEGATIVA",
+            para: `R$ ${t.custo.toFixed(2)} sem conversão`,
+            adminId,
+            ok: true,
+          });
+        } catch (e: any) {
+          await registrar({
+            plataforma: "GOOGLE",
+            id: c.id_externo,
+            nome: `${c.nome} · auto-negativa “${t.termo}”`,
+            acao: "AUTO-NEGATIVA",
+            adminId,
+            ok: false,
+            erro: String(e?.message ?? e),
+          });
+        }
+      }
+    }
+  }
+
+  // Regra 2: subir o orçamento da campanha com melhor custo por lead (em R$)
+  if (r.orcamentoAtivo) {
+    const rel = await relatorioAds(r.negativarDias).catch(() => null);
+    if (rel) {
+      const conv = (l: LinhaCampanha) => l.leadsSite + l.vendasSite + l.leadsPlataforma;
+      const candidatas = rel.campanhas
+        .filter(
+          (l) =>
+            l.plataforma === "GOOGLE" &&
+            l.orcamentoEditavel &&
+            l.orcamentoDiario != null &&
+            l.gasto > 0 &&
+            conv(l) > 0 &&
+            l.gasto / conv(l) <= r.orcamentoAlvo &&
+            l.orcamentoDiario < r.orcamentoTeto,
+        )
+        .sort((a, b) => a.gasto / conv(a) - b.gasto / conv(b));
+      const alvo = candidatas[0];
+      if (alvo && alvo.orcamentoDiario != null) {
+        const novo = Math.min(
+          r.orcamentoTeto,
+          Math.round(alvo.orcamentoDiario * (1 + r.orcamentoPasso / 100) * 100) / 100,
+        );
+        if (novo > alvo.orcamentoDiario) {
+          try {
+            await alterarOrcamento("GOOGLE", alvo.id, novo, adminId);
+            acoes.push(
+              `subiu orçamento de ${alvo.nome} para R$ ${novo} (custo/lead R$ ${(alvo.gasto / conv(alvo)).toFixed(0)})`,
+            );
+          } catch (e: any) {
+            acoes.push(`falha ao subir orçamento de ${alvo.nome}: ${String(e?.message ?? e)}`);
+          }
+        }
+      }
+    }
+  }
+
+  await gravar({ ads_regras_ultima: new Date().toISOString() });
+  return { ok: true, acoes };
 }
 
 // ---------- Relatório ----------

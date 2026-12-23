@@ -61,6 +61,9 @@ import {
   negativaAdsFn,
   sugestoesCampanhaFn,
   criarCampanhaFn,
+  regrasAdsFn,
+  salvarRegrasAdsFn,
+  aplicarRegrasAdsFn,
 } from "@/lib/ads";
 import { cn } from "@/lib/utils";
 
@@ -503,6 +506,7 @@ function Painel({ r, aoMudar, dias }: { r: Rel; aoMudar: () => void; dias: numbe
   ];
   return (
     <>
+      <AlertaDesperdicio campanhas={r.campanhas} />
       <p className="text-xs text-zinc-500">
         {dataBR(r.periodo.ini)} a {dataBR(r.periodo.fim)} · valores em $U pela cotação do dia
         {Object.entries(r.taxas)
@@ -578,6 +582,7 @@ function Painel({ r, aoMudar, dias }: { r: Rel; aoMudar: () => void; dias: numbe
 
       <Ranking campanhas={r.campanhas} />
       <Dashboard dias={dias} />
+      <Automacao />
       <Campanhas r={r} aoMudar={aoMudar} dias={dias} />
       <Utm soltas={r.utmSoltas} />
       <Historico acoes={r.acoes} />
@@ -757,9 +762,186 @@ function Dashboard({ dias }: { dias: number }) {
   );
 }
 
+// ---------------------------------------------------------------- Alerta de desperdício
+function AlertaDesperdicio({ campanhas }: { campanhas: Rel["campanhas"] }) {
+  const conv = (c: Rel["campanhas"][number]) => c.leadsSite + c.vendasSite + c.leadsPlataforma;
+  const ruins = campanhas.filter(
+    (c) => (c.gastoUYU ?? 0) > 0 && conv(c) === 0 && c.status !== "REMOVIDA",
+  );
+  const total = ruins.reduce((t, c) => t + (c.gastoUYU ?? 0), 0);
+  if (!ruins.length || total < 1) return null;
+  return (
+    <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+      <div>
+        <b>
+          {ruins.length} campanha(s) gastaram $U {Math.round(total).toLocaleString("es-UY")} sem
+          nenhuma conversão
+        </b>{" "}
+        no período. Veja o <b>ranking de eficiência</b> abaixo — vale pausar, revisar a segmentação,
+        ou ligar a regra automática de negativar termos ruins em <b>Automação</b>.
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Automação (regras)
+type Regras = Awaited<ReturnType<typeof regrasAdsFn>>;
+function Automacao() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["ads-regras"], queryFn: () => regrasAdsFn() });
+  const [r, setR] = useState<Regras | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  const [rodando, setRodando] = useState(false);
+  useEffect(() => {
+    if (q.data && !r) setR(q.data);
+  }, [q.data, r]);
+
+  const salvar = async () => {
+    if (!r) return;
+    setSalvando(true);
+    try {
+      await salvarRegrasAdsFn({ data: r });
+      toast.success("Regras salvas");
+      qc.invalidateQueries({ queryKey: ["ads-regras"] });
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setSalvando(false);
+    }
+  };
+  const aplicar = async () => {
+    setRodando(true);
+    try {
+      const res = await aplicarRegrasAdsFn();
+      if ("pulado" in res && res.pulado) toast(`Nada aplicado: ${res.motivo}`);
+      else
+        toast.success(
+          res.acoes?.length
+            ? `${res.acoes.length} ação(ões): ${res.acoes.join("; ")}`
+            : "Nada a fazer agora",
+        );
+      qc.invalidateQueries({ queryKey: ["ads-rel"] });
+      qc.invalidateQueries({ queryKey: ["ads-regras"] });
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setRodando(false);
+    }
+  };
+
+  const num = (campo: keyof Regras, valor: string) =>
+    r && setR({ ...r, [campo]: Number(valor) } as Regras);
+  const numInput = "w-20 rounded-md border border-zinc-300 p-1 text-sm";
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-bold text-zinc-900">Automação (regras do Google)</h2>
+        {r?.ultima && (
+          <span className="text-xs text-zinc-400">
+            última: {new Date(r.ultima).toLocaleString("pt-BR")}
+          </span>
+        )}
+      </div>
+      <p className="text-xs text-zinc-500">
+        Rodam sozinhas no máximo 1×/dia. Começam desligadas; tudo fica no histórico.
+      </p>
+
+      {!r ? (
+        <p className="mt-2 flex items-center gap-2 text-sm text-zinc-500">
+          <Loader2 className="h-4 w-4 animate-spin" /> Carregando…
+        </p>
+      ) : (
+        <div className="mt-3 space-y-4">
+          <div className="rounded-lg border border-zinc-100 p-3">
+            <label className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
+              <input
+                type="checkbox"
+                checked={r.negativarAtivo}
+                onChange={(e) => setR({ ...r, negativarAtivo: e.target.checked })}
+              />
+              Negativar termos que gastaram sem converter
+            </label>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+              Gasto maior que R${" "}
+              <input
+                type="number"
+                value={r.negativarLimite}
+                onChange={(e) => num("negativarLimite", e.target.value)}
+                className={numInput}
+              />
+              sem conversão, olhando os últimos{" "}
+              <select
+                value={r.negativarDias}
+                onChange={(e) => num("negativarDias", e.target.value)}
+                className="rounded-md border border-zinc-300 p-1 text-sm"
+              >
+                {[7, 14, 30, 90].map((d) => (
+                  <option key={d} value={d}>
+                    {d} dias
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-zinc-100 p-3">
+            <label className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
+              <input
+                type="checkbox"
+                checked={r.orcamentoAtivo}
+                onChange={(e) => setR({ ...r, orcamentoAtivo: e.target.checked })}
+              />
+              Subir o orçamento da campanha com melhor custo por lead
+            </label>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zinc-600">
+              Quando o custo/lead for ≤ R${" "}
+              <input
+                type="number"
+                value={r.orcamentoAlvo}
+                onChange={(e) => num("orcamentoAlvo", e.target.value)}
+                className={numInput}
+              />
+              , aumentar{" "}
+              <input
+                type="number"
+                value={r.orcamentoPasso}
+                onChange={(e) => num("orcamentoPasso", e.target.value)}
+                className="w-16 rounded-md border border-zinc-300 p-1 text-sm"
+              />
+              % até o teto de R${" "}
+              <input
+                type="number"
+                value={r.orcamentoTeto}
+                onChange={(e) => num("orcamentoTeto", e.target.value)}
+                className={numInput}
+              />
+              /dia
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={aplicar} disabled={rodando}>
+              {rodando ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Aplicar agora
+            </Button>
+            <Button size="sm" onClick={salvar} disabled={salvando}>
+              Salvar regras
+            </Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 // ---------------------------------------------------------------- Criar campanha (Google)
 function ModalCriar({ onClose, aoCriar }: { onClose: () => void; aoCriar: () => void }) {
-  const sug = useQuery({ queryKey: ["ads-sugestoes"], queryFn: () => sugestoesCampanhaFn() });
+  const [foco, setFoco] = useState("");
+  const sug = useQuery({
+    queryKey: ["ads-sugestoes", foco],
+    queryFn: () => sugestoesCampanhaFn({ data: { categoria: foco } }),
+  });
   const [nome, setNome] = useState("");
   const [url, setUrl] = useState("https://agropartsuy.com/");
   const [orc, setOrc] = useState("35");
@@ -771,17 +953,20 @@ function ModalCriar({ onClose, aoCriar }: { onClose: () => void; aoCriar: () => 
   const [titulos, setTitulos] = useState("");
   const [descricoes, setDescricoes] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [preenchido, setPreenchido] = useState(false);
+  const [focoAplicado, setFocoAplicado] = useState<string | null>(null);
 
+  // Preenche (ou re-preenche ao trocar a categoria foco) com as sugestões do catálogo.
   useEffect(() => {
-    if (sug.data && !preenchido) {
-      setPalavras((p) => p || sug.data.keywords.join("\n"));
-      setTitulos((t) => t || sug.data.titulos.join("\n"));
-      setDescricoes((d) => d || sug.data.descricoes.join("\n"));
-      setUrl((u) => u || sug.data.url);
-      setPreenchido(true);
-    }
-  }, [sug.data, preenchido]);
+    if (!sug.data) return;
+    const f = sug.data.foco ?? "";
+    if (f === focoAplicado) return; // mesma categoria: não sobrescreve edições manuais
+    setPalavras(sug.data.keywords.join("\n"));
+    setTitulos(sug.data.titulos.join("\n"));
+    setDescricoes(sug.data.descricoes.join("\n"));
+    setUrl((u) => u || sug.data.url);
+    if (f) setNome((nm) => (nm.trim() ? nm : `Repuestos ${f}`));
+    setFocoAplicado(f);
+  }, [sug.data, focoAplicado]);
 
   const linhas = (s: string) =>
     s
@@ -851,6 +1036,28 @@ function ModalCriar({ onClose, aoCriar }: { onClose: () => void; aoCriar: () => 
         </DialogHeader>
 
         <div className="space-y-3">
+          <label className="block rounded-md bg-primary/5 p-2">
+            <Rotulo>Focar numa categoria do catálogo (opcional)</Rotulo>
+            <span className="text-xs text-zinc-500">
+              Escolha e o assistente gera palavras e textos focados nela.
+            </span>
+            <select
+              value={foco}
+              onChange={(e) => {
+                setFoco(e.target.value);
+                setFocoAplicado(null);
+              }}
+              className="mt-1 w-full rounded-md border border-zinc-300 p-2 text-sm"
+            >
+              <option value="">Geral (toda a loja)</option>
+              {(sug.data?.categorias ?? []).map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <label className="block">
             <Rotulo>Nome da campanha</Rotulo>
             <Input

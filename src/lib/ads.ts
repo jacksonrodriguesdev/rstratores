@@ -71,9 +71,30 @@ export const dashboardAdsFn = createServerFn({ method: "GET" })
     return (await ads()).dashboardAds(data.dias);
   });
 
-export const sugestoesCampanhaFn = createServerFn({ method: "GET" }).handler(async () => {
+export const sugestoesCampanhaFn = createServerFn({ method: "GET" })
+  .validator((d: { categoria?: string } | undefined) => ({
+    categoria: String(d?.categoria ?? "").slice(0, 120),
+  }))
+  .handler(async ({ data }) => {
+    await admin();
+    return (await ads()).sugestoesCampanha(data.categoria);
+  });
+
+export const regrasAdsFn = createServerFn({ method: "GET" }).handler(async () => {
   await admin();
-  return (await ads()).sugestoesCampanha();
+  return (await ads()).lerRegras();
+});
+
+export const salvarRegrasAdsFn = createServerFn({ method: "POST" })
+  .validator((d: Record<string, unknown>) => d ?? {})
+  .handler(async ({ data }) => {
+    await admin();
+    return (await ads()).salvarRegras(data as any);
+  });
+
+export const aplicarRegrasAdsFn = createServerFn({ method: "POST" }).handler(async () => {
+  const s = await admin();
+  return (await ads()).aplicarRegrasAds(true, s.id);
 });
 
 export const criarCampanhaFn = createServerFn({ method: "POST" })

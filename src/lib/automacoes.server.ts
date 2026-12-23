@@ -1407,7 +1407,11 @@ export function iniciarAgendador() {
       .catch((e) => console.error("instagram", e?.message ?? e));
     // Central de Anúncios: campanhas e números do Google Ads e do Meta a cada 3 h
     import("./ads.server")
-      .then((m) => m.sincronizarAdsSeVencido())
+      .then(async (m) => {
+        await m.sincronizarAdsSeVencido();
+        // Regras automáticas (negativar termos ruins / subir orçamento) — no máximo 1×/dia
+        await m.aplicarRegrasAds().catch((e) => console.error("ads regras", e?.message ?? e));
+      })
       .catch((e) => console.error("ads", e?.message ?? e));
   };
   setTimeout(rodar, 60_000);
