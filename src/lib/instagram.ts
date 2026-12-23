@@ -301,3 +301,73 @@ export const apagarPostsSemImagemFn = createServerFn({ method: "POST" })
       });
     return { apagados: ids.length };
   });
+
+// ----------------------------------------------- limpar imagens órfãs (arquivos sem post)
+// Arquivos em uploads/instagram que NENHUMA publicação usa — sobras de automações antigas
+// cujos posts já foram apagados (o "apagar post" removia a linha, não o arquivo). Nunca toca
+// num arquivo que algum post ainda referencia.
+async function listarImagensOrfas() {
+  const fsp = await import("fs/promises");
+  const { prisma } = await import("./prisma");
+  const { pastaUploads, caminhoUpload } = await import("./uploads.server");
+  const pasta = `${pastaUploads()}/instagram`;
+  let nomes: string[] = [];
+  try {
+    const ents = await fsp.readdir(pasta, { withFileTypes: true });
+    nomes = ents.filter((e) => e.isFile()).map((e) => e.name);
+  } catch {
+    return { orfas: [] as string[], bytes: 0, total: 0, usados: 0 };
+  }
+  const rows = await prisma.instagram_posts.findMany({ select: { midias: true } });
+  const usados = new Set<string>();
+  for (const r of rows) {
+    try {
+      for (const m of JSON.parse(r.midias || "[]") as Array<{ path: string }>)
+        if (m?.path) usados.add(m.path.replace(/^instagram\//, ""));
+    } catch {
+      /* json inválido: ignora */
+    }
+  }
+  const orfas: string[] = [];
+  let bytes = 0;
+  for (const nome of nomes) {
+    if (usados.has(nome)) continue;
+    orfas.push(nome);
+    try {
+      bytes += (await fsp.stat(caminhoUpload(`instagram/${nome}`))).size;
+    } catch {
+      /* ignora */
+    }
+  }
+  return { orfas, bytes, total: nomes.length, usados: usados.size };
+}
+const paraMb = (b: number) => Math.round((b / 1048576) * 10) / 10;
+
+// Ensaio: conta quantos arquivos sobrariam e quanto espaço, sem apagar nada.
+export const contarImagensOrfasFn = createServerFn({ method: "GET" }).handler(async () => {
+  await admin();
+  const r = await listarImagensOrfas();
+  return { total: r.total, usados: r.usados, orfas: r.orfas.length, mb: paraMb(r.bytes) };
+});
+
+// Apaga de verdade os arquivos sem post. Devolve quantos saíram e o espaço liberado.
+export const apagarImagensOrfasFn = createServerFn({ method: "POST" }).handler(async () => {
+  await admin();
+  const fsp = await import("fs/promises");
+  const { caminhoUpload } = await import("./uploads.server");
+  const r = await listarImagensOrfas();
+  let apagadas = 0;
+  let bytes = 0;
+  for (const nome of r.orfas) {
+    try {
+      const alvo = caminhoUpload(`instagram/${nome}`);
+      const st = await fsp.stat(alvo).catch(() => null);
+      await fsp.unlink(alvo);
+      apagadas++;
+      if (st) bytes += st.size;
+    } catch {
+      /* já sumiu ou sem permissão: ignora */
+    }
+  }
+  return { apagadas, mb: paraMb(bytes) };
+});

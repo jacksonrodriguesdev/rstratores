@@ -10,6 +10,7 @@ import {
   CalendarClock,
   CheckCircle2,
   FileArchive,
+  ImageOff,
   Loader2,
   RotateCcw,
   StopCircle,
@@ -19,7 +20,13 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { apagarPostsSemImagemFn, salvarPostFn, verificarPostsFn } from "@/lib/instagram";
+import {
+  apagarImagensOrfasFn,
+  apagarPostsSemImagemFn,
+  contarImagensOrfasFn,
+  salvarPostFn,
+  verificarPostsFn,
+} from "@/lib/instagram";
 import { cn } from "@/lib/utils";
 import { Campo, enviarBlob } from "./comum";
 
@@ -183,6 +190,7 @@ export function Importar() {
   return (
     <div className="space-y-4">
       <Verificacao />
+      <LimparImagens />
       {pacote && !!Object.keys(feitos).length && (
         <Card className="flex flex-wrap items-center gap-3 border-amber-200 bg-amber-50/60 p-3 text-sm">
           <span className="flex-1">
@@ -482,6 +490,77 @@ function Verificacao() {
         <p className="text-sm text-emerald-700">
           Todas as publicações não publicadas têm a imagem no servidor.
         </p>
+      )}
+    </Card>
+  );
+}
+
+// Limpar imagens órfãs: arquivos de arte que ficaram no servidor sem nenhum post (sobras de
+// automações antigas). Mostra o ensaio antes e só apaga quando você confirmar.
+function LimparImagens() {
+  const qc = useQueryClient();
+  const [apagando, setApagando] = useState(false);
+  const { data, isFetching, refetch } = useQuery({
+    queryKey: ["ig-orfas"],
+    queryFn: () => contarImagensOrfasFn(),
+  });
+  return (
+    <Card className="space-y-3 p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <ImageOff className="h-5 w-5 text-muted-foreground" />
+        <p className="flex-1 font-bold">Imagens sem post (limpeza)</p>
+        <Button size="sm" variant="ghost" onClick={() => refetch()} disabled={isFetching}>
+          {isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Recontar"}
+        </Button>
+      </div>
+      {!data ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Contando os arquivos no servidor…
+        </p>
+      ) : data.orfas === 0 ? (
+        <p className="text-sm text-emerald-700">
+          Nenhuma imagem sobrando: todos os {data.total} arquivos pertencem a algum post.
+        </p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="flex-1 text-sm">
+            <b>{data.orfas}</b> {data.orfas === 1 ? "imagem" : "imagens"} de automações antigas sem
+            nenhum post (<b>{data.mb} MB</b>)
+            {data.usados ? `; ${data.usados} em uso serão mantidas` : ""}. Pode apagar com
+            segurança.
+          </p>
+          <Button
+            size="sm"
+            variant="destructive"
+            disabled={apagando}
+            onClick={async () => {
+              if (
+                !window.confirm(
+                  `Apagar ${data.orfas} imagens antigas (${data.mb} MB) do servidor? Não dá para desfazer. As imagens de posts atuais não são tocadas.`,
+                )
+              )
+                return;
+              setApagando(true);
+              try {
+                const r = await apagarImagensOrfasFn();
+                toast.success(`${r.apagadas} imagens apagadas · ${r.mb} MB liberados.`);
+                qc.invalidateQueries({ queryKey: ["ig-orfas"] });
+                refetch();
+              } catch (e: any) {
+                toast.error(e.message);
+              } finally {
+                setApagando(false);
+              }
+            }}
+          >
+            {apagando ? (
+              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="mr-1.5 h-4 w-4" />
+            )}
+            Apagar {data.orfas} imagens
+          </Button>
+        </div>
       )}
     </Card>
   );
