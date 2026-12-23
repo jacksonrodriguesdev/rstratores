@@ -3,8 +3,9 @@ import crypto from "crypto";
 
 // Admin → Posições no Google → "Conectar": manda ao Google pedir acesso de leitura ao Search Console.
 // Com ?para=ads: Central de Anúncios → acesso ao Google Ads (escopo adwords).
-// O endereço de volta (/api/admin/google/callback) tem que estar cadastrado no mesmo ID do cliente
-// OAuth do "Entrar com Google" (Google Cloud → Credenciais).
+// O endereço de volta (/api/admin/google/callback) tem que estar cadastrado nas URIs de redirect do
+// cliente OAuth usado: o do "Entrar com Google" (Search Console) e, se houver GOOGLE_ADS_CLIENT_ID,
+// também o cliente OAuth dedicado dos Ads (Google Cloud → Credenciais).
 export const Route = createFileRoute("/api/admin/google/conectar")({
   server: {
     handlers: {

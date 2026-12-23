@@ -1,8 +1,9 @@
 // API do Google Ads para a Central de Anúncios (REST + GAQL).
 // Precisa de três coisas:
 // 1. Conexão OAuth (escopo adwords) com a conta Google que acessa o Google Ads: botão "Conectar"
-//    no painel (mesmo GOOGLE_CLIENT_ID do "Entrar com Google"); o refresh token fica em
-//    configuracoes (gads_refresh), só no servidor.
+//    no painel; o refresh token fica em configuracoes (gads_refresh), só no servidor.
+//    Usa um OAuth dedicado dos Ads se GOOGLE_ADS_CLIENT_ID/SECRET existirem (projeto do Google
+//    Cloud com a API Google Ads ativada); senão cai no GOOGLE_CLIENT_ID do "Entrar com Google".
 // 2. Token de desenvolvedor (mkt_gads_dev_token ou MKT_GADS_DEV_TOKEN): conta de gerente (MCC) →
 //    Ferramentas → Centro de API.
 // 3. ID da conta (mkt_gads_customer_id) e, se ela é gerenciada pela MCC, o ID da MCC
@@ -15,6 +16,11 @@ const TOKEN_URL = process.env.GADS_TOKEN_URL || "https://oauth2.googleapis.com/t
 export const ESCOPO_ADS = "https://www.googleapis.com/auth/adwords";
 // A API muda de versão algumas vezes por ano; usa a mais nova que responder
 const VERSOES = (process.env.GADS_API_VERSAO || "v24,v23,v22,v21,v20").split(",");
+
+// OAuth dedicado dos Ads (projeto Cloud próprio com a API Google Ads ativada); cai no login se faltar
+const idOAuth = () => process.env.GOOGLE_ADS_CLIENT_ID || process.env.GOOGLE_CLIENT_ID!;
+const segredoOAuth = () =>
+  process.env.GOOGLE_ADS_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET!;
 
 const soDigitos = (s: string) => s.replace(/\D/g, "");
 
@@ -50,7 +56,7 @@ export async function estadoGoogleAds() {
 export function urlConectarAds(redirect: string, state: string) {
   const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   u.search = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID!,
+    client_id: idOAuth(),
     redirect_uri: redirect,
     response_type: "code",
     scope: `openid email ${ESCOPO_ADS}`,
@@ -67,8 +73,8 @@ export async function concluirConexaoAds(code: string, redirect: string) {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       code,
-      client_id: process.env.GOOGLE_CLIENT_ID!,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+      client_id: idOAuth(),
+      client_secret: segredoOAuth(),
       redirect_uri: redirect,
       grant_type: "authorization_code",
     }),
@@ -120,8 +126,8 @@ async function token(refresh: string) {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      client_id: process.env.GOOGLE_CLIENT_ID!,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET!,
+      client_id: idOAuth(),
+      client_secret: segredoOAuth(),
       refresh_token: refresh,
       grant_type: "refresh_token",
     }),
