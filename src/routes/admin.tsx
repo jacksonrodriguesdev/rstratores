@@ -45,6 +45,9 @@ import {
   Boxes,
   Target,
   Store,
+  Check,
+  CheckCheck,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -286,6 +289,7 @@ const ativo = (path: string, to: string, exact?: boolean) =>
   exact ? path === to : path === to || path.startsWith(to + "/");
 const CHAVE = "admin_menu_fixo";
 const VISTOS = "admin_vistos"; // contagem já "vista" por pendência: o vermelho some até chegar algo novo
+const DISPENSADOS = "admin_dispensados"; // contagem "excluída" da Central: a linha some até chegar algo novo
 const CHAVES = Object.keys(CONTADORES_VAZIO) as Contador[];
 
 // Soma dos badges de um item (incluindo seus subitens) e de um grupo inteiro
@@ -405,6 +409,8 @@ function AdminLayout() {
   const contAnterior = useRef<ContadoresAdmin | null>(null);
   // Pendências já vistas: contagem vista por chave. O badge vermelho mostra só o que é novo.
   const [vistos, setVistos] = useState<Partial<Record<Contador, number>>>({});
+  // Pendências dispensadas (excluídas) da Central: some a linha até a contagem subir de novo.
+  const [dispensados, setDispensados] = useState<Partial<Record<Contador, number>>>({});
 
   useEffect(() => {
     getSessionFn()
@@ -425,6 +431,8 @@ function AdminLayout() {
       setFixo(localStorage.getItem(CHAVE) === "1");
       const v = localStorage.getItem(VISTOS);
       if (v) setVistos(JSON.parse(v) as Partial<Record<Contador, number>>);
+      const d = localStorage.getItem(DISPENSADOS);
+      if (d) setDispensados(JSON.parse(d) as Partial<Record<Contador, number>>);
     } catch {
       /* sem localStorage: rail + hover */
     }
@@ -440,7 +448,6 @@ function AdminLayout() {
     enabled: authorized,
   });
   const cont = contadores ?? CONTADORES_VAZIO;
-  const totalGeral = Object.values(cont).reduce((a, b) => a + b, 0);
   const rota = caminhoDaRota(path, (location.search ?? {}) as Record<string, unknown>);
 
   // «Novos» = pendências ainda não vistas (contagem atual − já vista). É isto que acende o vermelho.
@@ -463,11 +470,31 @@ function AdminLayout() {
       guardarVistos(next);
       return next;
     });
-  // Abrir a central = ver tudo: zera o vermelho de todas as pendências.
-  const abrirCentral = () => {
-    marcarVistos(CHAVES);
-    setCentral(true);
+  const guardarDispensados = (v: Partial<Record<Contador, number>>) => {
+    try {
+      localStorage.setItem(DISPENSADOS, JSON.stringify(v));
+    } catch {
+      /* sem localStorage */
+    }
   };
+  // Excluir (dispensar): some a linha da Central até a contagem subir e também marca como lido,
+  // para o vermelho sumir em todos os lugares (sidebar, sino, bottom-nav).
+  const dispensar = (chaves: Contador[]) => {
+    marcarVistos(chaves);
+    setDispensados((prev) => {
+      const next = { ...prev };
+      for (const k of chaves) next[k] = cont[k];
+      guardarDispensados(next);
+      return next;
+    });
+  };
+  // Abre a central sem marcar nada: você decide o que marcar como lido ou excluir.
+  const abrirCentral = () => setCentral(true);
+  // Pendências visíveis na Central: têm itens em aberto e não foram dispensadas nessa contagem.
+  const visiveis = PENDENCIAS.filter(
+    (p) => cont[p.chave] > 0 && cont[p.chave] > (dispensados[p.chave] ?? 0),
+  );
+  const totalNovoVisivel = visiveis.reduce((t, p) => t + novos[p.chave], 0);
 
   // Avisa (toast) quando uma pendência nova aparece. Não dispara na primeira carga.
   useEffect(() => {
@@ -519,6 +546,25 @@ function AdminLayout() {
       return mudou ? next : prev;
     });
   }, [contadores, path, location.search]);
+
+  // Re-arma os "excluídos": se a pendência caiu (itens resolvidos), a marca não pode ficar acima do
+  // real — senão um item novo não reaparece na Central.
+  useEffect(() => {
+    if (!contadores) return;
+    setDispensados((prev) => {
+      const next = { ...prev };
+      let mudou = false;
+      for (const k of CHAVES) {
+        const d = next[k];
+        if (d != null && d > contadores[k]) {
+          next[k] = contadores[k];
+          mudou = true;
+        }
+      }
+      if (mudou) guardarDispensados(next);
+      return mudou ? next : prev;
+    });
+  }, [contadores]);
 
   const alternarFixo = () => {
     setFixo((v) => {
@@ -898,48 +944,106 @@ function AdminLayout() {
             <div className="flex items-center justify-between border-b p-4">
               <h2 className="flex items-center gap-2 font-bold">
                 <Bell className="h-5 w-5 text-primary" /> Notificações
-                {totalGeral > 0 && (
+                {totalNovoVisivel > 0 && (
                   <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1.5 text-[10px] font-bold leading-none text-white">
-                    {totalGeral > 9 ? "9+" : totalGeral}
+                    {totalNovoVisivel > 9 ? "9+" : totalNovoVisivel}
                   </span>
                 )}
               </h2>
-              <button
-                onClick={() => setCentral(false)}
-                className="rounded-lg p-2 hover:bg-muted"
-                aria-label="Fechar"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-1">
+                {totalNovoVisivel > 0 && (
+                  <button
+                    onClick={() => marcarVistos(CHAVES)}
+                    className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-primary hover:bg-muted"
+                    title="Marcar todas como lidas"
+                  >
+                    <CheckCheck className="h-4 w-4" /> Todas
+                  </button>
+                )}
+                <button
+                  onClick={() => setCentral(false)}
+                  className="rounded-lg p-2 hover:bg-muted"
+                  aria-label="Fechar"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
             <div className="flex-1 overflow-y-auto p-3">
-              {totalGeral === 0 ? (
+              {visiveis.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 py-16 text-center text-muted-foreground">
                   <span className="text-3xl">🎉</span>
                   <p className="text-sm font-medium">Tudo em dia — nada pendente.</p>
                 </div>
               ) : (
-                <ul className="flex flex-col gap-1">
-                  {PENDENCIAS.filter((p) => cont[p.chave] > 0).map((p) => (
-                    <li key={p.chave}>
-                      <Link
-                        to={p.to as any}
-                        search={p.search as any}
-                        onClick={() => setCentral(false)}
-                        className="flex items-center gap-3 rounded-xl border bg-card p-3 text-sm transition hover:border-primary/40 hover:bg-muted/50"
+                <ul className="flex flex-col gap-2">
+                  {visiveis.map((p) => {
+                    const novo = novos[p.chave] > 0;
+                    return (
+                      <li
+                        key={p.chave}
+                        className={cn(
+                          "rounded-xl border p-3 transition",
+                          novo ? "border-primary/30 bg-primary/5" : "bg-card",
+                        )}
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
-                          <p.icon className="h-4 w-4" />
-                        </span>
-                        <span className="flex-1 font-medium">{p.label}</span>
-                        <Pilula n={cont[p.chave]} />
-                      </Link>
-                    </li>
-                  ))}
+                        <Link
+                          to={p.to as any}
+                          search={p.search as any}
+                          onClick={() => {
+                            marcarVistos([p.chave]);
+                            setCentral(false);
+                          }}
+                          className="flex items-center gap-3 text-sm"
+                        >
+                          <span
+                            className={cn(
+                              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+                              novo ? "bg-red-50 text-red-600" : "bg-muted text-muted-foreground",
+                            )}
+                          >
+                            <p.icon className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-medium">{p.label}</span>
+                            <span className="block text-[11px] text-muted-foreground">
+                              {novo
+                                ? `${novos[p.chave]} ${novos[p.chave] > 1 ? "novas" : "nova"} · ${cont[p.chave]} em aberto`
+                                : `${cont[p.chave]} em aberto`}
+                            </span>
+                          </span>
+                          {novo ? (
+                            <Pilula n={novos[p.chave]} />
+                          ) : (
+                            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-muted px-1.5 text-[10px] font-bold leading-none text-muted-foreground">
+                              {cont[p.chave] > 9 ? "9+" : cont[p.chave]}
+                            </span>
+                          )}
+                        </Link>
+                        <div className="mt-2 flex items-center gap-1 border-t pt-2">
+                          {novo && (
+                            <button
+                              onClick={() => marcarVistos([p.chave])}
+                              className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-muted"
+                            >
+                              <Check className="h-3.5 w-3.5" /> Marcar como lido
+                            </button>
+                          )}
+                          <button
+                            onClick={() => dispensar([p.chave])}
+                            className="ml-auto flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Excluir
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
               <p className="mt-4 px-1 text-center text-[11px] text-muted-foreground">
-                Atualiza sozinho a cada minuto.
+                Atualiza sozinho a cada minuto. &quot;Excluir&quot; some com o aviso até chegar algo
+                novo.
               </p>
             </div>
           </div>
