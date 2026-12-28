@@ -2,7 +2,16 @@
 // frota (modelo). Conteúdo rico em palavras-chave, com contagens reais e links internos entre as
 // páginas; o CTA leva à loja já filtrada (/loja?linha=CAMINHOES&...).
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Truck, MessageCircle, MapPin, Boxes, Factory, Wrench } from "lucide-react";
+import {
+  ChevronRight,
+  Truck,
+  MessageCircle,
+  MapPin,
+  Boxes,
+  Factory,
+  Wrench,
+  BookOpen,
+} from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { whatsappContactUrl } from "@/lib/whatsapp";
 import type { ResumoCamionesPublico } from "@/lib/caminhoes";
@@ -20,6 +29,7 @@ import {
 } from "@/lib/seo-camiones";
 import { ldBreadcrumb, ldItemList } from "@/lib/seo-estandar";
 import { SITE_URL } from "@/lib/site";
+import { MANTENIMIENTO_CAMION } from "@/lib/seo-camiones-guias";
 
 export type FacetCamion =
   | { kind: "hub" }
@@ -327,6 +337,35 @@ export function PaginaCamionSEO({
               Chuy con 0% de arancel Mercosur y entrega a todo Uruguay.
             </p>
           </section>
+
+          {/* Guias de manutenção (links internos: conteúdo informacional) */}
+          {facet.kind !== "frota" && (
+            <section>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
+                <BookOpen className="h-5 w-5 text-primary" /> Guías de mantenimiento de camión
+              </h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {MANTENIMIENTO_CAMION.map((g) => (
+                  <Link
+                    key={g.slug}
+                    to="/repuestos-camiones/mantenimiento/$tema"
+                    params={{ tema: g.slug }}
+                    className="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:ring-primary/40"
+                  >
+                    <span className="block font-bold text-zinc-900 group-hover:text-primary">
+                      {g.titulo}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <Link
+                to="/repuestos-camiones/mantenimiento"
+                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+              >
+                Ver todas las guías <ChevronRight className="h-4 w-4" />
+              </Link>
+            </section>
+          )}
 
           {/* Cidades (links internos) */}
           <section>

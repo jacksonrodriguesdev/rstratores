@@ -183,6 +183,8 @@ import { Route as RepuestosAgraleMantenimientoTemaRouteImport } from './routes/r
 import { Route as RepuestosAgraleModeloModeloRouteImport } from './routes/repuestos-agrale.modelo.$modelo'
 import { Route as RepuestosAgraleSerieSerieRouteImport } from './routes/repuestos-agrale.serie.$serie'
 import { Route as RepuestosCamionesFlotaModeloRouteImport } from './routes/repuestos-camiones.flota.$modelo'
+import { Route as RepuestosCamionesMantenimientoIndexRouteImport } from './routes/repuestos-camiones.mantenimiento.index'
+import { Route as RepuestosCamionesMantenimientoTemaRouteImport } from './routes/repuestos-camiones.mantenimiento.$tema'
 import { Route as RepuestosCamionesMarcaMontadoraRouteImport } from './routes/repuestos-camiones.marca.$montadora'
 import { Route as RepuestosCamionesSistemaGrupoRouteImport } from './routes/repuestos-camiones.sistema.$grupo'
 import { Route as RepuestosCaseIhComponenteSistemaRouteImport } from './routes/repuestos-case-ih.componente.$sistema'
@@ -1126,6 +1128,18 @@ const RepuestosCamionesFlotaModeloRoute =
     path: '/repuestos-camiones/flota/$modelo',
     getParentRoute: () => rootRouteImport,
   } as any)
+const RepuestosCamionesMantenimientoIndexRoute =
+  RepuestosCamionesMantenimientoIndexRouteImport.update({
+    id: '/repuestos-camiones/mantenimiento/',
+    path: '/repuestos-camiones/mantenimiento/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const RepuestosCamionesMantenimientoTemaRoute =
+  RepuestosCamionesMantenimientoTemaRouteImport.update({
+    id: '/repuestos-camiones/mantenimiento/$tema',
+    path: '/repuestos-camiones/mantenimiento/$tema',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const RepuestosCamionesMarcaMontadoraRoute =
   RepuestosCamionesMarcaMontadoraRouteImport.update({
     id: '/repuestos-camiones/marca/$montadora',
@@ -1622,6 +1636,7 @@ export interface FileRoutesByFullPath {
   '/repuestos-agrale/modelo/$modelo': typeof RepuestosAgraleModeloModeloRoute
   '/repuestos-agrale/serie/$serie': typeof RepuestosAgraleSerieSerieRoute
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
+  '/repuestos-camiones/mantenimiento/$tema': typeof RepuestosCamionesMantenimientoTemaRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
   '/repuestos-case-ih/componente/$sistema': typeof RepuestosCaseIhComponenteSistemaRoute
@@ -1652,6 +1667,7 @@ export interface FileRoutesByFullPath {
   '/admin/automacoes/': typeof AdminAutomacoesIndexRoute
   '/admin/emails/': typeof AdminEmailsIndexRoute
   '/admin/extratos/': typeof AdminExtratosIndexRoute
+  '/repuestos-camiones/mantenimiento/': typeof RepuestosCamionesMantenimientoIndexRoute
   '/api/admin/aduana/arquivo': typeof ApiAdminAduanaArquivoRoute
   '/api/admin/banners/$id': typeof ApiAdminBannersIdRoute
   '/api/admin/banners/upload': typeof ApiAdminBannersUploadRoute
@@ -1854,6 +1870,7 @@ export interface FileRoutesByTo {
   '/repuestos-agrale/modelo/$modelo': typeof RepuestosAgraleModeloModeloRoute
   '/repuestos-agrale/serie/$serie': typeof RepuestosAgraleSerieSerieRoute
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
+  '/repuestos-camiones/mantenimiento/$tema': typeof RepuestosCamionesMantenimientoTemaRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
   '/repuestos-case-ih/componente/$sistema': typeof RepuestosCaseIhComponenteSistemaRoute
@@ -1884,6 +1901,7 @@ export interface FileRoutesByTo {
   '/admin/automacoes': typeof AdminAutomacoesIndexRoute
   '/admin/emails': typeof AdminEmailsIndexRoute
   '/admin/extratos': typeof AdminExtratosIndexRoute
+  '/repuestos-camiones/mantenimiento': typeof RepuestosCamionesMantenimientoIndexRoute
   '/api/admin/aduana/arquivo': typeof ApiAdminAduanaArquivoRoute
   '/api/admin/banners/$id': typeof ApiAdminBannersIdRoute
   '/api/admin/banners/upload': typeof ApiAdminBannersUploadRoute
@@ -2089,6 +2107,7 @@ export interface FileRoutesById {
   '/repuestos-agrale/modelo/$modelo': typeof RepuestosAgraleModeloModeloRoute
   '/repuestos-agrale/serie/$serie': typeof RepuestosAgraleSerieSerieRoute
   '/repuestos-camiones/flota/$modelo': typeof RepuestosCamionesFlotaModeloRoute
+  '/repuestos-camiones/mantenimiento/$tema': typeof RepuestosCamionesMantenimientoTemaRoute
   '/repuestos-camiones/marca/$montadora': typeof RepuestosCamionesMarcaMontadoraRoute
   '/repuestos-camiones/sistema/$grupo': typeof RepuestosCamionesSistemaGrupoRoute
   '/repuestos-case-ih/componente/$sistema': typeof RepuestosCaseIhComponenteSistemaRoute
@@ -2119,6 +2138,7 @@ export interface FileRoutesById {
   '/admin/automacoes/': typeof AdminAutomacoesIndexRoute
   '/admin/emails/': typeof AdminEmailsIndexRoute
   '/admin/extratos/': typeof AdminExtratosIndexRoute
+  '/repuestos-camiones/mantenimiento/': typeof RepuestosCamionesMantenimientoIndexRoute
   '/api/admin/aduana/arquivo': typeof ApiAdminAduanaArquivoRoute
   '/api/admin/banners/$id': typeof ApiAdminBannersIdRoute
   '/api/admin/banners/upload': typeof ApiAdminBannersUploadRoute
@@ -2325,6 +2345,7 @@ export interface FileRouteTypes {
     | '/repuestos-agrale/modelo/$modelo'
     | '/repuestos-agrale/serie/$serie'
     | '/repuestos-camiones/flota/$modelo'
+    | '/repuestos-camiones/mantenimiento/$tema'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
     | '/repuestos-case-ih/componente/$sistema'
@@ -2355,6 +2376,7 @@ export interface FileRouteTypes {
     | '/admin/automacoes/'
     | '/admin/emails/'
     | '/admin/extratos/'
+    | '/repuestos-camiones/mantenimiento/'
     | '/api/admin/aduana/arquivo'
     | '/api/admin/banners/$id'
     | '/api/admin/banners/upload'
@@ -2557,6 +2579,7 @@ export interface FileRouteTypes {
     | '/repuestos-agrale/modelo/$modelo'
     | '/repuestos-agrale/serie/$serie'
     | '/repuestos-camiones/flota/$modelo'
+    | '/repuestos-camiones/mantenimiento/$tema'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
     | '/repuestos-case-ih/componente/$sistema'
@@ -2587,6 +2610,7 @@ export interface FileRouteTypes {
     | '/admin/automacoes'
     | '/admin/emails'
     | '/admin/extratos'
+    | '/repuestos-camiones/mantenimiento'
     | '/api/admin/aduana/arquivo'
     | '/api/admin/banners/$id'
     | '/api/admin/banners/upload'
@@ -2791,6 +2815,7 @@ export interface FileRouteTypes {
     | '/repuestos-agrale/modelo/$modelo'
     | '/repuestos-agrale/serie/$serie'
     | '/repuestos-camiones/flota/$modelo'
+    | '/repuestos-camiones/mantenimiento/$tema'
     | '/repuestos-camiones/marca/$montadora'
     | '/repuestos-camiones/sistema/$grupo'
     | '/repuestos-case-ih/componente/$sistema'
@@ -2821,6 +2846,7 @@ export interface FileRouteTypes {
     | '/admin/automacoes/'
     | '/admin/emails/'
     | '/admin/extratos/'
+    | '/repuestos-camiones/mantenimiento/'
     | '/api/admin/aduana/arquivo'
     | '/api/admin/banners/$id'
     | '/api/admin/banners/upload'
@@ -2967,6 +2993,7 @@ export interface RootRouteChildren {
   RepuestosAgraleModeloModeloRoute: typeof RepuestosAgraleModeloModeloRoute
   RepuestosAgraleSerieSerieRoute: typeof RepuestosAgraleSerieSerieRoute
   RepuestosCamionesFlotaModeloRoute: typeof RepuestosCamionesFlotaModeloRoute
+  RepuestosCamionesMantenimientoTemaRoute: typeof RepuestosCamionesMantenimientoTemaRoute
   RepuestosCamionesMarcaMontadoraRoute: typeof RepuestosCamionesMarcaMontadoraRoute
   RepuestosCamionesSistemaGrupoRoute: typeof RepuestosCamionesSistemaGrupoRoute
   RepuestosCaseIhComponenteSistemaRoute: typeof RepuestosCaseIhComponenteSistemaRoute
@@ -2994,6 +3021,7 @@ export interface RootRouteChildren {
   RepuestosValtraModeloModeloRoute: typeof RepuestosValtraModeloModeloRoute
   RepuestosValtraSerieSerieRoute: typeof RepuestosValtraSerieSerieRoute
   RepuestosSlugSubRoute: typeof RepuestosSlugSubRoute
+  RepuestosCamionesMantenimientoIndexRoute: typeof RepuestosCamionesMantenimientoIndexRoute
   ApiAdminAduanaArquivoRoute: typeof ApiAdminAduanaArquivoRoute
   ApiAdminCatalogosUploadRoute: typeof ApiAdminCatalogosUploadRoute
   ApiAdminEmailsUploadRoute: typeof ApiAdminEmailsUploadRoute
@@ -4236,6 +4264,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RepuestosCamionesFlotaModeloRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/repuestos-camiones/mantenimiento/': {
+      id: '/repuestos-camiones/mantenimiento/'
+      path: '/repuestos-camiones/mantenimiento'
+      fullPath: '/repuestos-camiones/mantenimiento/'
+      preLoaderRoute: typeof RepuestosCamionesMantenimientoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repuestos-camiones/mantenimiento/$tema': {
+      id: '/repuestos-camiones/mantenimiento/$tema'
+      path: '/repuestos-camiones/mantenimiento/$tema'
+      fullPath: '/repuestos-camiones/mantenimiento/$tema'
+      preLoaderRoute: typeof RepuestosCamionesMantenimientoTemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/repuestos-camiones/marca/$montadora': {
       id: '/repuestos-camiones/marca/$montadora'
       path: '/repuestos-camiones/marca/$montadora'
@@ -4980,6 +5022,8 @@ const rootRouteChildren: RootRouteChildren = {
   RepuestosAgraleModeloModeloRoute: RepuestosAgraleModeloModeloRoute,
   RepuestosAgraleSerieSerieRoute: RepuestosAgraleSerieSerieRoute,
   RepuestosCamionesFlotaModeloRoute: RepuestosCamionesFlotaModeloRoute,
+  RepuestosCamionesMantenimientoTemaRoute:
+    RepuestosCamionesMantenimientoTemaRoute,
   RepuestosCamionesMarcaMontadoraRoute: RepuestosCamionesMarcaMontadoraRoute,
   RepuestosCamionesSistemaGrupoRoute: RepuestosCamionesSistemaGrupoRoute,
   RepuestosCaseIhComponenteSistemaRoute: RepuestosCaseIhComponenteSistemaRoute,
@@ -5015,6 +5059,8 @@ const rootRouteChildren: RootRouteChildren = {
   RepuestosValtraModeloModeloRoute: RepuestosValtraModeloModeloRoute,
   RepuestosValtraSerieSerieRoute: RepuestosValtraSerieSerieRoute,
   RepuestosSlugSubRoute: RepuestosSlugSubRoute,
+  RepuestosCamionesMantenimientoIndexRoute:
+    RepuestosCamionesMantenimientoIndexRoute,
   ApiAdminAduanaArquivoRoute: ApiAdminAduanaArquivoRoute,
   ApiAdminCatalogosUploadRoute: ApiAdminCatalogosUploadRoute,
   ApiAdminEmailsUploadRoute: ApiAdminEmailsUploadRoute,

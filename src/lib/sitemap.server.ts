@@ -147,6 +147,18 @@ export async function sitemapParte(arquivo: string): Promise<string | null> {
                   "<changefreq>weekly</changefreq><priority>0.6</priority>",
                 ),
               ),
+              urlUnica(
+                "/repuestos-camiones/mantenimiento",
+                "es",
+                "<changefreq>monthly</changefreq><priority>0.7</priority>",
+              ),
+              ...(await import("./seo-camiones-guias")).MANTENIMIENTO_CAMION.map((g) =>
+                urlUnica(
+                  `/repuestos-camiones/mantenimiento/${g.slug}`,
+                  "es",
+                  "<changefreq>monthly</changefreq><priority>0.7</priority>",
+                ),
+              ),
             ];
           })()
         : []),
