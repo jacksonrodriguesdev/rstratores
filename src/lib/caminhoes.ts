@@ -51,10 +51,11 @@ export const resumoCamionesFn = createServerFn({ method: "GET" }).handler(
 // Público: peças reais em destaque para uma faceta (montadora / grupo / modelo), com foto.
 // As páginas de SEO linkam direto a /produto/<sku> (autoridade do hub → página da peça).
 export const destaquesCamionesFn = createServerFn({ method: "GET" })
-  .validator((d: { marca?: string; categoria?: string; q?: string }) => ({
+  .validator((d: { marca?: string; categoria?: string; q?: string; modelo?: string }) => ({
     marca: d?.marca ? String(d.marca).slice(0, 80) : undefined,
     categoria: d?.categoria ? String(d.categoria).slice(0, 80) : undefined,
     q: d?.q ? String(d.q).slice(0, 80) : undefined,
+    modelo: d?.modelo ? String(d.modelo).slice(0, 80) : undefined,
   }))
   .handler(async ({ data }): Promise<DestaqueCamionPublico[]> => {
     const { linhaCaminhoesAtiva, destaquesCamiones } = await import("./caminhoes.server");

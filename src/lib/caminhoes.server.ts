@@ -40,51 +40,79 @@ export type DestaqueCamion = {
   marca: string | null;
 };
 
-// Busca peças reais de caminhão com foto. Filtros opcionais: montadora (marca), grupo (categoria)
-// e termo livre (modelo/peça — busca em nome e veículos compatíveis = sinal de aplicação/fitment).
+const SEL_DESTAQUE = {
+  sku: true,
+  codigo_fabricante: true,
+  nome: true,
+  nome_es: true,
+  imagem_principal: true,
+  marca: true,
+} as const;
+const mapDestaque = (r: {
+  sku: string;
+  codigo_fabricante: string | null;
+  nome: string;
+  nome_es: string | null;
+  imagem_principal: string | null;
+  marca: string | null;
+}): DestaqueCamion => ({
+  sku: r.sku,
+  codigo: r.codigo_fabricante || r.sku,
+  nome: r.nome,
+  nomeEs: r.nome_es,
+  imagem: r.imagem_principal,
+  marca: r.marca,
+});
+
+// Busca peças reais de caminhão com foto. Filtros opcionais: montadora (marca), grupo (categoria),
+// modelo (fitment exato) e termo livre.
+// FITMENT: quando vem `modelo`, tenta primeiro aplicação EXATA via produto_aplicacao
+// (uma linha por montadora/veículo/ano/motor) — a aplicação cadastrada da peça. Se não houver
+// nenhuma peça com aplicação casando (dados ainda não populados ou formato diferente), cai no
+// método aproximado (busca o modelo em nome / veículos compatíveis). Sem regressão.
 export async function destaquesCamiones(opts: {
   marca?: string;
   categoria?: string;
   q?: string;
+  modelo?: string;
   limit?: number;
 }): Promise<DestaqueCamion[]> {
   const { prisma } = await import("./prisma");
   const limit = Math.min(Math.max(opts.limit ?? 12, 1), 24);
-  const where: any = {
-    linha: "CAMINHOES",
-    imagem_principal: { not: null },
-  };
-  if (opts.marca) where.marca = opts.marca;
-  if (opts.categoria) where.categoria = opts.categoria;
-  if (opts.q && opts.q.trim()) {
-    const q = opts.q.trim();
+  const base: any = { linha: "CAMINHOES", imagem_principal: { not: null } };
+  if (opts.marca) base.marca = opts.marca;
+  if (opts.categoria) base.categoria = opts.categoria;
+  const orderBy = [{ estoque: "desc" as const }, { updated_at: "desc" as const }];
+
+  const modelo = opts.modelo?.trim();
+  if (modelo) {
+    // 1) Aplicação exata: peça cuja aplicação cadastrada menciona o modelo.
+    const exato = await prisma.products.findMany({
+      where: { ...base, aplicacoes: { some: { veiculo: { contains: modelo } } } },
+      select: SEL_DESTAQUE,
+      orderBy,
+      take: limit,
+    });
+    if (exato.length > 0) return exato.map(mapDestaque);
+  }
+
+  // 2) Aproximação por texto (termo livre `q` ou o próprio modelo como fallback).
+  const where: any = { ...base };
+  const termo = (opts.q ?? modelo ?? "").trim();
+  if (termo) {
     where.OR = [
-      { nome: { contains: q } },
-      { nome_es: { contains: q } },
-      { veiculos_compativeis: { contains: q } },
+      { nome: { contains: termo } },
+      { nome_es: { contains: termo } },
+      { veiculos_compativeis: { contains: termo } },
     ];
   }
   const rows = await prisma.products.findMany({
     where,
-    select: {
-      sku: true,
-      codigo_fabricante: true,
-      nome: true,
-      nome_es: true,
-      imagem_principal: true,
-      marca: true,
-    },
-    orderBy: [{ estoque: "desc" }, { updated_at: "desc" }],
+    select: SEL_DESTAQUE,
+    orderBy,
     take: limit,
   });
-  return rows.map((r) => ({
-    sku: r.sku,
-    codigo: r.codigo_fabricante || r.sku,
-    nome: r.nome,
-    nomeEs: r.nome_es,
-    imagem: r.imagem_principal,
-    marca: r.marca,
-  }));
+  return rows.map(mapDestaque);
 }
 
 // Resumo para as páginas de SEO: total + peças por montadora e por grupo/categoria + destaques.

@@ -11,9 +11,9 @@ export const Route = createFileRoute("/repuestos-camiones/flota/$modelo")({
     if (!frota) throw notFound();
     const resumo = await resumoCamionesFn();
     if (!resumo.ativa) throw notFound();
-    // Fitment: peças cujo nome/veículos compatíveis mencionam o modelo (busca por aplicação real).
+    // Fitment: tenta aplicação EXATA (produto_aplicacao) e cai na busca por texto se vazio.
     const destaques = await destaquesCamionesFn({
-      data: { marca: frota.marca, q: frota.modelo },
+      data: { marca: frota.marca, modelo: frota.modelo },
     });
     return { frota, resumo, destaques };
   },
