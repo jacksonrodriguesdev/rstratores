@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { SITE_URL } from "@/lib/site";
 import { localCamionPorSlug, tituloCamion, descripcionCamion } from "@/lib/seo-camiones";
-import { infoCamionesFn } from "@/lib/caminhoes";
+import { infoCamionesFn, destaquesCamionesFn } from "@/lib/caminhoes";
 import { PaginaCamionLocal, ldCamionLocal } from "@/components/PaginaCamionLocal";
 
 // /repuestos-camiones/<ciudad>: SEO da linha de caminhões por cidade do Uruguai (espanhol).
@@ -12,7 +12,8 @@ export const Route = createFileRoute("/repuestos-camiones/$local")({
     if (!local) throw notFound();
     const info = await infoCamionesFn();
     if (!info.ativa) throw notFound();
-    return { local, total: info.total };
+    const destaques = await destaquesCamionesFn({ data: {} });
+    return { local, total: info.total, destaques };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
@@ -39,6 +40,6 @@ export const Route = createFileRoute("/repuestos-camiones/$local")({
 });
 
 function Pagina() {
-  const { local, total } = Route.useLoaderData();
-  return <PaginaCamionLocal local={local} total={total} />;
+  const { local, total, destaques } = Route.useLoaderData();
+  return <PaginaCamionLocal local={local} total={total} destaques={destaques} />;
 }

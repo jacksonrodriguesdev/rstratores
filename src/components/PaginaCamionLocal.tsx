@@ -1,10 +1,11 @@
 // Página de SEO da linha de caminhões por cidade do Uruguai. Conteúdo em espanhol, rico em
 // palavras-chave (montadora × grupo × peça × cidade), levando à loja (/loja?linha=CAMINHOES).
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Truck, MessageCircle, MapPin } from "lucide-react";
+import { ChevronRight, Truck, MessageCircle, MapPin, Boxes } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { whatsappContactUrl } from "@/lib/whatsapp";
 import type { LocalSeo } from "@/lib/locais-seo";
+import type { DestaqueCamionPublico } from "@/lib/caminhoes";
 import { localCamionPorSlug } from "@/lib/seo-camiones";
 import {
   MONTADORAS_CAMION,
@@ -17,7 +18,15 @@ import {
 import { ldBreadcrumb, ldItemList } from "@/lib/seo-estandar";
 import { SITE_URL } from "@/lib/site";
 
-export function PaginaCamionLocal({ local, total }: { local: LocalSeo; total: number }) {
+export function PaginaCamionLocal({
+  local,
+  total,
+  destaques = [],
+}: {
+  local: LocalSeo;
+  total: number;
+  destaques?: DestaqueCamionPublico[];
+}) {
   const ciudad = local.nome;
   const esPais = local.tipo === "pais";
   const enCiudad = esPais ? "en Uruguay" : `en ${ciudad}`;
@@ -118,6 +127,29 @@ export function PaginaCamionLocal({ local, total }: { local: LocalSeo; total: nu
               ))}
             </div>
           </section>
+
+          {/* Peças reais em estoque (links diretos p/ /produto/<sku>) */}
+          {destaques.length > 0 && (
+            <section>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
+                <Boxes className="h-5 w-5 text-primary" /> Repuestos de camión en stock
+              </h2>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {destaques.map((p) => (
+                  <a
+                    key={p.sku}
+                    href={`/produto/${encodeURIComponent(p.sku)}`}
+                    className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-black/10 transition hover:ring-primary/40"
+                  >
+                    <span className="line-clamp-2 font-medium text-zinc-800">
+                      {p.nomeEs || p.nome}
+                    </span>
+                    <span className="shrink-0 font-mono text-xs text-zinc-500">{p.codigo}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Peças long-tail */}
           <section>

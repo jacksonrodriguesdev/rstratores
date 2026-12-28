@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { SITE_URL } from "@/lib/site";
-import { resumoCamionesFn } from "@/lib/caminhoes";
+import { resumoCamionesFn, destaquesCamionesFn } from "@/lib/caminhoes";
 import { grupoPorSlug, slugGrupo } from "@/lib/seo-camiones";
 import { PaginaCamionSEO, ldCamionSEO, type FacetCamion } from "@/components/PaginaCamionSEO";
 
@@ -11,7 +11,8 @@ export const Route = createFileRoute("/repuestos-camiones/sistema/$grupo")({
     if (!g) throw notFound();
     const resumo = await resumoCamionesFn();
     if (!resumo.ativa) throw notFound();
-    return { g, resumo };
+    const destaques = await destaquesCamionesFn({ data: { categoria: g.cat } });
+    return { g, resumo, destaques };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
@@ -40,6 +41,12 @@ export const Route = createFileRoute("/repuestos-camiones/sistema/$grupo")({
 });
 
 function Pagina() {
-  const { g, resumo } = Route.useLoaderData();
-  return <PaginaCamionSEO facet={{ kind: "grupo", cat: g.cat, es: g.es }} resumo={resumo} />;
+  const { g, resumo, destaques } = Route.useLoaderData();
+  return (
+    <PaginaCamionSEO
+      facet={{ kind: "grupo", cat: g.cat, es: g.es }}
+      resumo={resumo}
+      destaques={destaques}
+    />
+  );
 }

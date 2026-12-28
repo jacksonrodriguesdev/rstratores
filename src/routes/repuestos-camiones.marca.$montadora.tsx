@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { SITE_URL } from "@/lib/site";
-import { resumoCamionesFn } from "@/lib/caminhoes";
+import { resumoCamionesFn, destaquesCamionesFn } from "@/lib/caminhoes";
 import { montadoraPorSlug, slugMontadora } from "@/lib/seo-camiones";
 import { PaginaCamionSEO, ldCamionSEO, type FacetCamion } from "@/components/PaginaCamionSEO";
 
@@ -11,7 +11,8 @@ export const Route = createFileRoute("/repuestos-camiones/marca/$montadora")({
     if (!m) throw notFound();
     const resumo = await resumoCamionesFn();
     if (!resumo.ativa) throw notFound();
-    return { m, resumo };
+    const destaques = await destaquesCamionesFn({ data: { marca: m.marca } });
+    return { m, resumo, destaques };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
@@ -40,8 +41,12 @@ export const Route = createFileRoute("/repuestos-camiones/marca/$montadora")({
 });
 
 function Pagina() {
-  const { m, resumo } = Route.useLoaderData();
+  const { m, resumo, destaques } = Route.useLoaderData();
   return (
-    <PaginaCamionSEO facet={{ kind: "marca", marca: m.marca, rotulo: m.rotulo }} resumo={resumo} />
+    <PaginaCamionSEO
+      facet={{ kind: "marca", marca: m.marca, rotulo: m.rotulo }}
+      resumo={resumo}
+      destaques={destaques}
+    />
   );
 }

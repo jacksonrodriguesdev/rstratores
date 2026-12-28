@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { SITE_URL } from "@/lib/site";
-import { resumoCamionesFn } from "@/lib/caminhoes";
+import { resumoCamionesFn, destaquesCamionesFn } from "@/lib/caminhoes";
 import { frotaPorSlug } from "@/lib/seo-camiones";
 import { PaginaCamionSEO, ldCamionSEO, type FacetCamion } from "@/components/PaginaCamionSEO";
 
@@ -11,7 +11,11 @@ export const Route = createFileRoute("/repuestos-camiones/flota/$modelo")({
     if (!frota) throw notFound();
     const resumo = await resumoCamionesFn();
     if (!resumo.ativa) throw notFound();
-    return { frota, resumo };
+    // Fitment: peças cujo nome/veículos compatíveis mencionam o modelo (busca por aplicação real).
+    const destaques = await destaquesCamionesFn({
+      data: { marca: frota.marca, q: frota.modelo },
+    });
+    return { frota, resumo, destaques };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
@@ -40,6 +44,6 @@ export const Route = createFileRoute("/repuestos-camiones/flota/$modelo")({
 });
 
 function Pagina() {
-  const { frota, resumo } = Route.useLoaderData();
-  return <PaginaCamionSEO facet={{ kind: "frota", frota }} resumo={resumo} />;
+  const { frota, resumo, destaques } = Route.useLoaderData();
+  return <PaginaCamionSEO facet={{ kind: "frota", frota }} resumo={resumo} destaques={destaques} />;
 }

@@ -66,10 +66,14 @@ const cidadesTop = () =>
 export function PaginaCamionSEO({
   facet,
   resumo,
+  destaques,
 }: {
   facet: FacetCamion;
   resumo: ResumoCamionesPublico;
+  // Peças reais da faceta (marca/sistema/frota). No hub, usa as do resumo (globais).
+  destaques?: ResumoCamionesPublico["destaques"];
 }) {
+  const piezas = (destaques && destaques.length > 0 ? destaques : resumo.destaques) ?? [];
   const h1 =
     facet.kind === "hub"
       ? "Repuestos para camiones en Uruguay"
@@ -180,6 +184,32 @@ export function PaginaCamionSEO({
         </section>
 
         <div className="mx-auto max-w-7xl space-y-10 px-4 py-10">
+          {/* Peças reais em estoque: links diretos para /produto/<sku> (autoridade do hub → peça) */}
+          {piezas.length > 0 && (
+            <section>
+              <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
+                <Boxes className="h-5 w-5 text-primary" /> Repuestos de camión en stock
+              </h2>
+              <p className="mt-1 text-sm text-zinc-600">
+                Algunas piezas disponibles ahora. Tocá para ver el detalle, el código y cotizar.
+              </p>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {piezas.map((p) => (
+                  <a
+                    key={p.sku}
+                    href={`/produto/${encodeURIComponent(p.sku)}`}
+                    className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-black/10 transition hover:ring-primary/40"
+                  >
+                    <span className="line-clamp-2 font-medium text-zinc-800">
+                      {p.nomeEs || p.nome}
+                    </span>
+                    <span className="shrink-0 font-mono text-xs text-zinc-500">{p.codigo}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Montadoras (no hub e nas páginas de grupo) */}
           {(facet.kind === "hub" || facet.kind === "grupo") && (
             <section>
