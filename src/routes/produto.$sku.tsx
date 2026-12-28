@@ -52,6 +52,7 @@ import { avaliacoesProdutoFn } from "@/lib/avaliacoes";
 import { AvaliacoesPeca, ResumoEstrelas } from "@/components/AvaliacoesPeca";
 import { fotoInvalida } from "@/lib/fotos";
 import { MARCAS_SEO, CATEGORIAS_SEO } from "@/lib/seo-paginas";
+import { MONTADORAS_CAMION, GRUPOS_CAMION, slugMontadora, slugGrupo } from "@/lib/seo-camiones";
 
 const SITE = SITE_URL;
 const urlImagem = (p: string) =>
@@ -123,6 +124,11 @@ export const Route = createFileRoute("/produto/$sku")({
       ...(imagem && { image: [imagem] }),
       description: descricaoNo(p, idioma),
       category: categoriaNo(p.categoria, idioma) || undefined,
+      // Código de barras global quando existe (ajuda o Google a casar a peça por número).
+      ...(() => {
+        const ean = (p as any).ean as string | null | undefined;
+        return ean && /^\d{13}$/.test(ean.trim()) ? { gtin13: ean.trim() } : {};
+      })(),
       ...(marca && { brand: { "@type": "Brand", name: marca } }),
       url,
       ...(av?.total && {
@@ -697,7 +703,11 @@ function ProductDetail() {
         <AvaliacoesPeca dados={avaliacoes} />
 
         {/* Links para as páginas de marca e categoria (já no HTML: o Google segue e dá força a elas) */}
-        <MaisRepuestos marca={product.marca} categoria={product.categoria} />
+        <MaisRepuestos
+          marca={product.marca}
+          categoria={product.categoria}
+          linha={(product as any).linha}
+        />
 
         {relatedQuery.data && relatedQuery.data.length > 0 && (
           <div className="mt-8 rounded-2xl bg-white p-4 shadow-sm md:p-8">
@@ -757,8 +767,62 @@ function SpecRow({ label, value }: { label: string; value: string }) {
 
 // "Más repuestos": marca + categoria, a marca, a categoria e as outras marcas (só páginas com peças:
 // as de marca + categoria de outra marca podem estar vazias)
-function MaisRepuestos({ marca, categoria }: { marca: string | null; categoria: string | null }) {
+function MaisRepuestos({
+  marca,
+  categoria,
+  linha,
+}: {
+  marca: string | null;
+  categoria: string | null;
+  linha?: string | null;
+}) {
   const { t, idioma, href } = useT();
+
+  // Peça de caminhão: linka de volta para a vertical de caminhões (hub ↔ peça = sinal interno forte).
+  if (linha === "CAMINHOES") {
+    const mont = MONTADORAS_CAMION.find((x) => x.marca === marca);
+    const grupo = GRUPOS_CAMION.find((g) => g.cat === categoria);
+    const links: Array<{ url: string; texto: string }> = [];
+    if (mont)
+      links.push({
+        url: `/repuestos-camiones/marca/${slugMontadora(mont.marca)}`,
+        texto: `Repuestos ${mont.rotulo}`,
+      });
+    if (grupo)
+      links.push({
+        url: `/repuestos-camiones/sistema/${slugGrupo(grupo.cat)}`,
+        texto: `${grupo.es} para camión`,
+      });
+    links.push({
+      url: "/repuestos-camiones",
+      texto: "Repuestos para camiones en Uruguay",
+    });
+    links.push({
+      url: "/repuestos-camiones/mantenimiento",
+      texto: "Guías de mantenimiento de camión",
+    });
+    return (
+      <nav
+        aria-label="Más repuestos para camiones"
+        className="mt-8 rounded-2xl bg-white p-4 shadow-sm md:p-6"
+      >
+        <h2 className="text-lg font-bold tracking-tight">Más repuestos para camiones</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {links.map((l) => (
+            <li key={l.url}>
+              <a
+                href={l.url}
+                className="inline-block rounded-full bg-zinc-100 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-primary/10 hover:text-primary"
+              >
+                {l.texto}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    );
+  }
+
   const m = MARCAS_SEO.find((x) => x.marca === marca);
   const c = CATEGORIAS_SEO.find((x) => x.categoria === categoria);
   const nomeCat = c ? (idioma === "pt" ? c.categoria : c.nome) : null;
