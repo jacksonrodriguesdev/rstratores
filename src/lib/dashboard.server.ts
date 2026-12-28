@@ -258,6 +258,10 @@ async function periodo(dias: string[], detalhes: boolean) {
     : [];
   const nomeVista = new Map(nomesVistas.map((p) => [p.sku.trim(), p.nome_es || p.nome]));
 
+  // Extras (só no período atual): buscas sem resultado e clientes novos × recorrentes
+  const semResultado = detalhes ? await buscasSemResultado(ini, fim) : [];
+  const clientes = detalhes ? await clientesPeriodo(ini, vendas, c.real) : null;
+
   return {
     serie: lista,
     total: {
@@ -302,6 +306,8 @@ async function periodo(dias: string[], detalhes: boolean) {
             etapa: v.etapa,
             quando: v.created_at.toISOString(),
           })),
+          semResultado,
+          clientes,
         }
       : null,
   };
@@ -326,6 +332,214 @@ async function pendencias() {
   return { cotacoes, contatos, avisos, aguardando, embalar };
 }
 
+// Identidade do cliente para juntar vendas da mesma pessoa (doc > telefone > e-mail > conta)
+const chaveCliente = (v: {
+  cliente_doc?: string | null;
+  cliente_telefone?: string | null;
+  cliente_email?: string | null;
+  user_id?: number | null;
+}) =>
+  (
+    v.cliente_doc ||
+    v.cliente_telefone ||
+    v.cliente_email ||
+    (v.user_id ? `u${v.user_id}` : "") ||
+    ""
+  )
+    .trim()
+    .toLowerCase();
+
+// Buscas no site que não acharam nada (resultados = 0) no período: demanda não atendida.
+async function buscasSemResultado(ini: Date, fim: Date) {
+  const eventos = await prisma.site_eventos
+    .findMany({
+      where: { created_at: { gte: ini, lt: fim }, tipo: "busca" },
+      select: { dado: true },
+    })
+    .catch(() => [] as Array<{ dado: string }>);
+  const m: Cont = {};
+  for (const e of eventos) {
+    const i = e.dado.indexOf("|");
+    if (i < 0 || Number(e.dado.slice(0, i)) !== 0) continue;
+    const termo = e.dado
+      .slice(i + 1)
+      .trim()
+      .toLowerCase();
+    if (termo) inc(m, termo);
+  }
+  return topo(m, 10).map((x) => ({ termo: x.nome, vezes: x.valor }));
+}
+
+// Clientes do período: novos (primeira compra) × recorrentes (já tinham comprado antes) + melhores.
+async function clientesPeriodo(
+  ini: Date,
+  vendas: Array<{
+    cliente_nome: string;
+    cliente_doc: string | null;
+    cliente_telefone: string | null;
+    cliente_email: string | null;
+    user_id: number | null;
+    total: number;
+    frete_cobrado: number;
+    desconto: number;
+    moeda: string;
+    cotacao_brl: number | null;
+  }>,
+  cReal: number | null,
+) {
+  const anteriores = await prisma.vendas
+    .findMany({
+      where: { status: { not: "CANCELADA" }, created_at: { lt: ini } },
+      select: {
+        cliente_doc: true,
+        cliente_telefone: true,
+        cliente_email: true,
+        user_id: true,
+      },
+    })
+    .catch(() => []);
+  const antes = new Set(anteriores.map(chaveCliente).filter(Boolean));
+  const porCli = new Map<
+    string,
+    { nome: string; receita: number; vendas: number; novo: boolean }
+  >();
+  for (const v of vendas) {
+    const k = chaveCliente(v);
+    if (!k) continue;
+    const cot = v.cotacao_brl ?? cReal;
+    const brl = (x: number) => (v.moeda === "BRL" ? x : cot ? x / cot : 0);
+    const receita = brl(v.total + v.frete_cobrado - v.desconto);
+    const cur = porCli.get(k) ?? {
+      nome: v.cliente_nome,
+      receita: 0,
+      vendas: 0,
+      novo: !antes.has(k),
+    };
+    cur.receita += receita;
+    cur.vendas++;
+    porCli.set(k, cur);
+  }
+  const lista = [...porCli.values()];
+  const soma = (arr: typeof lista) => r2(arr.reduce((t, x) => t + x.receita, 0));
+  const novos = lista.filter((x) => x.novo);
+  const recorrentes = lista.filter((x) => !x.novo);
+  return {
+    novos: novos.length,
+    recorrentes: recorrentes.length,
+    receitaNovos: soma(novos),
+    receitaRecorrentes: soma(recorrentes),
+    top: lista
+      .sort((a, b) => b.receita - a.receita)
+      .slice(0, 5)
+      .map((x) => ({ nome: x.nome, receita: r2(x.receita), vendas: x.vendas, novo: x.novo })),
+  };
+}
+
+// Meta de faturamento do mês (configurável) + o atingido no mês atual + projeção no ritmo de hoje.
+async function metaDoMes(cReal: number | null) {
+  const { hojeLocal, inicioDia } = await import("./resumo-diario.server");
+  const hoje = hojeLocal(); // 'YYYY-MM-DD' no fuso do Uruguai
+  const ini = inicioDia(`${hoje.slice(0, 7)}-01`);
+  const [cfg, vendas] = await Promise.all([
+    prisma.configuracoes
+      .findUnique({ where: { chave: "meta_faturamento_mensal" } })
+      .catch(() => null),
+    prisma.vendas
+      .findMany({
+        where: { status: { not: "CANCELADA" }, created_at: { gte: ini } },
+        select: {
+          total: true,
+          frete_cobrado: true,
+          desconto: true,
+          moeda: true,
+          cotacao_brl: true,
+        },
+      })
+      .catch(() => []),
+  ]);
+  let atingido = 0;
+  for (const v of vendas) {
+    const cot = v.cotacao_brl ?? cReal;
+    const brl = (x: number) => (v.moeda === "BRL" ? x : cot ? x / cot : 0);
+    atingido += brl(v.total + v.frete_cobrado - v.desconto);
+  }
+  const ano = Number(hoje.slice(0, 4));
+  const mes = Number(hoje.slice(5, 7));
+  const diasMes = new Date(ano, mes, 0).getDate();
+  const diaMes = Number(hoje.slice(8, 10));
+  return {
+    meta: cfg ? Number(cfg.valor) || 0 : 0,
+    atingido: r2(atingido),
+    projecao: r2(diaMes > 0 ? (atingido / diaMes) * diasMes : 0),
+    diaMes,
+    diasMes,
+  };
+}
+
+// Grava a meta mensal (em R$).
+export async function salvarMetaMensal(valor: number) {
+  const v = String(Math.max(0, Math.round(valor)));
+  await prisma.configuracoes.upsert({
+    where: { chave: "meta_faturamento_mensal" },
+    create: { chave: "meta_faturamento_mensal", valor: v },
+    update: { valor: v },
+  });
+}
+
+// Campanha em andamento (ativa e dentro da janela): vendas com cupom da campanha, receita e cupons.
+async function campanhaAtiva(cReal: number | null) {
+  const agora = new Date();
+  const camp = await prisma.campanhas
+    .findFirst({
+      where: { ativa: true, inicio: { lte: agora }, fim: { gte: agora } },
+      orderBy: { inicio: "desc" },
+    })
+    .catch(() => null);
+  if (!camp) return null;
+  const cupons = await prisma.cupons
+    .findMany({ where: { campanha_id: camp.id }, select: { codigo: true } })
+    .catch(() => []);
+  const codigos = cupons.map((x) => x.codigo);
+  let vendas = 0;
+  let receita = 0;
+  const usados = new Set<string>();
+  if (codigos.length) {
+    const vs = await prisma.vendas
+      .findMany({
+        where: {
+          status: { not: "CANCELADA" },
+          cupom: { in: codigos },
+          created_at: { gte: camp.inicio },
+        },
+        select: {
+          total: true,
+          frete_cobrado: true,
+          desconto: true,
+          moeda: true,
+          cotacao_brl: true,
+          cupom: true,
+        },
+      })
+      .catch(() => []);
+    for (const v of vs) {
+      const cot = v.cotacao_brl ?? cReal;
+      const brl = (x: number) => (v.moeda === "BRL" ? x : cot ? x / cot : 0);
+      vendas++;
+      receita += brl(v.total + v.frete_cobrado - v.desconto);
+      if (v.cupom) usados.add(v.cupom);
+    }
+  }
+  return {
+    nome: camp.nome,
+    fim: camp.fim.toISOString(),
+    diasRestantes: Math.max(0, Math.ceil((camp.fim.getTime() - agora.getTime()) / (24 * H))),
+    vendas,
+    receita: r2(receita),
+    cuponsUsados: usados.size,
+    totalCupons: codigos.length,
+  };
+}
+
 export async function painelDashboard(de: string, ate: string) {
   const { diasEntre } = await import("./resumo-diario.server");
   const dias = diasEntre(de, ate);
@@ -336,11 +550,13 @@ export async function painelDashboard(de: string, ate: string) {
   // Gasto de anúncios: sincroniza em segundo plano se a última vez já venceu (não segura o painel)
   void import("./ads.server").then((m) => m.sincronizarAdsSeVencido()).catch(() => {});
   const { cotacoes } = await import("./financeiro.server");
-  const [atual, anterior, pend, cot] = await Promise.all([
+  const cot = await cotacoes();
+  const [atual, anterior, pend, meta, campanha] = await Promise.all([
     periodo(dias, true),
     periodo(diasEntre(antesDe, antesAte), false),
     pendencias(),
-    cotacoes(),
+    metaDoMes(cot.real),
+    campanhaAtiva(cot.real),
   ]);
   return {
     de,
@@ -349,6 +565,8 @@ export async function painelDashboard(de: string, ate: string) {
     atual,
     anterior: { total: anterior.total, ads: anterior.ads },
     pendencias: pend,
+    meta,
+    campanha,
     cotacao: cot.real, // R$ 1 = $U x
     geradoEm: new Date().toISOString(),
   };

@@ -22,10 +22,16 @@ import {
   RefreshCw,
   Smartphone,
   Eye,
+  Search,
+  UserPlus,
+  Gift,
+  Pencil,
+  Check,
+  X,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { EChart } from "@/components/admin/EChart";
-import { dashboardFn } from "@/lib/dashboard";
+import { dashboardFn, salvarMetaMensalFn } from "@/lib/dashboard";
 import { getStats } from "@/lib/products";
 import { cn } from "@/lib/utils";
 import { FiltroPeriodo, fmtData } from "./FiltroPeriodo";
@@ -75,6 +81,9 @@ export function Dashboard({
 }) {
   const [moeda, setMoeda] = useState<Moeda>("BRL");
   const [grafico, setGrafico] = useState<GraficoId>("vendas");
+  const [editMeta, setEditMeta] = useState(false);
+  const [metaInput, setMetaInput] = useState("");
+  const [salvandoMeta, setSalvandoMeta] = useState(false);
   useEffect(() => {
     try {
       const m = localStorage.getItem("dash_moeda");
@@ -109,6 +118,18 @@ export function Dashboard({
     if (compacto && Math.abs(x) >= 10_000)
       return pre + x.toLocaleString("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
     return pre + num(x, Math.abs(x) < 100 ? 2 : 0);
+  };
+
+  const salvarMeta = async () => {
+    const v = Math.max(0, Math.round(Number(metaInput.replace(/[^\d]/g, "")) || 0));
+    setSalvandoMeta(true);
+    try {
+      await salvarMetaMensalFn({ data: v });
+      await refetch();
+      setEditMeta(false);
+    } finally {
+      setSalvandoMeta(false);
+    }
   };
 
   const a = data?.atual;
@@ -292,6 +313,8 @@ export function Dashboard({
   const det = a?.detalhe;
   const pend = data?.pendencias;
   const ads = a?.ads;
+  const meta = data?.meta;
+  const campanha = data?.campanha;
 
   return (
     <div className="space-y-5">
@@ -341,6 +364,132 @@ export function Dashboard({
       {error && (
         <Card className="border-red-200 bg-red-50 p-4 text-sm text-red-800">
           Não foi possível carregar o painel: {(error as Error).message}
+        </Card>
+      )}
+
+      {/* Meta do mês + projeção */}
+      {meta && (
+        <Card className="p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Target className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-bold">Meta do mês</h3>
+            <span className="text-xs text-muted-foreground">
+              dia {meta.diaMes}/{meta.diasMes}
+            </span>
+            {!editMeta ? (
+              <button
+                onClick={() => {
+                  setMetaInput(meta.meta ? String(meta.meta) : "");
+                  setEditMeta(true);
+                }}
+                className="ml-auto flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Pencil className="h-3.5 w-3.5" /> {meta.meta ? "Editar meta" : "Definir meta"}
+              </button>
+            ) : (
+              <div className="ml-auto flex items-center gap-1">
+                <span className="text-xs text-muted-foreground">R$</span>
+                <input
+                  type="number"
+                  value={metaInput}
+                  onChange={(e) => setMetaInput(e.target.value)}
+                  autoFocus
+                  className="w-28 rounded-md border px-2 py-1 text-sm"
+                  placeholder="0"
+                />
+                <button
+                  onClick={salvarMeta}
+                  disabled={salvandoMeta}
+                  className="rounded-md bg-primary p-1.5 text-white disabled:opacity-60"
+                  aria-label="Salvar meta"
+                >
+                  <Check className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => setEditMeta(false)}
+                  className="rounded-md border p-1.5"
+                  aria-label="Cancelar"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+          {meta.meta > 0 ? (
+            (() => {
+              const pct = Math.min(100, (meta.atingido / meta.meta) * 100);
+              const noRitmo = meta.projecao >= meta.meta;
+              return (
+                <div className="mt-3 space-y-1.5">
+                  <div className="flex flex-wrap items-end justify-between gap-2">
+                    <span className="text-2xl font-extrabold tabular-nums">
+                      {din(meta.atingido)}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      de <b>{din(meta.meta)}</b> · {num(pct, 0)}%
+                    </span>
+                  </div>
+                  <div className="h-3 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${Math.max(2, pct)}%`,
+                        background: noRitmo ? "#25a35a" : COR.laranja,
+                      }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Projeção no ritmo atual:{" "}
+                    <b className={noRitmo ? "text-emerald-600" : "text-amber-600"}>
+                      {din(meta.projecao)}
+                    </b>{" "}
+                    {noRitmo
+                      ? "— vai bater a meta 🎉"
+                      : `— faltam ${din(meta.meta - meta.projecao)} para a projeção fechar a meta`}
+                  </p>
+                </div>
+              );
+            })()
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Defina uma meta de faturamento para acompanhar o progresso e a projeção do mês.
+            </p>
+          )}
+        </Card>
+      )}
+
+      {/* Campanha em andamento */}
+      {campanha && (
+        <Card className="border-primary/30 bg-primary/5 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Gift className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-bold">Campanha em andamento</h3>
+            <span className="truncate text-xs text-muted-foreground">{campanha.nome}</span>
+            <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">
+              {campanha.diasRestantes === 0
+                ? "último dia"
+                : `faltam ${campanha.diasRestantes} ${campanha.diasRestantes === 1 ? "dia" : "dias"}`}
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Mini rotulo="Vendas com cupom" valor={num(campanha.vendas)} />
+            <Mini rotulo="Receita da campanha" valor={din(campanha.receita)} />
+            <Mini
+              rotulo="Cupons usados"
+              valor={num(campanha.cuponsUsados)}
+              sub={`de ${num(campanha.totalCupons)} do período`}
+            />
+            <Mini
+              rotulo="Ticket com cupom"
+              valor={campanha.vendas ? din(campanha.receita / campanha.vendas) : "—"}
+            />
+          </div>
+          <Link
+            to="/admin/campanhas"
+            className="mt-3 inline-block text-xs font-semibold text-primary hover:underline"
+          >
+            Gerenciar campanha e cupons →
+          </Link>
         </Card>
       )}
 
@@ -898,6 +1047,80 @@ export function Dashboard({
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
+            </p>
+          </Bloco>
+
+          {/* Clientes: novos vs recorrentes + melhores */}
+          <Bloco titulo="Clientes" icone={UserPlus} link="/admin/clientes">
+            {det.clientes ? (
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  <Mini
+                    rotulo="Novos"
+                    valor={num(det.clientes.novos)}
+                    sub={din(det.clientes.receitaNovos)}
+                  />
+                  <Mini
+                    rotulo="Recorrentes"
+                    valor={num(det.clientes.recorrentes)}
+                    sub={din(det.clientes.receitaRecorrentes)}
+                  />
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  <b>
+                    {pctTxt(
+                      det.clientes.novos + det.clientes.recorrentes
+                        ? (det.clientes.recorrentes /
+                            (det.clientes.novos + det.clientes.recorrentes)) *
+                            100
+                        : null,
+                      0,
+                    )}
+                  </b>{" "}
+                  dos clientes do período já tinham comprado antes.
+                </p>
+                {det.clientes.top.length > 0 && (
+                  <ul className="mt-2 divide-y text-xs">
+                    {det.clientes.top.map((c, i) => (
+                      <li key={`${c.nome}-${i}`} className="flex items-center gap-2 py-1.5">
+                        <span className="min-w-0 flex-1 truncate font-medium">{c.nome}</span>
+                        {c.novo && (
+                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                            novo
+                          </span>
+                        )}
+                        <span className="text-muted-foreground">{num(c.vendas)}×</span>
+                        <b className="tabular-nums">{din(c.receita)}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <p className="py-4 text-center text-xs text-muted-foreground">
+                Sem vendas no período
+              </p>
+            )}
+          </Bloco>
+
+          {/* Buscas sem resultado */}
+          <Bloco titulo="Buscas sem resultado" icone={Search} link="/admin/interesse">
+            {det.semResultado.length ? (
+              <ul className="divide-y text-sm">
+                {det.semResultado.map((t) => (
+                  <li key={t.termo} className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="min-w-0 truncate font-medium">{t.termo}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{t.vezes}×</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-4 text-center text-xs text-muted-foreground">
+                Nenhuma busca sem resultado no período 🎉
+              </p>
+            )}
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              Peças que o cliente procurou e não achou — vale cadastrar ou ajustar o nome.
             </p>
           </Bloco>
         </div>

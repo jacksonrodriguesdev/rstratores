@@ -25,3 +25,14 @@ export const dashboardFn = createServerFn({ method: "GET" })
     const { painelDashboard } = await import("./dashboard.server");
     return painelDashboard(data.de, data.ate);
   });
+
+// Grava a meta de faturamento do mês (em R$)
+export const salvarMetaMensalFn = createServerFn({ method: "POST" })
+  .validator((v: number) => Math.max(0, Math.round(Number(v) || 0)))
+  .handler(async ({ data }) => {
+    const { assertAdmin } = await import("./auth.server");
+    await assertAdmin();
+    const { salvarMetaMensal } = await import("./dashboard.server");
+    await salvarMetaMensal(data);
+    return { ok: true };
+  });
