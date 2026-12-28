@@ -119,6 +119,53 @@ export function cabecalhoSEO(opts: {
   };
 }
 
+// ---------------------------------------------------------------- JSON-LD reutilizável
+// BreadcrumbList: a trilha da página. Toda página de listagem/categoria deve ter (o Google mostra
+// a trilha no resultado e entende a hierarquia do site). `url` sempre absoluta (com SITE_URL).
+export function ldBreadcrumb(itens: Array<{ nome: string; url: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: itens.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.nome,
+      item: it.url,
+    })),
+  };
+}
+
+// ItemList: a lista de itens/links de uma página de catálogo. Ajuda o Google a entender a listagem
+// e pode virar carrossel. `url` absoluta.
+export function ldItemList(itens: Array<{ nome: string; url: string }>, nome?: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    ...(nome ? { name: nome } : {}),
+    numberOfItems: itens.length,
+    itemListElement: itens.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.nome,
+      url: it.url,
+    })),
+  };
+}
+
+// FAQPage: perguntas e respostas de uma guia (rich result de FAQ). Use só quando as perguntas
+// aparecem de verdade na página (exigência do Google).
+export function ldFAQ(qas: Array<{ q: string; a: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: qas.map((x) => ({
+      "@type": "Question",
+      name: x.q,
+      acceptedAnswer: { "@type": "Answer", text: x.a },
+    })),
+  };
+}
+
 // JSON-LD de loja/oferta padrão para páginas comerciais de marca. Bilíngue: es = Uruguai,
 // pt = Rio Grande do Sul / Brasil.
 export function ldStoreMarca(opts: {

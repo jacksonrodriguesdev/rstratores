@@ -18,6 +18,8 @@ import {
   urlCamion,
   type FrotaCamion,
 } from "@/lib/seo-camiones";
+import { ldBreadcrumb, ldItemList } from "@/lib/seo-estandar";
+import { SITE_URL } from "@/lib/site";
 
 export type FacetCamion =
   | { kind: "hub" }
@@ -350,7 +352,7 @@ export function PaginaCamionSEO({
   );
 }
 
-// JSON-LD para o Google (loja + oferta de catálogo).
+// JSON-LD para o Google (loja + oferta de catálogo + trilha + lista de itens).
 export function ldCamionSEO(facet: FacetCamion, url: string, total: number) {
   const nome =
     facet.kind === "marca"
@@ -360,6 +362,37 @@ export function ldCamionSEO(facet: FacetCamion, url: string, total: number) {
         : facet.kind === "frota"
           ? `Repuestos ${facet.frota.rotuloMarca} ${facet.frota.modelo}`
           : "Repuestos para camiones multimarca";
+
+  const hub = `${SITE_URL}/repuestos-camiones`;
+  // Trilha: Inicio › Repuestos de camiones › [faceta]
+  const trilha: Array<{ nome: string; url: string }> = [
+    { nome: "Inicio", url: `${SITE_URL}/` },
+    { nome: "Repuestos de camiones", url: hub },
+  ];
+  if (facet.kind === "marca") trilha.push({ nome: facet.rotulo, url });
+  else if (facet.kind === "grupo") trilha.push({ nome: facet.es, url });
+  else if (facet.kind === "frota")
+    trilha.push({ nome: `${facet.frota.rotuloMarca} ${facet.frota.modelo}`, url });
+
+  // ItemList dos links principais que aparecem na página (sempre páginas indexáveis reais).
+  const lista: Array<{ nome: string; url: string }> =
+    facet.kind === "hub"
+      ? MONTADORAS_CAMION.map((m) => ({
+          nome: `Repuestos ${m.rotulo}`,
+          url: `${hub}/marca/${slugMontadora(m.marca)}`,
+        }))
+      : facet.kind === "marca"
+        ? GRUPOS_CAMION.map((g) => ({
+            nome: `${g.es} ${facet.rotulo}`,
+            url: `${hub}/sistema/${slugGrupo(g.cat)}`,
+          }))
+        : facet.kind === "grupo"
+          ? MONTADORAS_CAMION.map((m) => ({
+              nome: `${facet.es} ${m.rotulo}`,
+              url: `${hub}/marca/${slugMontadora(m.marca)}`,
+            }))
+          : [];
+
   return [
     {
       "@context": "https://schema.org",
@@ -375,5 +408,7 @@ export function ldCamionSEO(facet: FacetCamion, url: string, total: number) {
         },
       }),
     },
+    ldBreadcrumb(trilha),
+    ...(lista.length > 0 ? [ldItemList(lista, nome)] : []),
   ];
 }

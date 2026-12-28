@@ -12,7 +12,10 @@ import {
   PIEZAS_CAMION,
   frasesCamion,
   urlCamion,
+  slugMontadora,
 } from "@/lib/seo-camiones";
+import { ldBreadcrumb, ldItemList } from "@/lib/seo-estandar";
+import { SITE_URL } from "@/lib/site";
 
 export function PaginaCamionLocal({ local, total }: { local: LocalSeo; total: number }) {
   const ciudad = local.nome;
@@ -180,8 +183,18 @@ export function PaginaCamionLocal({ local, total }: { local: LocalSeo; total: nu
   );
 }
 
-// JSON-LD (negócio local + catálogo) para o Google.
+// JSON-LD (negócio local + catálogo + trilha + lista de marcas) para o Google.
 export function ldCamionLocal(local: LocalSeo, url: string, total: number) {
+  const hub = `${SITE_URL}/repuestos-camiones`;
+  const trilha: Array<{ nome: string; url: string }> = [
+    { nome: "Inicio", url: `${SITE_URL}/` },
+    { nome: "Repuestos de camiones", url: hub },
+  ];
+  if (local.tipo !== "pais") trilha.push({ nome: local.nome, url });
+  const lista = MONTADORAS_CAMION.map((m) => ({
+    nome: `Repuestos ${m.rotulo}`,
+    url: `${hub}/marca/${slugMontadora(m.marca)}`,
+  }));
   return [
     {
       "@context": "https://schema.org",
@@ -199,5 +212,7 @@ export function ldCamionLocal(local: LocalSeo, url: string, total: number) {
         },
       },
     },
+    ldBreadcrumb(trilha),
+    ldItemList(lista, `Repuestos de camiones${local.tipo === "pais" ? "" : ` en ${local.nome}`}`),
   ];
 }
