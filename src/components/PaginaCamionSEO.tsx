@@ -27,9 +27,61 @@ import {
   urlCamion,
   type FrotaCamion,
 } from "@/lib/seo-camiones";
-import { ldBreadcrumb, ldItemList } from "@/lib/seo-estandar";
+import { ldBreadcrumb, ldItemList, ldFAQ } from "@/lib/seo-estandar";
 import { SITE_URL } from "@/lib/site";
 import { MANTENIMIENTO_CAMION } from "@/lib/seo-camiones-guias";
+
+// FAQ por faceta (perguntas reais de comprador). Aparece na página e vira FAQPage no JSON-LD.
+function faqCamion(facet: FacetCamion): { q: string; a: string }[] {
+  if (facet.kind === "marca") {
+    const r = facet.rotulo;
+    return [
+      {
+        q: `¿Qué repuestos tienen para camiones ${r}?`,
+        a: `En AGRO PARTS conseguís repuestos para camiones ${r}: motor, frenos, caja de cambios, diferencial, embrague, suspensión, dirección, cabina, sistema eléctrico y filtros, con código y aplicación. Si no ves la pieza, cotizá por WhatsApp y la buscamos.`,
+      },
+      {
+        q: `¿Cómo sé si la pieza sirve en mi ${r}?`,
+        a: `Mandanos el código original de la pieza, o el modelo y el año del camión, y te confirmamos la compatibilidad antes de comprar.`,
+      },
+      {
+        q: `¿Hacen envíos de repuestos ${r} a todo Uruguay?`,
+        a: `Sí. Enviamos repuestos para camión ${r} a todo Uruguay. Cotizá por WhatsApp y coordinamos el envío a tu localidad.`,
+      },
+    ];
+  }
+  if (facet.kind === "frota") {
+    const n = `${facet.frota.rotuloMarca} ${facet.frota.modelo}`;
+    return [
+      {
+        q: `¿Qué repuestos tienen para el ${n}?`,
+        a: `Repuestos para el ${n}: motor, frenos, caja, embrague, suspensión, dirección, cabina y eléctrica, con código y aplicación. Si no encontrás la pieza, consultá por WhatsApp.`,
+      },
+      {
+        q: `¿Cómo pido una pieza para mi ${n}?`,
+        a: `Mandanos el código de la pieza o el número de chasis/motor del ${n} y te confirmamos la aplicación antes de enviar.`,
+      },
+      {
+        q: `¿Envían repuestos del ${n} a todo Uruguay?`,
+        a: `Sí, enviamos a todo Uruguay. Cotizá por WhatsApp y coordinamos el envío a tu localidad.`,
+      },
+    ];
+  }
+  if (facet.kind === "grupo") {
+    const g = facet.es.toLowerCase();
+    return [
+      {
+        q: `¿Tienen ${g} para camiones de todas las marcas?`,
+        a: `Sí, trabajamos ${g} para camiones Mercedes-Benz, Scania, Volvo, Volkswagen, MAN, Iveco, Ford, DAF y Agrale, con código y aplicación.`,
+      },
+      {
+        q: `¿Cómo sé cuál es la pieza correcta?`,
+        a: `Pasanos la marca, el modelo y el año del camión, o el código de la pieza, y te confirmamos la compatibilidad antes de comprar.`,
+      },
+    ];
+  }
+  return [];
+}
 
 export type FacetCamion =
   | { kind: "hub" }
@@ -74,6 +126,7 @@ export function PaginaCamionSEO({
   destaques?: ResumoCamionesPublico["destaques"];
 }) {
   const piezas = (destaques && destaques.length > 0 ? destaques : resumo.destaques) ?? [];
+  const faq = faqCamion(facet);
   const h1 =
     facet.kind === "hub"
       ? "Repuestos para camiones en Uruguay"
@@ -397,6 +450,23 @@ export function PaginaCamionSEO({
             </section>
           )}
 
+          {/* FAQ (perguntas de comprador) — vira FAQPage no JSON-LD */}
+          {faq.length > 0 && (
+            <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 md:p-8">
+              <h2 className="text-xl font-extrabold text-zinc-900 md:text-2xl">
+                Preguntas frecuentes
+              </h2>
+              <dl className="mt-4 space-y-4">
+                {faq.map((f) => (
+                  <div key={f.q} className="border-b border-zinc-100 pb-4 last:border-0 last:pb-0">
+                    <dt className="font-bold text-zinc-900">{f.q}</dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-zinc-600">{f.a}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
           {/* Cidades (links internos) */}
           <section>
             <h2 className="flex items-center gap-2 text-xl font-extrabold text-zinc-900 md:text-2xl">
@@ -479,5 +549,9 @@ export function ldCamionSEO(facet: FacetCamion, url: string, total: number) {
     },
     ldBreadcrumb(trilha),
     ...(lista.length > 0 ? [ldItemList(lista, nome)] : []),
+    ...(() => {
+      const faq = faqCamion(facet);
+      return faq.length > 0 ? [ldFAQ(faq)] : [];
+    })(),
   ];
 }
