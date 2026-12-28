@@ -30,6 +30,7 @@ import {
 import { ldBreadcrumb, ldItemList, ldFAQ } from "@/lib/seo-estandar";
 import { SITE_URL } from "@/lib/site";
 import { MANTENIMIENTO_CAMION } from "@/lib/seo-camiones-guias";
+import { nomePeca } from "@/lib/pecas-es";
 
 // FAQ por faceta (perguntas reais de comprador). Aparece na página e vira FAQPage no JSON-LD.
 function faqCamion(facet: FacetCamion): { q: string; a: string }[] {
@@ -254,7 +255,7 @@ export function PaginaCamionSEO({
                     className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-black/10 transition hover:ring-primary/40"
                   >
                     <span className="line-clamp-2 font-medium text-zinc-800">
-                      {p.nomeEs || p.nome}
+                      {nomePeca({ nome: p.nome, nome_es: p.nomeEs }, "es")}
                     </span>
                     <span className="shrink-0 font-mono text-xs text-zinc-500">{p.codigo}</span>
                   </a>

@@ -17,6 +17,7 @@ import {
 } from "@/lib/seo-camiones";
 import { ldBreadcrumb, ldItemList } from "@/lib/seo-estandar";
 import { SITE_URL } from "@/lib/site";
+import { nomePeca } from "@/lib/pecas-es";
 
 export function PaginaCamionLocal({
   local,
@@ -142,7 +143,7 @@ export function PaginaCamionLocal({
                     className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-black/10 transition hover:ring-primary/40"
                   >
                     <span className="line-clamp-2 font-medium text-zinc-800">
-                      {p.nomeEs || p.nome}
+                      {nomePeca({ nome: p.nome, nome_es: p.nomeEs }, "es")}
                     </span>
                     <span className="shrink-0 font-mono text-xs text-zinc-500">{p.codigo}</span>
                   </a>
